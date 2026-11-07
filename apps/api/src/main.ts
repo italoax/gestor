@@ -4,6 +4,8 @@ import { createDeliveryWatchdog } from '../../../src/services/deliveryMonitoring
 import { ensureDeliveryMonitoringSchema } from '../../../src/db/deliveryMonitoringSchema.ts';
 import { ensureClientHistorySchema } from '../../../src/services/clientHistory.ts';
 import { stopWhenSupervisorExits } from '../../../src/services/supervisorLifecycle.ts';
+import { createInlineAutomations } from '../../../src/services/inlineAutomations.ts';
+import { automationsEnabled } from '../../../src/security/automationPolicy.ts';
 import { listarRenovacoesPendentes } from '../../../src/services/renovacoesPendentes.ts';
 import bcrypt from 'bcryptjs';
 import { createLoginAttempts } from '../../../src/services/loginAttempts.ts';
@@ -34,6 +36,21 @@ import {
 
 const { app: application, stopDevReload } = createApplication();
 const deliveryWatchdog = createDeliveryWatchdog();
+const inlineAutomations = createInlineAutomations({
+  enabled:
+    process.env.GESTOR_INLINE_AUTOMATIONS === 'true' && automationsEnabled(env),
+  load: async () =>
+    (await import('./automation-jobs.ts')).createAutomationJobs(),
+  onReady: () =>
+    console.log(
+      '[Automações] Prontas no processo do backend; nenhum worker adicional.',
+    ),
+  onError: (error) =>
+    console.error(
+      '[Automações] Falha ao iniciar no backend:',
+      safeError(error),
+    ),
+});
 let backend: Awaited<ReturnType<typeof createBackend>> | undefined;
 try {
   backend = await createBackend({
@@ -96,9 +113,14 @@ try {
       // O backup acompanha o backend, independentemente dos envios automáticos.
       startBackupScheduler();
       if (!env.localMode) deliveryWatchdog.start();
+      void inlineAutomations.start();
     },
     async stopAutomations() {
-      await Promise.all([stopBackupScheduler(), deliveryWatchdog.stop()]);
+      await Promise.all([
+        stopBackupScheduler(),
+        deliveryWatchdog.stop(),
+        inlineAutomations.stop(),
+      ]);
     },
     stopDevReload,
     closeSessionStores,
