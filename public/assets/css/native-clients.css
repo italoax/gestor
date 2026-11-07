@@ -1,3 +1,17 @@
+.client-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.cli-table-foot:has(.client-pagination) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
 .client-bulk-bar {
   display: grid;
   gap: 14px;
@@ -309,6 +323,15 @@
 .page-app .page-clientes .cli-ico-btn:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
+}
+.page-app
+  .page-clientes
+  .cli-ico-btn:is(.open-payment, .open-multi-payment)
+  > .ui-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  stroke-width: 2;
 }
 @media (min-width: 601px) {
   .page-app .page-clientes .table-clientes tbody td {

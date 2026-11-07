@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import {
   emptyClientFilters,
   readClientFilters,
@@ -8,13 +8,30 @@ import {
   type SavedClientQuery,
 } from './filters.ts';
 
-export function useClientFilters(query?: string, storageKey?: string) {
+export function useClientFilters(
+  query?: string,
+  storageKey?: string,
+  navigate?: (href: string) => void,
+) {
   const [filters, setFilters] = useState(() => readClientFilters(query || ''));
   const [saved, setSaved] = useState<SavedClientQuery[]>([]);
   const [notice, setNotice] = useState('');
+  const requestedFilters = useRef<string | null>(null);
   useEffect(() => {
-    const restore = () => setFilters(readClientFilters(window.location.search));
-    restore();
+    const restore = () => {
+      requestedFilters.current = null;
+      setFilters(readClientFilters(window.location.search));
+    };
+    const loaded = readClientFilters(query ?? window.location.search);
+    // Uma resposta anterior não pode apagar texto digitado enquanto a busca
+    // mais recente ainda está em andamento.
+    if (
+      requestedFilters.current === null ||
+      requestedFilters.current === writeClientFilters(loaded)
+    ) {
+      requestedFilters.current = null;
+      setFilters(loaded);
+    }
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
   }, [query]);
@@ -34,6 +51,12 @@ export function useClientFilters(query?: string, storageKey?: string) {
     setFilters(clean);
     const url = new URL(window.location.href);
     url.search = writeClientFilters(clean, url.search);
+    url.searchParams.delete('pagina');
+    if (navigate) {
+      requestedFilters.current = writeClientFilters(clean);
+      navigate(url.pathname + url.search + url.hash);
+      return;
+    }
     window.history.replaceState(
       window.history.state,
       '',

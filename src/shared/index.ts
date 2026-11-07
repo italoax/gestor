@@ -9,13 +9,15 @@
  * @returns {string} Apenas dígitos, ex.: "5511999998888".
  */
 export function normalizeBrazilPhone(phone, defaultCountry = '55') {
-  let digits = String(phone ?? '').replace(/\D+/g, '');
+  const raw = String(phone ?? '').trim();
+  const international = /^(?:\+|00)/.test(raw);
+  let digits = raw.replace(/\D+/g, '');
   if (digits.startsWith('00')) digits = digits.slice(2);
   digits = digits.replace(/^0+/, '');
+  if (international) return digits;
 
   if (
     defaultCountry === '55' &&
-    !digits.startsWith('55') &&
     (digits.length === 10 || digits.length === 11)
   ) {
     return `55${digits}`;

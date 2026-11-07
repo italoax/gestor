@@ -1,0 +1,57 @@
+import {
+  readClientFilters,
+  writeClientFilters,
+} from '../frontend/clients/filters.ts';
+
+export const clientSortColumns = [
+  'nome',
+  'whatsapp',
+  'plano',
+  'valor',
+  'servidor',
+  'aplicativo',
+  'vencimento',
+  'status',
+];
+export function clientListQuery(
+  input: string | URLSearchParams | Record<string, unknown> = '',
+) {
+  const params =
+    typeof input === 'string' || input instanceof URLSearchParams
+      ? new URLSearchParams(input)
+      : new URLSearchParams(
+          Object.entries(input).flatMap(([key, value]) =>
+            value == null
+              ? []
+              : [[key, String(Array.isArray(value) ? value[0] : value)]],
+          ),
+        );
+  const filters = readClientFilters(params.toString());
+  const clean = new URLSearchParams(writeClientFilters(filters));
+  const positive = (value: string, fallback: number) =>
+    Number.isSafeInteger(Number(value)) && Number(value) > 0
+      ? Number(value)
+      : fallback;
+  const page = Math.min(100000, positive(params.get('pagina'), 1));
+  const size = [25, 50, 100].includes(Number(params.get('por_pagina')))
+    ? Number(params.get('por_pagina'))
+    : 50;
+  const column = clientSortColumns.includes(params.get('ordenar'))
+    ? params.get('ordenar')
+    : 'status';
+  const direction = params.get('direcao') === 'asc' ? 'asc' : 'desc';
+  if (params.get('arquivados') === '1') clean.set('arquivados', '1');
+  if (page > 1) clean.set('pagina', String(page));
+  if (size !== 50) clean.set('por_pagina', String(size));
+  if (column !== 'status') clean.set('ordenar', column);
+  if (direction !== 'desc') clean.set('direcao', direction);
+  clean.sort();
+  return { filters, page, size, column, direction, query: clean.toString() };
+}
+
+export function clientListPageUrl(query: string, page: number) {
+  const params = new URLSearchParams(query);
+  if (page > 1) params.set('pagina', String(page));
+  else params.delete('pagina');
+  return '/clientes' + (params.size ? '?' + params.toString() : '');
+}

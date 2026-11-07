@@ -1,6 +1,10 @@
 import express from 'express';
 import { createAssetVersions } from '../services/assetVersions.ts';
-import { noStoreHeaders } from '../config/cache.ts';
+import {
+  noStoreHeaders,
+  publicAssetCacheHeaders,
+  isVersionedPublicAsset,
+} from '../config/cache.ts';
 
 export function installAssets(
   app,
@@ -70,13 +74,24 @@ export function installAssets(
       (_req, res) => res.set(noStoreHeaders).sendStatus(404),
     );
   }
-  // Mantém os hashes nas URLs e impede armazenamento HTTP mesmo sem versão.
+  // Arquivos públicos com versão podem ser reutilizados pelo navegador e CDN.
   app.use(
     express.static(publicRoot, {
       dotfiles: 'ignore',
       etag: false,
       lastModified: false,
       setHeaders(res) {
+        const url = new URL(res.req.originalUrl, 'http://gestor.local');
+        if (
+          !development &&
+          isVersionedPublicAsset(url.pathname, url.searchParams)
+        ) {
+          res.removeHeader('Pragma');
+          res.removeHeader('Expires');
+          for (const [key, value] of Object.entries(publicAssetCacheHeaders))
+            res.setHeader(key, value);
+          return;
+        }
         for (const [key, value] of Object.entries(noStoreHeaders))
           res.setHeader(key, value);
       },

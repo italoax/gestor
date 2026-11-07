@@ -275,7 +275,12 @@ window.gestorPageModules.initPhoneFields = function ({ on }) {
   const stripPhonePrefix = (value, prefix) => {
     let digits = String(value || '').replace(/\D+/g, '');
     const prefixDigits = normalizePrefixValue(prefix).replace(/\D+/g, '');
-    if (digits.startsWith(prefixDigits) && digits.length > prefixDigits.length)
+    if (
+      digits.startsWith(prefixDigits) &&
+      (prefixDigits === '55'
+        ? digits.length > 11
+        : digits.length > prefixDigits.length)
+    )
       digits = digits.slice(prefixDigits.length);
     return digits;
   };

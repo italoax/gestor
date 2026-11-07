@@ -563,7 +563,21 @@ export async function enviarMensagemModelo(
     );
   if (mediaPath) {
     if (mediaTipo === 'audio') {
-      return enviarAudio(sessao, telefone, mediaPath, token);
+      const audio = await enviarAudio(sessao, telefone, mediaPath, token);
+      if (!audio.ok || !texto.trim()) return audio;
+      // O endpoint de áudio não aceita legenda; o texto segue em outro envio.
+      const mensagemTexto = await enviarTexto(sessao, telefone, texto, token);
+      if (mensagemTexto.ok) return mensagemTexto;
+      // O áudio já saiu. Repetir o modelo inteiro duplicaria parte do envio.
+      return {
+        ...mensagemTexto,
+        ok: false,
+        confirmed: false,
+        pending: true,
+        retrySafe: false,
+        error:
+          'O áudio foi enviado, mas o texto não teve envio confirmado. Confira a conversa antes de reenviar.',
+      };
     }
     return enviarMidia(
       sessao,
@@ -645,12 +659,18 @@ export async function verificarConexaoSessao(sessao, token?: string) {
   if (!result.ok) return { connected: true };
   const data = result.response;
   if (!data || typeof data !== 'object') return { connected: true };
-  const status = String((data.status || data.state) ?? '').toLowerCase();
+  const status = String((data.status || data.state) ?? '')
+    .trim()
+    .toLowerCase();
   const connected =
-    status === 'conectado' ||
-    status === 'connected' ||
-    status === 'open' ||
-    data.connected === true;
+    [
+      'conectado',
+      'connected',
+      'open',
+      'islogged',
+      'authenticated',
+      'ready',
+    ].includes(status) || data.connected === true;
   return {
     connected,
     error: connected

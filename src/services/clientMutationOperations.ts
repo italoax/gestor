@@ -1,12 +1,17 @@
 import { createHash, randomUUID } from 'node:crypto';
+import type { MessageAttachmentFile } from './messageAttachment.ts';
 
 const guardedActions = new Set([
   'create_cliente',
   'add_pagamento',
   'renovar_planos',
+  'send_whatsapp',
 ]);
 
-export function clientOperationHash(body: Record<string, unknown>) {
+export function clientOperationHash(
+  body: Record<string, unknown>,
+  file?: MessageAttachmentFile,
+) {
   // Tokens de sessão e chaves de modal mudam ao reabrir a mesma operação.
   // Guarda somente o hash; senhas e conteúdo do formulário não vão para o registro.
   const fields = Object.entries(body)
@@ -19,7 +24,14 @@ export function clientOperationHash(body: Record<string, unknown>) {
     )
     .map(([key, value]) => [key, String(value)])
     .sort(([left], [right]) => left.localeCompare(right));
-  return createHash('sha256').update(JSON.stringify(fields)).digest('hex');
+  const hash = createHash('sha256').update(JSON.stringify(fields));
+  // Anexos diferentes com o mesmo texto são envios distintos. Só o hash é salvo.
+  if (body.action === 'send_whatsapp' && file)
+    hash
+      .update('\0attachment\0')
+      .update(JSON.stringify([file.mimetype, file.originalname]))
+      .update(file.buffer);
+  return hash.digest('hex');
 }
 
 export function createClientOperationGuard({
@@ -28,7 +40,7 @@ export function createClientOperationGuard({
   execute,
   sendMessage,
 }) {
-  return async (userId, body, run) => {
+  return async (userId, body, run, file?: MessageAttachmentFile) => {
     if (!guardedActions.has(String(body.action))) return run(sendMessage);
     await ensureSchema();
     // Somente operações concluídas expiram. Um processo interrompido pode ter
@@ -40,7 +52,7 @@ export function createClientOperationGuard({
     );
     const params = {
       userId,
-      operationHash: clientOperationHash(body),
+      operationHash: clientOperationHash(body, file),
       claimToken: randomUUID(),
     };
     // Autocommit antes da transação de negócio: rollback da renovação não pode

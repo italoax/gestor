@@ -9,6 +9,7 @@ import { matchesClientFilters, clientFilterToday } from './filters.ts';
 import { useClientFilters } from './useClientFilters.ts';
 import { ClientFiltersBar } from './ClientFilters.tsx';
 import { ClientBulkActions } from './ClientBulkActions.tsx';
+import { writeClientFilters } from './filters.ts';
 
 export function ClientsList({
   clientes,
@@ -21,6 +22,8 @@ export function ClientsList({
   verArquivados,
   filterQuery,
   savedFiltersKey,
+  paginacao,
+  onQueryChange,
 }: {
   clientes?: any;
   planos?: any;
@@ -32,34 +35,58 @@ export function ClientsList({
   verArquivados?: any;
   filterQuery?: string;
   savedFiltersKey?: string;
+  paginacao?: any;
+  onQueryChange?: (href: string) => void;
 }) {
   const sortNow = useMemo(() => new Date(now), [now]);
   const today = useMemo(() => clientFilterToday(sortNow), [sortNow]);
-  const filterControl = useClientFilters(filterQuery, savedFiltersKey);
-  const [sort, setSort] = useState({ column: 'status', direction: 'desc' });
-  const [selected, setSelected] = useState(new Set());
+  const filterControl = useClientFilters(
+    filterQuery,
+    savedFiltersKey,
+    onQueryChange ||
+      (paginacao ? (href) => window.location.assign(href) : undefined),
+  );
+  const [localSort, setSort] = useState({
+    column: 'status',
+    direction: 'desc',
+  });
+  const sort = paginacao
+    ? { column: paginacao.ordenar, direction: paginacao.direcao }
+    : localSort;
+  const [selected, setSelected] = useState(new Map<any, any>());
   const selectAllCheckbox = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    const ids = new Set(clientes.map((client) => client.id));
+    const current = new Map(clientes.map((client) => [client.id, client]));
     setSelected(
-      (previous) => new Set([...previous].filter((id) => ids.has(id))),
+      (previous) =>
+        new Map(
+          [...previous].flatMap(([id, client]) =>
+            current.has(id)
+              ? [[id, current.get(id)]]
+              : paginacao
+                ? [[id, client]]
+                : [],
+          ),
+        ),
     );
-  }, [clientes]);
+  }, [clientes, paginacao]);
+  useEffect(() => setSelected(new Map()), [verArquivados]);
   const clientesOrdenados = useMemo(
-    () => sortClients(clientes, sort, sortNow),
-    [clientes, sort, sortNow],
+    () => (paginacao ? clientes : sortClients(clientes, sort, sortNow)),
+    [clientes, paginacao, sort.column, sort.direction, sortNow],
   );
   const visible = useMemo(
     () =>
-      clientesOrdenados.filter((client) =>
-        matchesClientFilters(client, filterControl.filters, today),
-      ),
-    [clientesOrdenados, filterControl.filters, today],
+      paginacao
+        ? clientesOrdenados
+        : clientesOrdenados.filter((client) =>
+            matchesClientFilters(client, filterControl.filters, today),
+          ),
+    [clientesOrdenados, paginacao, filterControl.filters, today],
   );
   const visibleIds = new Set(visible.map((client) => client.id));
-  const selectedClients = clientesOrdenados.filter((client) =>
-    selected.has(client.id),
-  );
+  const selectedClients = [...selected.values()];
+  const total = paginacao?.total ?? clientes.length;
   const selectedVisibleCount = visible.filter((client) =>
     selected.has(client.id),
   ).length;
@@ -71,19 +98,37 @@ export function ClientsList({
   const selectRow = useCallback(
     (id, checked) =>
       setSelected((prev) => {
-        const next = new Set(prev);
-        checked ? next.add(id) : next.delete(id);
+        const next = new Map(prev);
+        checked
+          ? next.set(
+              id,
+              clientes.find((client) => client.id === id),
+            )
+          : next.delete(id);
         return next;
       }),
-    [],
+    [clientes],
   );
   const selectAll = (checked) =>
     setSelected((prev) => {
-      const next = new Set(prev);
-      visible.forEach((c) => (checked ? next.add(c.id) : next.delete(c.id)));
+      const next = new Map(prev);
+      visible.forEach((c) => (checked ? next.set(c.id, c) : next.delete(c.id)));
       return next;
     });
-  const toggleSort = (column) =>
+  const toggleSort = (column) => {
+    if (paginacao) {
+      const url = new URL(window.location.href);
+      url.search = writeClientFilters(filterControl.filters, url.search);
+      url.searchParams.delete('pagina');
+      url.searchParams.set('ordenar', column);
+      url.searchParams.set(
+        'direcao',
+        sort.column === column && sort.direction === 'asc' ? 'desc' : 'asc',
+      );
+      if (onQueryChange) onQueryChange(url.pathname + url.search);
+      else window.location.assign(url.pathname + url.search);
+      return;
+    }
     setSort((prev) => ({
       column,
       direction:
@@ -93,6 +138,7 @@ export function ClientsList({
             ? 'desc'
             : '',
     }));
+  };
   return (
     <div className="container page-clientes" data-search-scope="">
       {renovacoesPendentes && renovacoesPendentes.length ? (
@@ -145,7 +191,7 @@ export function ClientsList({
             label="Buscar clientes"
             value={filterControl.filters.busca}
             onChange={(value) => filterControl.change('busca', value)}
-            legacySearch
+            legacySearch={!paginacao}
           />
           <div
             className="cliente-search-results"
@@ -156,7 +202,7 @@ export function ClientsList({
             hidden={!filterControl.active}
           >
             {visible.length
-              ? `${visible.length} ${visible.length === 1 ? 'cliente encontrado' : 'clientes encontrados'} de ${clientes.length}.`
+              ? `${total} ${total === 1 ? 'cliente encontrado' : 'clientes encontrados'}.`
               : 'Nenhum cliente encontrado. Ajuste a busca ou os filtros.'}
           </div>
         </div>
@@ -175,19 +221,19 @@ export function ClientsList({
         planos={planos}
         servidores={servidores}
       />
-      {clientes.length > 0 && (
+      {(clientes.length > 0 || selected.size > 0) && (
         <ClientBulkActions
           clients={selectedClients}
           visibleIds={visibleIds}
           totalVisible={visible.length}
           onSelectVisible={() => selectAll(true)}
-          onClear={() => setSelected(new Set())}
+          onClear={() => setSelected(new Map())}
           onKeepVisible={() =>
             setSelected(
-              new Set(
+              new Map(
                 selectedClients
                   .filter((client) => visibleIds.has(client.id))
-                  .map((client) => client.id),
+                  .map((client) => [client.id, client]),
               ),
             )
           }
@@ -197,7 +243,7 @@ export function ClientsList({
           archived={Boolean(verArquivados)}
         />
       )}
-      {!clientes.length ? (
+      {!clientes.length && !filterControl.active ? (
         <>
           <div className="cli-empty">
             <div className="cli-empty-ico">
@@ -280,7 +326,7 @@ export function ClientsList({
                   </tr>
                 </thead>
                 <tbody>
-                  {clientesOrdenados.map((c) => (
+                  {visible.map((c) => (
                     <ClientRow
                       key={c.id}
                       {...{
@@ -315,11 +361,41 @@ export function ClientsList({
             </div>
             <div className="cli-table-foot">
               <span className="muted">
-                {filterControl.active
-                  ? `${visible.length} de ${clientes.length}`
-                  : clientes.length}{' '}
-                cliente{clientes.length === 1 ? '' : 's'}
+                {paginacao
+                  ? `${total}`
+                  : filterControl.active
+                    ? `${visible.length} de ${clientes.length}`
+                    : clientes.length}{' '}
+                cliente{total === 1 ? '' : 's'}
               </span>
+              {paginacao && (
+                <nav
+                  aria-label="Paginação de clientes"
+                  className="client-pagination"
+                >
+                  {paginacao.anterior && (
+                    <a
+                      className="btn btn-muted"
+                      href={paginacao.anterior}
+                      rel="prev"
+                    >
+                      Anterior
+                    </a>
+                  )}
+                  <span aria-live="polite">
+                    Página {paginacao.pagina} de {paginacao.paginas}
+                  </span>
+                  {paginacao.proxima && (
+                    <a
+                      className="btn btn-muted"
+                      href={paginacao.proxima}
+                      rel="next"
+                    >
+                      Próxima
+                    </a>
+                  )}
+                </nav>
+              )}
             </div>
           </div>
         </>

@@ -38,23 +38,24 @@ export function createAutomationWorkflow({
     execute,
     withTransaction,
   });
-  function descricaoRegra(tipo, periodo) {
+  function descricaoRegra(tipo, periodo, tipoPeriodo = 'Dias') {
     const t = String(tipo).toLowerCase();
     const d = Math.abs(Number(periodo) || 0);
-    if (t === 'vencimento') return `${d} dia(s) antes do venc. do plano`;
+    const unidade = tipoPeriodo === 'Minutos' ? 'minuto(s)' : 'dia(s)';
+    if (t === 'vencimento') return `${d} ${unidade} antes do venc. do plano`;
     if (t === 'vence hoje') return 'No dia do vencimento do plano';
-    if (t === 'vencidos') return `${d} dia(s) após venc. do plano`;
-    if (t === 'apos cadastro') return `${d} dia(s) após cadastro`;
+    if (t === 'vencidos') return `${d} ${unidade} após venc. do plano`;
+    if (t === 'apos cadastro') return `${d} ${unidade} após cadastro`;
     return 'Todos os clientes';
   }
-  async function carregarStatusDestinatarios(userId, regra, today) {
+  function consultaStatusDestinatarios(userId, regra, today) {
     const { from, params } = consultaDestinatariosCobranca(
       userId,
       regra,
       today,
     );
-    return queryRows(
-      `SELECT alvo.id AS clienteId, COUNT(*) AS acessos,
+    return {
+      sql: `SELECT :regraId AS regraId, alvo.id AS clienteId, COUNT(*) AS acessos,
               SUM(ce.status = 'enviado') AS enviados,
               SUM(ce.status IN ('erro', 'nao_enviado')) AS falhas,
               SUM(ce.status = 'pendente') AS emEnvio,
@@ -65,11 +66,43 @@ export function createAutomationWorkflow({
           AND ce.acesso_chave = ${regraPorVencimento(regra) ? 'alvo.acessoChave' : "'principal'"}
           AND ce.data_envio = :today
         GROUP BY alvo.id`,
-      { ...params, regraId: regra.id },
-    );
+      params: { ...params, regraId: regra.id },
+    };
   }
-  async function carregarEnvioHoje(userId, regra, today, historicoHoje) {
-    const rows = await carregarStatusDestinatarios(userId, regra, today);
+  async function carregarStatusDestinatarios(userId, regra, today) {
+    const query = consultaStatusDestinatarios(userId, regra, today);
+    return queryRows(query.sql, query.params);
+  }
+  async function carregarStatusesEmLote(userId, regras, today) {
+    const grouped = new Map();
+    for (let offset = 0; offset < regras.length; offset += 20) {
+      const params = {};
+      const statements = regras
+        .slice(offset, offset + 20)
+        .map((regra, index) => {
+          const query = consultaStatusDestinatarios(
+            userId,
+            regra,
+            dataReservaCampanha(regra.campanhaConfig, today),
+          );
+          for (const [key, value] of Object.entries(query.params))
+            params[`r${index}_${key}`] = value;
+          return query.sql.replace(
+            /:([a-zA-Z_]\w*)/g,
+            (_match, key) => `:r${index}_${key}`,
+          );
+        });
+      const rows = await queryRows(statements.join(' UNION ALL '), params);
+      for (const row of rows) {
+        const id = String(row.regraId);
+        const clients = grouped.get(id) || [];
+        clients.push(row);
+        grouped.set(id, clients);
+      }
+    }
+    return grouped;
+  }
+  async function carregarEnvioHoje(userId, regra, today, historicoHoje, rows) {
     // Uma renovação pode retirar um cliente dos elegíveis depois do envio.
     // Conserva a confirmação de hoje sem confundi-la com novos destinatários.
     const clientes = new Map(rows.map((row) => [String(row.clienteId), row]));
@@ -299,6 +332,11 @@ export function createAutomationWorkflow({
             rows.push(envio);
             enviosPorRegra.set(key, rows);
           }
+          const statuses = await carregarStatusesEmLote(
+            userId,
+            regrasRows,
+            today,
+          );
           const regras = await Promise.all(
             regrasRows.map(async (r) => {
               const envioHoje = await carregarEnvioHoje(
@@ -306,9 +344,11 @@ export function createAutomationWorkflow({
                 r,
                 dataReservaCampanha(r.campanhaConfig, today),
                 enviosPorRegra.get(String(r.id)) || [],
+                statuses.get(String(r.id)) || [],
               );
               return {
                 ...r,
+                descricao: descricaoRegra(r.tipo, r.periodo, r.tipoPeriodo),
                 campanha: lerCampanha(r.campanhaConfig),
                 recebedores: envioHoje.recebedores,
                 envioHoje,
@@ -450,7 +490,7 @@ export function createAutomationWorkflow({
             userId,
             id,
             titulo: String(input.body.nome ?? input.body.titulo ?? '').trim(),
-            descricao: descricaoRegra(tipo, periodo),
+            descricao: descricaoRegra(tipo, periodo, input.body.tipo_periodo),
             tipo,
             gatilho: 'plano',
             tipoPeriodo: String(input.body.tipo_periodo || 'Dias'),
@@ -524,7 +564,7 @@ export function createAutomationWorkflow({
           if (!Number.isSafeInteger(id) || id <= 0)
             return reply.status(400).json({ ok: false, clientes: [] });
           const regra = await queryOne(
-            'SELECT id, tipo, periodo, campanha_config AS campanhaConfig, filtro_servidor AS filtroServidor, filtro_plano AS filtroPlano, filtro_arquivados AS filtroArquivados FROM cobrancas WHERE id = :id AND user_id = :userId LIMIT 1',
+            'SELECT id, tipo, periodo, tipo_periodo AS tipoPeriodo, campanha_config AS campanhaConfig, filtro_servidor AS filtroServidor, filtro_plano AS filtroPlano, filtro_arquivados AS filtroArquivados FROM cobrancas WHERE id = :id AND user_id = :userId LIMIT 1',
             { id, userId },
           );
           if (!regra) return reply.json({ ok: false, clientes: [] });

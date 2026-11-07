@@ -19,6 +19,7 @@ import {
   agruparAvisosCobranca,
   contextoAvisoCobranca,
   regraPorVencimento,
+  regraEmMinutos,
   mensagemCobrancaPorAcesso,
 } from './cobrancaDestinatarios.ts';
 import { getPixConfig } from './pixConfig.ts';
@@ -157,7 +158,7 @@ async function executarCobrancasAutomaticasInterno() {
   const weekday = appWeekday(now);
   const today = appTodayIso(now);
   const cobrancas = await queryRows(
-    `SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana,
+    `SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana,
             (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay,
             c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano,
             c.filtro_arquivados AS filtroArquivados,
@@ -205,16 +206,18 @@ async function executarCobrancasAutomaticasInterno() {
       // Robusto a minuto perdido / reinício: dispara no primeiro tick a partir da hora configurada.
       if (
         !unico &&
+        !regraEmMinutos(cobranca) &&
         cobranca.horaEnvio &&
         hhmm < String(cobranca.horaEnvio).slice(0, 5)
       )
         continue;
       if (!unico && !deveExecutarNoDia(cobranca.diasSemana, weekday)) continue;
-      if (!unico && cobranca.jaRodouHoje) continue;
+      if (!unico && !regraEmMinutos(cobranca) && cobranca.jaRodouHoje) continue;
       const { from, params } = consultaDestinatariosCobranca(
         cobranca.userId,
         cobranca,
         appTodayIso(now),
+        now,
       );
       const clientes = agruparAvisosCobranca(
         await queryRows(
@@ -395,7 +398,7 @@ export async function dispararRegraManual(
     return { ok: false, error: 'Regra inválida.' };
   await ensureCobrancasEnviosTable();
   const cobranca = await queryOne(
-    `SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana,
+    `SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana,
             0 AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay,
             c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano,
             c.filtro_arquivados AS filtroArquivados,
@@ -418,6 +421,7 @@ export async function dispararRegraManual(
     userId,
     cobranca,
     appTodayIso(now),
+    now,
   );
   const clientes = agruparAvisosCobranca(
     await queryRows(

@@ -1,6 +1,12 @@
 'use client';
-import { useLayoutEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
+import {
+  useLayoutEffect,
+  useEffect,
+  useCallback,
+  useRef,
+  useTransition,
+} from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { ClientsPage } from '../../../../src/frontend/clients/ClientsPage.tsx';
 import { PanelShell, SiteNotice } from '../../components/layout/PanelShell.tsx';
 import { LegacyControllers } from '../../components/legacy/LegacyControllers.tsx';
@@ -9,6 +15,20 @@ import { PanelStyles } from '../../components/layout/PanelStyles.tsx';
 
 export function ClientsScreen({ data }: { data?: any }) {
   const filterQuery = useSearchParams().toString();
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const navigate = useCallback(
+    (href: string) => {
+      clearTimeout(timer.current);
+      timer.current = setTimeout(
+        () => startTransition(() => router.replace(href, { scroll: false })),
+        250,
+      );
+    },
+    [router],
+  );
+  useEffect(() => () => clearTimeout(timer.current), []);
   useLayoutEffect(() => {
     document.body.className = 'page-app';
   }, []);
@@ -22,8 +42,14 @@ export function ClientsScreen({ data }: { data?: any }) {
           success={data.success}
           error={data.error}
         />
-        <div data-react-page="clientes" id="next-clientes-root">
-          <ClientsPage data={{ ...data.page, filterQuery }} />
+        <div
+          data-react-page="clientes"
+          id="next-clientes-root"
+          aria-busy={pending}
+        >
+          <ClientsPage
+            data={{ ...data.page, filterQuery, onQueryChange: navigate }}
+          />
         </div>
         <LegacyControllers revision={data.page.now} />
         <div hidden>

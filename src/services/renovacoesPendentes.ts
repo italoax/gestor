@@ -3,6 +3,8 @@ import { queryRows, withTransaction } from '../db/mysql.ts';
 import { formatMoney } from './format.ts';
 import { opcoesRenovacao } from './renovacaoOpcoes.ts';
 import { enviarPushParaUsuario } from './push.ts';
+import { ensurePaymentConfirmationsSchema } from '../db/paymentConfirmationsSchema.ts';
+import { queuePaymentConfirmation } from './paymentConfirmationDelivery.ts';
 function duracaoPagamento(row) {
   const dados = row.dados ? JSON.parse(row.dados) : null;
   if (dados?.versao === 1 && Array.isArray(dados.itens)) {
@@ -23,8 +25,11 @@ function duracaoPagamento(row) {
 export function createPendingPaymentRegistrar({
   withTransaction,
   enviarPushParaUsuario,
+  ensureConfirmations = async () => {},
+  queueConfirmation = async (_connection, _paymentId, _userId, _clientId) => {},
 }) {
   return async function registrarPagamentoPendente(pagamentoId, userId) {
+    await ensureConfirmations();
     const aviso = await withTransaction(async (conn) => {
       const [rows] = await conn.query(
         `SELECT p.id, p.cliente_id AS clienteId, c.nome, c.plano, p.valor,
@@ -50,6 +55,8 @@ export function createPendingPaymentRegistrar({
         'UPDATE pagamentos SET user_notificado = 1 WHERE id = :pagamentoId AND user_id = :userId',
         { pagamentoId, userId },
       );
+      // A pendência do WhatsApp e o aviso do gestor são gravados juntos.
+      await queueConfirmation(conn, pagamentoId, userId, row.clienteId);
       return { titulo, mensagem };
     });
     if (!aviso) return false;
@@ -67,6 +74,8 @@ export function createPendingPaymentRegistrar({
 export const registrarPagamentoPendente = createPendingPaymentRegistrar({
   withTransaction,
   enviarPushParaUsuario,
+  ensureConfirmations: ensurePaymentConfirmationsSchema,
+  queueConfirmation: queuePaymentConfirmation,
 });
 export async function listarRenovacoesPendentes(userId) {
   const rows = await queryRows(

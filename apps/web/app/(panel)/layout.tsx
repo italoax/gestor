@@ -5,6 +5,7 @@ import { PersistentPanel } from '../../components/layout/PanelShell.tsx';
 import { PanelStyles } from '../../components/layout/PanelStyles.tsx';
 import { panelShellData } from '../../lib/panelData.ts';
 import { panelStatusBootstrap } from '../../../../src/shared/panelStatus.ts';
+import { clientListQuery } from '../../../../src/shared/clientListQuery.ts';
 
 export default async function PanelLayout({
   children,
@@ -18,7 +19,7 @@ export default async function PanelLayout({
   );
   const data =
     pageUrl.pathname === '/clientes'
-      ? await loadClientsPage(pageUrl.searchParams.get('arquivados') === '1')
+      ? await loadClientsPage(clientListQuery(pageUrl.searchParams).query)
       : await loadSitePage();
   return (
     <>
