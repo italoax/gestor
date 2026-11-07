@@ -38,6 +38,11 @@ export async function runStack(listener?: PublicListener) {
     : (process.env.LOCAL_MODE ?? (development ? 'true' : 'false'));
   const workerEnabled =
     localMode !== 'true' && process.env.RUN_AUTOMATIONS === 'true';
+  const automationMode = process.env.GESTOR_AUTOMATIONS_MODE || 'inline';
+  if (!['inline', 'process'].includes(automationMode))
+    throw new Error('GESTOR_AUTOMATIONS_MODE deve ser inline ou process.');
+  const inlineAutomations = !development && automationMode === 'inline';
+  const separateWorker = workerEnabled && !inlineAutomations;
   const sockets = development ? undefined : createInternalSockets();
   const publicPort = Number(
     process.env.FRONTEND_PORT || (development ? 80 : process.env.PORT || 3000),
@@ -71,7 +76,9 @@ export async function runStack(listener?: PublicListener) {
         : 'false',
     NEXT_FRONTEND_ENABLED: 'true',
     BACKEND_SOCKET: sockets?.backend,
-    WORKER_SOCKET: workerEnabled ? sockets?.worker : undefined,
+    WORKER_SOCKET: separateWorker ? sockets?.worker : undefined,
+    GESTOR_INLINE_AUTOMATIONS:
+      workerEnabled && inlineAutomations ? 'true' : 'false',
   };
   const resources = childProcessResources(runtimeEnv);
   Object.assign(runtimeEnv, resources.env);
@@ -107,7 +114,11 @@ export async function runStack(listener?: PublicListener) {
       }),
     );
   }
-  runtimeLog('start', { workerEnabled, childThreadLimits: resources.limits });
+  runtimeLog('start', {
+    workerEnabled,
+    inlineAutomations,
+    childThreadLimits: resources.limits,
+  });
   // Uma leitura após estabilizar o boot; não cria processo de monitoramento.
   const resourceTimer = compactLogs
     ? undefined
@@ -414,7 +425,7 @@ export async function runStack(listener?: PublicListener) {
           'Inicialização: interface Next.js pronta; site disponível.',
         );
       }
-      if (workerEnabled) await startWorker();
+      if (separateWorker) await startWorker();
       if (!stopping && compactLogs) {
         console.log(
           `[Gestor IXTV] Acesso: ${localUrl} | Ctrl+C para encerrar.`,
@@ -429,9 +440,11 @@ export async function runStack(listener?: PublicListener) {
         console.log(
           !workerEnabled
             ? `Gestor IXTV: ${runtimeEnv.APP_URL} — Next.js e NestJS; automações desativadas pela configuração, worker não iniciado.`
-            : workerReady
-              ? `Gestor IXTV: ${runtimeEnv.APP_URL} — Next.js, NestJS e worker ativos.`
-              : `Gestor IXTV: ${runtimeEnv.APP_URL} — site ativo; worker indisponível, consulte os logs.`,
+            : inlineAutomations
+              ? `Gestor IXTV: ${runtimeEnv.APP_URL} — Next.js e NestJS; automações integradas ao backend.`
+              : workerReady
+                ? `Gestor IXTV: ${runtimeEnv.APP_URL} — Next.js, NestJS e worker ativos.`
+                : `Gestor IXTV: ${runtimeEnv.APP_URL} — site ativo; worker indisponível, consulte os logs.`,
         );
     }
   } catch (error) {
