@@ -78,7 +78,10 @@ const paths = {
   ),
   plus: <path d="M12 5v14M5 12h14" />,
   renew: (
-    <path d="M20 7v5h-5M4 17v-5h5M6.1 7a7 7 0 0 1 11.6-1L20 9M4 15l2.3 3A7 7 0 0 0 17.9 17" />
+    <>
+      <path d="M21 12a9 9 0 1 1-2.6-6.4L21 8" />
+      <path d="M21 3v5h-5M12 8.5v7M8.5 12h7" />
+    </>
   ),
   more: (
     <>

@@ -128,7 +128,7 @@ export function createDeliveryMonitoring({
           getHealth(),
           externalStatus(),
           queryRows(
-            `SELECT c.id,c.titulo,c.tipo,c.periodo,c.status,c.automatica,c.hora_envio AS horaEnvio,c.dias_semana AS diasSemana,
+            `SELECT c.id,c.titulo,c.tipo,c.periodo,c.tipo_periodo AS tipoPeriodo,c.status,c.automatica,c.hora_envio AS horaEnvio,c.dias_semana AS diasSemana,
           c.campanha_config AS campanhaConfig,c.filtro_servidor AS filtroServidor,c.filtro_plano AS filtroPlano,c.filtro_arquivados AS filtroArquivados,
           (SELECT MAX(a.iniciado_em) FROM automation_delivery_attempts a WHERE a.cobranca_id=c.id AND a.user_id=c.user_id) AS lastAttemptAt
           FROM cobrancas c WHERE c.user_id=:userId ORDER BY c.hora_envio,c.id`,
@@ -158,6 +158,7 @@ export function createDeliveryMonitoring({
             userId,
             rule,
             today,
+            date,
           );
           const rows = await queryRows(
             `SELECT alvo.id AS clienteId,COUNT(*) AS acessos,

@@ -5,17 +5,31 @@ export function regraPorVencimento(regra) {
 }
 // Cada linha representa um acesso; id e telefone continuam sendo os do cadastro.
 // A consulta compartilhada mantém a prévia, a contagem e o agendador com os mesmos filtros.
-export function consultaDestinatariosCobranca(userId, regra, today) {
+export function regraEmMinutos(regra) {
+  return (
+    String(regra.tipoPeriodo ?? regra.tipo_periodo ?? '').toLowerCase() ===
+      'minutos' &&
+    ['apos cadastro', 'vencimento', 'vencidos'].includes(
+      String(regra.tipo).toLowerCase().trim(),
+    )
+  );
+}
+export function consultaDestinatariosCobranca(
+  userId,
+  regra,
+  today,
+  reference = new Date(),
+) {
   const json = (campo) =>
     `JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.${campo}')) COLLATE utf8mb4_unicode_ci`;
   const fonte = `(SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha,
-      pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at,
+      pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento,
       'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos
     FROM clientes WHERE user_id = :userId
     UNION ALL
     SELECT id, user_id, nome, telefone, CAST(${json('vencimento')} AS DATE),
       CAST(${json('valor')} AS DECIMAL(12,2)), ${json('plano')}, ${json('servidor')}, ${json('user')}, NULL,
-      pagamento_token, pagamento_curto, status, arquivado, created_at, ${json('id')}, 1
+      pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, ${json('id')}, 1
     FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos`;
   const tipo = String(regra.tipo).toLowerCase().trim();
   const params: Record<string, unknown> = { userId, today };
@@ -40,7 +54,26 @@ export function consultaDestinatariosCobranca(userId, regra, today) {
     conditions.push({ sql: 'arquivado = 1', reason: 'Cliente não arquivado' });
   else if (arquivados !== 'todos')
     conditions.push({ sql: 'arquivado = 0', reason: 'Cliente arquivado' });
-  if (tipo === 'apos cadastro') {
+  if (regraEmMinutos(regra)) {
+    const expiration =
+      "TIMESTAMP(vencimento, COALESCE(NULLIF(horaVencimento, ''), '23:59:00'))";
+    const scheduled =
+      tipo === 'apos cadastro'
+        ? "DATE_ADD(CONVERT_TZ(created_at, '+00:00', '-03:00'), INTERVAL :periodoMinutos MINUTE)"
+        : `${tipo === 'vencidos' ? 'DATE_ADD' : 'DATE_SUB'}(${expiration}, INTERVAL :periodoMinutos MINUTE)`;
+    params.periodoMinutos = Math.abs(Number(regra.periodo) || 0);
+    params.agora =
+      appTodayIso(reference) === today
+        ? appNowSql(reference)
+        : `${today} 23:59:59`;
+    // Reavalia a cada minuto e recupera ticks atrasados do mesmo dia. A reserva
+    // diária impede que o mesmo acesso receba a mensagem novamente.
+    conditions.push({
+      sql: `DATE(${scheduled}) = :today AND ${scheduled} <= :agora`,
+      reason: 'Fora do horário da regra',
+      dateBased: true,
+    });
+  } else if (tipo === 'apos cadastro') {
     conditions.push({
       sql: "DATEDIFF(:today, DATE(CONVERT_TZ(created_at, '+00:00', '-03:00'))) = :periodoCadastro",
       reason: 'Cadastro fora do período da regra',
@@ -136,11 +169,13 @@ export function contextoAvisoCobranca(acessos) {
   };
 }
 export function mensagemCobrancaPorAcesso(template, cliente) {
-  if ((cliente.acessosCobranca?.length || 0) > 1) {
+  if ((cliente.acessosCobranca?.length || 0) > 0) {
     const money = (valor) =>
       valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     const resumo =
-      'Os dois servidores abaixo vencem em {vencimento}:\n' +
+      (cliente.acessosCobranca.length > 1
+        ? 'Os dois servidores abaixo vencem em {vencimento}:\n'
+        : 'O servidor abaixo vence em {vencimento}:\n') +
       cliente.acessosCobranca
         .map((a) => `${a.servidor} — ${money(Number(a.valor || 0))}`)
         .join('\n') +
@@ -152,3 +187,4 @@ export function mensagemCobrancaPorAcesso(template, cliente) {
   return template;
 }
 import { lerCampanha } from './campanhas.ts';
+import { appNowSql, appTodayIso } from './dates.ts';

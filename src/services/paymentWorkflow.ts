@@ -24,6 +24,8 @@ export function createPaymentWorkflow({
   withTransaction = undefined,
   webhookSecurity = webhookSecurityFor,
   claimPaymentCheck = async (_id: number) => true,
+  reconcileConfirmations = async (_signal?: AbortSignal) => {},
+  retryConfirmation = async (_userId, _clienteId, _pagamentoId) => {},
 }) {
   const json = (status, data) => ({ kind: 'json' as const, status, data });
   const view = (status, name, data) => ({
@@ -168,8 +170,8 @@ export function createPaymentWorkflow({
   }
   async function notificarPagamento(pagamentoId, userId, clienteId, _valor) {
     const registrado = await registrarPagamentoPendente(pagamentoId, userId);
-    if (!registrado) return;
-    await enviarConfirmacaoPix(userId, clienteId).catch((error) =>
+    const send = registrado ? enviarConfirmacaoPix : retryConfirmation;
+    await send(userId, clienteId, pagamentoId).catch((error) =>
       console.warn('[confirmacaoPix] falhou:', safeError(error)),
     );
   }
@@ -177,6 +179,7 @@ export function createPaymentWorkflow({
   return {
     async reconcilePending(afterId = 0, signal?: AbortSignal) {
       if (!queryRows || signal?.aborted) return 0;
+      await reconcileConfirmations(signal);
       const rows = await queryRows(
         `SELECT id, provider, mp_payment_id AS providerId FROM pagamentos
         WHERE id > :afterId AND provider IN ('abacatepay','pushinpay','efi','inter','stripe','picpay')

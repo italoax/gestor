@@ -1,5 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import crypto from 'node:crypto';
+import { clientListing } from '../../../../src/services/clientListing.ts';
+import { clientListPageUrl } from '../../../../src/shared/clientListQuery.ts';
 import { readClientHistory } from '../../../../src/services/clientHistory.ts';
 import { revealIptvPassword } from '../../../../src/security/storedSecrets.ts';
 import { BACKEND_RUNTIME, type BackendRuntime } from '../runtime.ts';
@@ -17,8 +19,16 @@ export class ClientsService {
       throw new Error('Clients dependencies unavailable.');
     return this.runtime.clients;
   }
-  async list(userId: number, archived: unknown) {
+  async list(userId: number, archived: unknown, query = {}) {
     const verArquivados = String(archived ?? '') === '1';
+    const listing = clientListing(userId, verArquivados, query);
+    const counts = await this.db.queryRows(
+      `SELECT COUNT(*) AS total FROM clientes c WHERE ${listing.where}`,
+      listing.params,
+    );
+    const total = Number(counts[0]?.total || 0);
+    const pages = Math.max(1, Math.ceil(total / listing.size));
+    const page = Math.min(pages, listing.page);
     const [
       clientes,
       planos,
@@ -27,6 +37,7 @@ export class ClientsService {
       dispositivosRows,
       aplicativosRows,
       whatsappDevicesRows,
+      renovacoesPendentes,
     ] = await Promise.all([
       this.db.queryRows(
         `SELECT id, nome, user, telefone, vencimento, plano, valor, status, servidor, telas,
@@ -39,8 +50,8 @@ export class ClientsService {
                 pontos_fidelidade AS pontosFidelidade,
                 enviar_boas_vindas AS enviarBoasVindas, dispositivo, aplicativo, arquivado,
                 plano_adicional
-           FROM clientes WHERE user_id = :userId AND arquivado = :arq ORDER BY nome ASC`,
-        { userId, arq: verArquivados ? 1 : 0 },
+           FROM clientes c WHERE ${listing.where} ORDER BY ${listing.order} LIMIT ${listing.size} OFFSET ${(page - 1) * listing.size}`,
+        listing.params,
       ),
       this.db.queryRows(
         'SELECT id, nome, credito_gastos AS creditoGastos, periodo, tipo, ativo FROM planos WHERE user_id = :userId ORDER BY nome ASC',
@@ -66,6 +77,7 @@ export class ClientsService {
         'SELECT nome, sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC',
         { userId },
       ),
+      this.db.listPendingRenewals(userId),
     ]);
     const dispositivos = dispositivosRows.map((d) => d.nome);
     const aplicativos = aplicativosRows.map((a) => a.nome);
@@ -73,7 +85,6 @@ export class ClientsService {
       nome: d.nome,
       sessao: d.sessao,
     }));
-    const renovacoesPendentes = await this.db.listPendingRenewals(userId);
     const pageData = {
       title: verArquivados ? 'Clientes arquivados' : 'Clientes',
       renovacoesPendentes,
@@ -91,6 +102,18 @@ export class ClientsService {
       aplicativos,
       whatsappDevices,
       verArquivados,
+      filterQuery: listing.query,
+      paginacao: {
+        pagina: page,
+        porPagina: listing.size,
+        total,
+        paginas: pages,
+        ordenar: listing.column,
+        direcao: listing.direction,
+        anterior: page > 1 ? clientListPageUrl(listing.query, page - 1) : null,
+        proxima:
+          page < pages ? clientListPageUrl(listing.query, page + 1) : null,
+      },
     };
 
     return pageData;

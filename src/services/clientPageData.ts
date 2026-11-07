@@ -83,6 +83,8 @@ export function createClientPageData(
         ? locals.sessionExpiresAt
         : undefined,
       verArquivados: Boolean(locals.verArquivados),
+      paginacao: locals.paginacao,
+      filterQuery: locals.filterQuery,
       savedFiltersKey: locals.user?.id
         ? `gestor:client-queries:${locals.user.id}`
         : undefined,

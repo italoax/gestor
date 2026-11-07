@@ -27,7 +27,8 @@ export function createClientMutationWorkflow({
   renovarPlanosDoCliente,
   validarPlanoAdicional,
   recordClientActivity = async (_event: any, _connection?: any) => {},
-  runClientOperation = (_userId, _body, run) => run(enviarMensagemModelo),
+  runClientOperation = (_userId, _body, run, _file?: MessageAttachmentFile) =>
+    run(enviarMensagemModelo),
 }) {
   function normalizePhoneInput(prefixValue, phoneValue) {
     const prefixDigits =
@@ -37,7 +38,9 @@ export function createClientMutationWorkflow({
     if (!phoneDigits) return '';
     if (
       phoneDigits.startsWith(prefixDigits) &&
-      phoneDigits.length > prefixDigits.length
+      (prefixDigits === '55'
+        ? phoneDigits.length > 11
+        : phoneDigits.length > prefixDigits.length)
     ) {
       phoneDigits = phoneDigits.slice(prefixDigits.length);
       phoneText = phoneDigits;
@@ -880,7 +883,10 @@ export function createClientMutationWorkflow({
     }
   }
   return (userId, body, file?: MessageAttachmentFile) =>
-    runClientOperation(userId, body, (sendMessage) =>
-      mutateClient(userId, body, sendMessage, file),
+    runClientOperation(
+      userId,
+      body,
+      (sendMessage) => mutateClient(userId, body, sendMessage, file),
+      file,
     );
 }

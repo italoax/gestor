@@ -11,9 +11,17 @@ import {
 import { formatMoney, formatDateBr } from '../services/format.ts';
 import { registrarPagamentoPendente } from '../services/renovacoesPendentes.ts';
 import { enviarConfirmacaoPix } from '../services/mensagemPix.ts';
+import { createPaymentConfirmationDelivery } from '../services/paymentConfirmationDelivery.ts';
+import { ensurePaymentConfirmationsSchema } from '../db/paymentConfirmationsSchema.ts';
 import { tokenPagamentoOriginal } from '../services/linkPagamentoUrl.ts';
 import { escolhasRenovacao } from '../services/renovacaoOpcoes.ts';
 export function createDefaultPaymentWorkflow() {
+  const confirmPayment = createPaymentConfirmationDelivery({
+    ensureSchema: ensurePaymentConfirmationsSchema,
+    execute,
+    queryRows,
+    sendMessage: enviarConfirmacaoPix,
+  });
   return createPaymentWorkflow({
     claimPaymentCheck,
     execute,
@@ -28,7 +36,9 @@ export function createDefaultPaymentWorkflow() {
     formatMoney,
     formatDateBr,
     registrarPagamentoPendente,
-    enviarConfirmacaoPix,
+    enviarConfirmacaoPix: confirmPayment,
+    retryConfirmation: confirmPayment,
+    reconcileConfirmations: confirmPayment.reconcile,
     tokenPagamentoOriginal,
     escolhasRenovacao,
   });

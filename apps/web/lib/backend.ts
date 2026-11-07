@@ -3,11 +3,11 @@ import { redirect } from 'next/navigation';
 import { requestBackend } from '../../../src/frontend/backendTransport.ts';
 import { cache } from 'react';
 
-export const loadClientsPage = cache(async (archived: boolean) => {
+export const loadClientsPage = cache(async (query: string) => {
   const requestHeaders = await headers();
   const backend = process.env.NEXT_BACKEND_URL || 'http://127.0.0.1:3001';
   const response = await requestBackend(
-    `${backend}/api/clientes${archived ? '?arquivados=1' : ''}`,
+    `${backend}/api/clientes${query ? '?' + query : ''}`,
     {
       headers: {
         cookie: requestHeaders.get('cookie') || '',

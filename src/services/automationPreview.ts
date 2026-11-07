@@ -34,7 +34,7 @@ export function createAutomationPreview({
       throw new PreviewError('Regra inválida.');
     let rule: any = id
       ? await queryOne(
-          `SELECT c.id,c.titulo,c.tipo,c.periodo,c.status,c.automatica,
+          `SELECT c.id,c.titulo,c.tipo,c.periodo,c.tipo_periodo AS tipoPeriodo,c.status,c.automatica,
       c.hora_envio AS horaEnvio,c.dias_semana AS diasSemana,c.campanha_config AS campanhaConfig,
       c.filtro_servidor AS filtroServidor,c.filtro_plano AS filtroPlano,c.filtro_arquivados AS filtroArquivados,
       m.mensagem,m.media_tipo AS mediaTipo,m.media_path AS mediaPath
@@ -79,6 +79,7 @@ export function createAutomationPreview({
         titulo: String(body.nome || 'Nova regra').slice(0, 160),
         tipo: type,
         periodo: period,
+        tipoPeriodo: body.tipo_periodo === 'Minutos' ? 'Minutos' : 'Dias',
         status: body.ativa === '1' ? 'Ativo' : 'Inativo',
         automatica: body.ativa === '1' ? 1 : 0,
         horaEnvio: String(body.hora_envio || '09:00'),

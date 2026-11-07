@@ -4,7 +4,9 @@ import path from 'node:path';
 import { projectRoot } from '../config/paths.ts';
 import { openPublicServer, type PublicListener } from './publicServer.ts';
 import { proxyBackend } from './backendTransport.ts';
-import { isSitePage, isUnknownPageNavigation } from './pageRoutes.ts';
+import { routeDestination } from './pageRoutes.ts';
+import { notFoundDocument } from './notFoundDocument.ts';
+import { noStoreHeaders } from '../config/cache.ts';
 import {
   normalizePublicOrigin,
   trustedProxyAddresses,
@@ -94,27 +96,21 @@ export async function startNextFrontend({
       response.end();
       return;
     }
-    if (
-      isUnknownPageNavigation(
-        url.pathname,
-        request.method || 'GET',
-        request.headers.accept || '',
-      )
-    ) {
-      response.writeHead(307, { Location: '/', 'Cache-Control': 'no-store' });
-      response.end();
+    const destination = routeDestination(
+      url,
+      request.method || 'GET',
+      request.headers.accept || '',
+    );
+    if (destination === 'not-found') {
+      response.writeHead(404, {
+        ...noStoreHeaders,
+        'Content-Type': 'text/html; charset=utf-8',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      response.end(request.method === 'HEAD' ? undefined : notFoundDocument);
       return;
     }
-    if (
-      process.env.BACKEND_SOCKET &&
-      !url.pathname.startsWith('/_next/') &&
-      (!isSitePage(url.pathname) ||
-        request.headers.accept?.includes('application/json') ||
-        !['GET', 'HEAD'].includes(request.method || 'GET') ||
-        (url.pathname === '/login' && url.searchParams.has('session_check')) ||
-        (url.pathname === '/area-cliente/login' &&
-          url.searchParams.has('acesso')))
-    )
+    if (process.env.BACKEND_SOCKET && destination === 'backend')
       return proxyBackend(
         request,
         response,

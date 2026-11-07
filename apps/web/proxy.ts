@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
 import { randomBytes } from 'node:crypto';
-import { noStoreHeaders } from '../../src/config/cache.ts';
+import {
+  noStoreHeaders,
+  isVersionedPublicAsset,
+} from '../../src/config/cache.ts';
 import { contentSecurityPolicy } from '../../src/security/contentSecurityPolicy.ts';
 import { verifiedOrigin } from '../../src/security/proxyTrust.ts';
-import {
-  isSitePage,
-  isUnknownPageNavigation,
-} from '../../src/frontend/pageRoutes.ts';
+import { routeDestination } from '../../src/frontend/pageRoutes.ts';
+import { notFoundDocument } from '../../src/frontend/notFoundDocument.ts';
 
 export function proxy(request) {
   const origin = verifiedOrigin(request.headers, process.env.SESSION_SECRET);
@@ -15,26 +16,26 @@ export function proxy(request) {
     nonce,
     process.env.NODE_ENV !== 'production',
   );
-  if (
-    isUnknownPageNavigation(
-      request.nextUrl.pathname,
-      request.method,
-      request.headers.get('accept') || '',
-    )
-  )
-    return NextResponse.redirect(new URL('/', request.url), {
-      headers: noStoreHeaders,
-    });
+  const destinationType = routeDestination(
+    request.nextUrl,
+    request.method,
+    request.headers.get('accept') || '',
+  );
+  if (destinationType === 'not-found')
+    return new NextResponse(
+      request.method === 'HEAD' ? null : notFoundDocument,
+      {
+        status: 404,
+        headers: {
+          ...noStoreHeaders,
+          'Content-Type': 'text/html; charset=utf-8',
+          'Content-Security-Policy': csp,
+          'X-Content-Type-Options': 'nosniff',
+        },
+      },
+    );
   // Os formulários continuam sendo validados e gravados pelo Express.
-  if (
-    !isSitePage(request.nextUrl.pathname) ||
-    request.headers.get('accept')?.includes('application/json') ||
-    (request.nextUrl.pathname === '/login' &&
-      request.nextUrl.searchParams.has('session_check')) ||
-    (request.nextUrl.pathname === '/area-cliente/login' &&
-      request.nextUrl.searchParams.has('acesso')) ||
-    !['GET', 'HEAD'].includes(request.method)
-  ) {
+  if (destinationType === 'backend') {
     const destination = new URL(
       process.env.NEXT_BACKEND_URL || 'http://127.0.0.1:3001',
     );
@@ -57,7 +58,12 @@ export function proxy(request) {
     );
     return NextResponse.rewrite(destination, {
       request: { headers },
-      headers: noStoreHeaders,
+      ...(isVersionedPublicAsset(
+        request.nextUrl.pathname,
+        request.nextUrl.searchParams,
+      )
+        ? {}
+        : { headers: noStoreHeaders }),
     });
   }
   const headers = new Headers(request.headers);

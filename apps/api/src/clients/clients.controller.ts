@@ -35,6 +35,7 @@ export class ClientsController {
       ...(await this.clients.list(
         request.session.user.id,
         request.query.arquivados,
+        request.query,
       )),
       noticeSuccess: request.flash('modal-success'),
       noticeError: request.flash('modal-error'),

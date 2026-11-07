@@ -68,6 +68,20 @@ export function isUnknownPageNavigation(
   return true;
 }
 
+export function routeDestination(url: URL, method = 'GET', accept = '') {
+  if (url.pathname.startsWith('/_next/')) return 'next';
+  if (isUnknownPageNavigation(url.pathname, method, accept)) return 'not-found';
+  if (
+    !isSitePage(url.pathname) ||
+    accept.includes('application/json') ||
+    !['GET', 'HEAD'].includes(method) ||
+    (url.pathname === '/login' && url.searchParams.has('session_check')) ||
+    (url.pathname === '/area-cliente/login' && url.searchParams.has('acesso'))
+  )
+    return 'backend';
+  return 'next';
+}
+
 export function sessionBootstrapPath(pathname) {
   return pathname === '/area-cliente' || pathname.startsWith('/area-cliente/')
     ? '/area-cliente/__frontend/session'
