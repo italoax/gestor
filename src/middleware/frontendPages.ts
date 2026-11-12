@@ -1,5 +1,5 @@
 import { csrfMiddleware } from './csrf.ts';
-import { nativePageData } from '../services/frontendPageData.ts';
+import { nativePageData } from '../services/web/frontendPageData.ts';
 import {
   isSitePage,
   safeReturnPath,

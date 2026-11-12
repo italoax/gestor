@@ -1,5 +1,5 @@
 import express from 'express';
-import { createAssetVersions } from '../services/assetVersions.ts';
+import { createAssetVersions } from '../services/web/assetVersions.ts';
 import {
   noStoreHeaders,
   publicAssetCacheHeaders,

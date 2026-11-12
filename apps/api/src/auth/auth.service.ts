@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { BACKEND_RUNTIME, type BackendRuntime } from '../runtime.ts';
 import type { PanelUser } from './auth.types.ts';
 import { createHash } from 'node:crypto';
-import { credentialRevision } from '../../../../src/services/sessionSecurity.ts';
+import { credentialRevision } from '../../../../src/services/auth/sessionSecurity.ts';
 import { TwoFactorError } from '../../../../src/security/twoFactor.ts';
 // Hash de comparação sem conta associada; evita o retorno rápido para usuário inexistente.
 const DUMMY_HASH =

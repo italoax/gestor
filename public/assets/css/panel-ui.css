@@ -2047,7 +2047,7 @@ html[data-theme='light'] .page-app .page-transacoes {
 .page-app .recipients-dialog .modal-footer .btn {
   flex: 0 0 auto;
   min-width: 88px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 16px;
   border-radius: 8px;
   font-size: 13px;
@@ -2142,20 +2142,9 @@ html[data-theme='light'] .page-app .page-transacoes {
   font-size: 13px;
   white-space: nowrap;
 }
-.page-app .auto-rule-actions.is-rule-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px 44px;
-}
 /* Cada linha de cartões compartilha as alturas do cabeçalho, prévia e status. */
 @supports (grid-template-rows: subgrid) {
   @media (min-width: 901px) {
-    .page-app .auto-list > .auto-rule:has(> .auto-rule-main) {
-      display: grid;
-      grid-template-columns: 36px minmax(0, 1fr);
-      grid-template-rows: subgrid;
-      grid-row: span 4;
-      gap: 12px;
-    }
     .page-app .auto-list .auto-rule-preview {
       grid-row: 2;
     }
@@ -2163,9 +2152,6 @@ html[data-theme='light'] .page-app .page-transacoes {
       grid-row: 3;
     }
   }
-}
-.page-app .is-rule-actions form:has(.auto-force-send) {
-  justify-content: flex-end;
 }
 .page-app .auto-badge .ui-icon {
   width: 14px;
@@ -2180,18 +2166,6 @@ html[data-theme='light'] .page-app .page-transacoes {
   }
   .page-app .auto-force-send {
     width: 100%;
-  }
-  .page-app .auto-rule-actions.is-rule-actions {
-    grid-template-columns: minmax(0, 1fr) 44px 44px;
-    gap: 6px;
-  }
-  .page-app .is-rule-actions .auto-force-send .ui-icon {
-    display: none;
-  }
-  .page-app .is-rule-actions .auto-force-send {
-    min-width: 0;
-    padding-inline: 8px;
-    font-size: 12px;
   }
 }
 .page-app .wa-device {
@@ -4441,7 +4415,8 @@ html[data-theme='light'] .page-app .page-transacoes {
 }
 .page-app .payment-auth-dialog .modal-body {
   display: grid;
-  gap: 16px;
+  align-content: start;
+  gap: 18px;
 }
 .page-app .payment-auth-dialog .modal-body > p {
   margin: 0;
@@ -4449,11 +4424,25 @@ html[data-theme='light'] .page-app .page-transacoes {
   line-height: 1.6;
 }
 .page-app .payment-auth-dialog .input {
+  width: 100%;
   min-height: 44px;
   font-size: 16px;
 }
+.page-app .payment-auth-dialog .field {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+.page-app .payment-auth-dialog .field small {
+  color: var(--muted);
+  line-height: 1.5;
+}
 .page-app .payment-auth-dialog .payment-auth-error {
-  color: var(--red);
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--red) 40%, var(--border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--red) 6%, var(--surface));
+  color: var(--modal-error-color, var(--red));
 }
 @media (max-width: 600px) {
   .page-app .page-integracao-pag .payment-settings-card {
@@ -4486,8 +4475,11 @@ html[data-theme='light'] .page-app .page-transacoes {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .page-app .payment-provider-title img {
+  flex-shrink: 0;
   width: 32px;
   height: 32px;
   padding: 3px;
@@ -4503,26 +4495,55 @@ html[data-theme='light'] .page-app .page-transacoes {
   line-height: 1.5;
 }
 
+/* Instruções de pagamento separadas das credenciais. */
+.page-app .payment-provider-dialog .modal-body > .muted {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  line-height: 1.6;
+}
+.page-app .payment-provider-dialog .modal-body > .muted code {
+  display: block;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
 /* Detalhes de transação: valores em destaque e assinatura agrupada. */
 .page-app .transaction-details {
   --dialog-width: 560px;
   --tx-detail-green: #38d98a;
   --tx-detail-red: #f58289;
-  border-radius: 20px;
+  width: min(560px, calc(100vw - 24px)) !important;
+  max-width: calc(100vw - 24px) !important;
+  height: auto !important;
+  min-height: 0 !important;
+  border-radius: 20px !important;
+  overflow: hidden !important;
+}
+.page-app .transaction-details::before {
+  display: none;
 }
 .page-app dialog.transaction-details[open] {
   display: flex;
   flex-direction: column;
-  max-height: calc(100dvh - 24px) !important;
+  max-height: calc(100dvh - 32px) !important;
 }
 .page-app .transaction-details .modal-header {
-  padding: 12px 18px;
+  padding: 16px 20px;
+  gap: 16px;
 }
 .page-app .transaction-details .modal-close {
-  flex-basis: 36px;
-  width: 36px !important;
-  height: 36px !important;
-  border-radius: 10px;
+  flex-basis: 44px;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 12px;
 }
 .page-app .transaction-details .modal-header h3 {
   display: flex;
@@ -4530,20 +4551,33 @@ html[data-theme='light'] .page-app .page-transacoes {
   gap: 10px;
   font-size: 16px;
   font-weight: 650;
+  min-width: 0;
+}
+.page-app .tx-detail-heading {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  line-height: 1.35;
 }
 .page-app .tx-detail-title-icon {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   flex: none;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
   color: var(--accent-bright, var(--primary));
 }
 .page-app .transaction-details .tx-detail-body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px 18px;
+  flex: 0 1 auto;
+  min-height: 0;
+  gap: 16px;
+  padding: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .page-app .transaction-details .tx-detail-body > * {
   flex-shrink: 0;
@@ -4559,8 +4593,8 @@ html[data-theme='light'] .page-app .page-transacoes {
   display: grid;
   place-items: center;
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
   background: color-mix(in srgb, var(--primary) 12%, transparent);
   color: var(--accent-bright, var(--primary));
@@ -4607,7 +4641,7 @@ html[data-theme='light'] .page-app .page-transacoes {
   flex-shrink: 0;
 }
 .page-app .tx-detail-total {
-  padding: 12px 16px;
+  padding: 16px;
   border: 1px solid
     color-mix(in srgb, var(--tx-detail-green) 24%, var(--border));
   border-radius: 14px;
@@ -4618,6 +4652,11 @@ html[data-theme='light'] .page-app .page-transacoes {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  flex-wrap: wrap;
+}
+.page-app .tx-detail-total.is-negative {
+  border-color: color-mix(in srgb, var(--tx-detail-red) 30%, var(--border));
+  background: color-mix(in srgb, var(--tx-detail-red) 5%, var(--surface));
 }
 .page-app .tx-detail-total .tx-detail-label {
   color: var(--text);
@@ -4633,7 +4672,7 @@ html[data-theme='light'] .page-app .page-transacoes {
   display: block;
   margin-top: 6px;
   color: var(--tx-detail-green);
-  font-size: clamp(25px, 5vw, 30px);
+  font-size: clamp(28px, 5vw, 34px);
   font-weight: 700;
   letter-spacing: -1px;
   line-height: 1.25;
@@ -4643,13 +4682,13 @@ html[data-theme='light'] .page-app .page-transacoes {
 .page-app .tx-detail-finance {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
 }
 .page-app .tx-detail-finance-item {
   display: grid;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
-  padding: 10px 14px;
+  padding: 12px 14px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface-2);
@@ -4669,15 +4708,21 @@ html[data-theme='light'] .page-app .page-transacoes {
 .page-app .transaction-details .is-negative :is(.tx-detail-amount, strong) {
   color: var(--tx-detail-red);
 }
+.page-app .tx-detail-subscription {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
 .page-app .tx-detail-subscription h4 {
-  margin: 0 0 10px;
+  margin: 0 0 14px;
   font-size: 13px;
   font-weight: 600;
 }
 .page-app .tx-detail-plan {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 14px;
   margin: 0 0 12px;
 }
 .page-app .tx-detail-field {
@@ -4704,26 +4749,24 @@ html[data-theme='light'] .page-app .page-transacoes {
   overflow-wrap: anywhere;
 }
 .page-app .tx-detail-usage {
-  display: flex;
-  gap: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  gap: 8px;
   margin: 0;
-  padding: 10px 0;
-  border-block: 1px solid var(--border);
+  padding: 12px 0 0;
+  border-top: 1px solid var(--border);
 }
 .page-app .tx-detail-usage > div {
-  flex: 1;
   min-width: 0;
-  padding-inline: 16px;
-  border-left: 1px solid var(--border);
-}
-.page-app .tx-detail-usage > div:first-child {
-  padding-left: 0;
-  border-left: 0;
+  padding: 10px;
+  border-radius: 9px;
+  background: var(--surface-2);
 }
 .page-app .tx-detail-usage dt {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
+  flex-wrap: wrap;
 }
 .page-app .tx-detail-usage dd {
   margin: 4px 0 0;
@@ -4735,7 +4778,14 @@ html[data-theme='light'] .page-app .page-transacoes {
   display: flex;
   gap: 10px;
   align-items: flex-start;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
   color: var(--muted);
+}
+.page-app .tx-detail-description > div {
+  min-width: 0;
 }
 .page-app .tx-detail-description > .ui-icon {
   margin-top: 2px;
@@ -4745,20 +4795,26 @@ html[data-theme='light'] .page-app .page-transacoes {
   font-size: 13px;
   line-height: 1.5;
   color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .page-app .transaction-details .modal-footer {
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
-  padding: 12px 18px;
+  padding: 14px 20px;
 }
 .page-app .transaction-details .modal-footer .btn {
-  min-height: 36px;
-  padding: 8px 14px;
+  width: 100%;
+  flex: 1;
+  min-height: 44px;
+  padding: 10px 14px;
   font-size: 13px;
 }
 .page-app .transaction-details .tx-detail-reference {
   color: var(--muted);
   font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
 .page-app .transaction-details [hidden] {
@@ -4775,15 +4831,20 @@ html[data-theme='light'] .transaction-details {
     padding: 12px 16px;
   }
   .page-app .transaction-details .modal-header h3 {
-    gap: 5px;
+    gap: 10px;
     font-size: 15px;
   }
   .page-app .tx-detail-title-icon {
-    width: 24px;
+    width: 32px;
+    height: 36px;
+  }
+  .page-app .transaction-details .tx-detail-body {
+    gap: 14px;
+    padding-block: 16px;
   }
   .page-app .tx-detail-client {
     display: grid;
-    grid-template-columns: 36px minmax(0, 1fr);
+    grid-template-columns: 44px minmax(0, 1fr);
     gap: 6px 12px;
   }
   .page-app .tx-detail-avatar {
@@ -4798,20 +4859,34 @@ html[data-theme='light'] .transaction-details {
     border: 0;
   }
   .page-app .tx-detail-plan {
-    grid-template-columns: 1fr;
-    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .page-app .tx-detail-field {
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .page-app .tx-detail-subscription {
+    padding: 14px;
   }
   .page-app .tx-detail-total {
-    padding: 12px;
+    padding: 14px;
   }
   .page-app .tx-detail-finance-item {
-    padding: 10px 12px;
+    padding: 12px;
   }
   .page-app .tx-detail-finance-item strong {
     font-size: 20px;
   }
   .page-app .tx-detail-usage > div {
-    padding-inline: 10px;
+    padding: 10px;
+  }
+  .page-app .tx-detail-usage dt {
+    font-size: 11px;
+  }
+  .page-app .tx-detail-usage .ui-icon {
+    width: 15px;
+    height: 15px;
   }
   .page-app .transaction-details .modal-footer .btn {
     min-width: 0;
@@ -4957,11 +5032,7 @@ html[data-theme='light'] .transaction-details {
 
 /* Prévia de envios: contexto, seleção e mensagens em blocos distintos. */
 .page-app .delivery-preview-dialog {
-  --preview-zoom: 0.85;
-  zoom: var(--preview-zoom);
-  width: min(880px, calc((100vw - 24px) / var(--preview-zoom))) !important;
-  max-width: calc((100vw - 24px) / var(--preview-zoom)) !important;
-  max-height: calc((100dvh - 24px) / var(--preview-zoom)) !important;
+  --dialog-width: 880px;
   height: auto;
   min-height: 0;
 }
@@ -5063,8 +5134,8 @@ html[data-theme='light'] .transaction-details {
   color: var(--muted);
 }
 .page-app .delivery-preview-dialog .delivery-preview-toolbar .input {
-  height: 42px;
-  min-height: 42px;
+  height: 44px;
+  min-height: 44px;
   font-size: 13px;
   padding: 10px 12px;
 }
@@ -5073,8 +5144,8 @@ html[data-theme='light'] .transaction-details {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 42px;
-  height: 42px;
+  min-height: 44px;
+  height: 44px;
   padding: 10px 12px;
   font-size: 12px;
   white-space: nowrap;
@@ -5115,6 +5186,7 @@ html[data-theme='light'] .transaction-details {
   justify-content: space-between;
   gap: 10px;
   min-width: 0;
+  min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -5229,7 +5301,7 @@ html[data-theme='light'] .transaction-details {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 36px;
+  min-height: 44px;
   padding: 7px 8px;
   border: 0;
   border-radius: 8px;
@@ -5417,7 +5489,7 @@ html[data-theme='light'] .transaction-details {
   height: 14px;
 }
 .page-app .delivery-preview-dialog .modal-footer .btn {
-  min-height: 40px;
+  min-height: 44px;
   font-size: 12px;
   padding: 9px 16px;
 }
@@ -5540,8 +5612,8 @@ html[data-theme='light'] .transaction-details {
 }
 @media (max-width: 360px) {
   .page-app .delivery-preview-dialog .delivery-preview-toolbar .btn {
-    width: 42px;
-    flex: 0 0 42px;
+    width: 44px;
+    flex: 0 0 44px;
     padding: 10px;
     font-size: 0;
     gap: 0;
@@ -5566,4 +5638,113 @@ html[data-theme='light'] .transaction-details {
   .delivery-preview-notes ul {
     line-height: 1.4;
   }
+}
+.page-avisos {
+  display: grid;
+  gap: 24px;
+}
+.apk-upload-form fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(120px, 1fr);
+  align-items: start;
+  gap: 16px;
+  padding: 0;
+  margin: 20px 0;
+  border: 0;
+  min-width: 0;
+}
+.apk-dialog-title { display: inline-flex; align-items: center; gap: 12px; }
+.apk-dialog-icon { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--accent-bright); }
+.apk-dialog-icon .ui-icon { width: 22px; height: 22px; }
+.apk-upload-body { display: grid; gap: 22px; }
+.apk-upload-intro { margin: 0; font-size: 14px; line-height: 1.6; }
+.apk-upload-dialog .apk-upload-form fieldset { margin: 0; gap: 20px 16px; }
+.apk-upload-dialog .field { min-width: 0; margin: 0; }
+.apk-upload-dialog .field > span { display: flex; flex-wrap: wrap; gap: 5px; }
+.apk-upload-dialog .field small { font-size: 12px; font-weight: 400; line-height: 1.5; }
+.apk-dropzone { grid-column: 1 / -1; min-width: 0; overflow: hidden; border: 1px dashed color-mix(in srgb, var(--primary) 45%, var(--border)); border-radius: 14px; background: color-mix(in srgb, var(--primary) 4%, var(--surface-2)); transition: border-color 160ms ease, background 160ms ease; }
+.apk-dropzone.has-file { border-style: solid; border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); }
+.apk-dropzone:is(.is-dragging, :focus-within) { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, var(--surface-2)); }
+.apk-file-picker { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; width: 100%; padding: 24px 20px; border: 0; background: transparent; color: inherit; font: inherit; text-align: center; cursor: pointer; }
+.apk-file-picker:disabled, .apk-clear-file:disabled { cursor: default; opacity: .65; }
+.apk-file-picker:focus-visible { outline: 2px solid var(--primary); outline-offset: -5px; border-radius: 12px; }
+.apk-picker-icon { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border-radius: 12px; color: var(--accent-bright); background: color-mix(in srgb, var(--primary) 13%, transparent); }
+.apk-picker-icon .ui-icon { width: 25px; height: 25px; }
+.apk-picker-copy { display: grid; gap: 6px; min-width: 0; flex: 1 1 240px; overflow-wrap: anywhere; text-align: left; }
+.apk-picker-copy strong { font-size: 14px; line-height: 1.5; }
+.apk-picker-copy small { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.apk-picker-action { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.apk-picker-details { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+.apk-picker-details > span { display: inline-flex; align-items: center; gap: 8px; }
+.apk-format-badge { padding: 3px 6px; border: 1px solid var(--border); border-radius: 5px; font-size: 10px; font-weight: 700; letter-spacing: .04em; }
+.apk-clear-file { min-height: 28px; padding: 2px 0; border: 0; background: transparent; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.apk-upload-tip { display: flex; align-items: flex-start; gap: 10px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--muted); }
+.apk-upload-tip > .ui-icon { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--accent-bright); }
+.apk-upload-tip p { margin: 0; font-size: 12px; line-height: 1.6; }
+.apk-progress-label { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
+.apk-upload-dialog .apk-upload-progress, .apk-upload-dialog .apk-feedback { margin: 0; }
+.apk-upload-dialog .apk-feedback-error { padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--danger, #ef4444) 10%, transparent); font-size: 13px; }
+.apk-upload-spinner { width: 15px; height: 15px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: apk-spin 800ms linear infinite; }
+@keyframes apk-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .apk-dropzone { transition: none; }
+  .apk-upload-spinner { animation: none; }
+}
+@media (max-width: 480px) {
+  .apk-file-picker { padding: 20px 16px; }
+  .apk-picker-copy { flex-basis: calc(100% - 62px); }
+  .apk-picker-action { width: 100%; }
+  .apk-upload-dialog .modal-footer .btn { flex: 1; }
+}
+.apk-file-field { grid-column: 1 / -1; }
+.apk-file-field input { min-width: 0; height: auto; padding: 10px; }
+.apk-upload-button { justify-self: start; }
+.apk-upload-progress { display: grid; gap: 8px; margin: 16px 0; }
+.apk-upload-progress progress { width: 100%; accent-color: var(--primary); }
+.apk-feedback { margin: 16px 0; overflow-wrap: anywhere; }
+.apk-feedback-error { color: var(--danger, #ef4444); }
+.apk-files { display: grid; gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; }
+.apk-file-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 1.2fr) 142px; align-items: end; gap: 20px; padding: 18px; border: 1px solid var(--border); border-radius: 12px; min-width: 0; background: color-mix(in srgb, var(--surface-2) 40%, var(--surface)); }
+.apk-file-heading { display: flex; align-items: center; gap: 14px; min-width: 0; min-height: 48px; }
+.apk-app-icon { display: grid; place-items: center; align-content: center; gap: 4px; flex: none; width: 48px; height: 48px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent); background: color-mix(in srgb, var(--primary) 10%, transparent); color: var(--accent-bright); }
+.apk-app-icon .ui-icon { width: 22px; height: 22px; }
+.apk-app-icon small { font-size: 9px; font-weight: 700; letter-spacing: .08em; line-height: 1; }
+.apk-file-info { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.apk-file-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.apk-file-title strong { flex: 0 1 auto; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; font-size: 15px; line-height: 1.4; }
+.apk-version { max-width: 100%; padding: 3px 7px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); color: var(--muted); font-size: 11px; line-height: 1.4; }
+.apk-file-meta { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.apk-file-meta > span:first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.apk-file-meta > span:last-child { white-space: nowrap; }
+.apk-file-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-height: 48px; }
+.apk-secondary-action { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: none; min-width: 40px; min-height: 40px; padding: 9px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--muted); font: inherit; font-size: 12px; text-decoration: none; cursor: pointer; }
+.apk-secondary-action .ui-icon { width: 18px; height: 18px; }
+.apk-secondary-action:is(:hover, :focus-visible) { border-color: var(--border); background: var(--surface-2); color: var(--text); }
+.apk-delete-action:is(:hover, :focus-visible) { color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, transparent); }
+.apk-secondary-action:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.apk-share-link { display: grid; gap: 7px; min-width: 0; }
+.apk-share-link > label { color: var(--muted); font-size: 11px; font-weight: 500; }
+.apk-share-control { display: flex; align-items: center; gap: 8px; min-height: 48px; box-sizing: border-box; padding: 5px; border: 1px solid var(--control-border, var(--border)); border-radius: 11px; background: var(--input-bg, var(--surface-2)); min-width: 0; }
+.apk-share-control:focus-within { border-color: var(--primary); }
+.apk-share-control.is-copied { border-color: var(--success); }
+.apk-share-control input { flex: 1; width: 0; min-width: 0; padding: 7px 6px; border: 0; outline: none; border-radius: 5px; background: transparent; color: var(--text); font: inherit; font-size: 12px; text-overflow: ellipsis; }
+.page-app .apk-copy-button { flex: none; gap: 7px; min-height: 36px; min-width: 118px; padding: 8px 11px; border-radius: 7px; font-size: 12px; white-space: nowrap; }
+.apk-copy-button .ui-icon { width: 16px; height: 16px; }
+.page-app .apk-share-control.is-copied .apk-copy-button { background: var(--button-success); border-color: var(--button-success); color: #fff; }
+@media (max-width: 1000px) {
+  .apk-file-card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; }
+  .apk-file-actions { grid-column: 2; grid-row: 1; }
+  .apk-share-link { grid-column: 1 / -1; }
+}
+.apk-empty { margin: 20px 0 0; }
+@media (max-width: 600px) {
+  .apk-upload-form fieldset { grid-template-columns: minmax(0, 1fr); }
+  .apk-file-card { padding: 14px; }
+  .apk-action-label { display: none; }
+  .apk-file-heading { align-items: flex-start; gap: 10px; }
+  .apk-app-icon { width: 40px; height: 48px; border-radius: 10px; }
+  .apk-file-title strong { font-size: 14px; }
+  .apk-secondary-action { min-width: 36px; min-height: 40px; padding: 8px; }
+  .apk-file-actions { align-self: start; gap: 2px; }
+  .page-app .apk-copy-button { min-width: 110px; padding: 8px; }
 }

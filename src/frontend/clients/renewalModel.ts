@@ -1,5 +1,8 @@
-import { formatDateBr, normalizeDateInput } from '../../services/format.ts';
-import { consumoRenovacao } from '../../services/creditos.ts';
+import {
+  formatDateBr,
+  normalizeDateInput,
+} from '../../services/shared/format.ts';
+import { consumoRenovacao } from '../../services/catalogs/creditos.ts';
 
 export function todayInSaoPaulo(now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-CA', {

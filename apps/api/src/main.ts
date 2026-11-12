@@ -1,14 +1,17 @@
 import { safeError } from '../../../src/security/safeError.ts';
-import { readDefaultSchedulerHealth } from '../../../src/services/schedulerHealthDefaults.ts';
-import { createDeliveryWatchdog } from '../../../src/services/deliveryMonitoringDefaults.ts';
+import path from 'node:path';
+import { createApkLibrary } from '../../../src/services/downloads/apkLibrary.ts';
+import { runtimeStorage } from '../../../src/services/runtime/runtimeStorage.ts';
+import { readDefaultSchedulerHealth } from '../../../src/services/monitoring/schedulerHealthDefaults.ts';
+import { createDeliveryWatchdog } from '../../../src/services/monitoring/deliveryMonitoringDefaults.ts';
 import { ensureDeliveryMonitoringSchema } from '../../../src/db/deliveryMonitoringSchema.ts';
-import { ensureClientHistorySchema } from '../../../src/services/clientHistory.ts';
-import { stopWhenSupervisorExits } from '../../../src/services/supervisorLifecycle.ts';
-import { createInlineAutomations } from '../../../src/services/inlineAutomations.ts';
+import { ensureClientHistorySchema } from '../../../src/services/clients/clientHistory.ts';
+import { stopWhenSupervisorExits } from '../../../src/services/runtime/supervisorLifecycle.ts';
+import { createInlineAutomations } from '../../../src/services/automation/inlineAutomations.ts';
 import { automationsEnabled } from '../../../src/security/automationPolicy.ts';
-import { listarRenovacoesPendentes } from '../../../src/services/renovacoesPendentes.ts';
+import { listarRenovacoesPendentes } from '../../../src/services/clients/renovacoesPendentes.ts';
 import bcrypt from 'bcryptjs';
-import { createLoginAttempts } from '../../../src/services/loginAttempts.ts';
+import { createLoginAttempts } from '../../../src/services/auth/loginAttempts.ts';
 import { recordSecurityEvent } from '../../../src/security/runtimeSecurity.ts';
 import { twoFactor } from '../../../src/security/twoFactorDefaults.ts';
 import { createDefaultFeatures } from '../../../src/workflows/defaults.ts';
@@ -24,7 +27,10 @@ import {
   databaseStartupMessage,
   waitForDatabase,
 } from '../../../src/db/startup.ts';
-import { jaSemeou, marcarSemeado } from '../../../src/services/catalogSeeds.ts';
+import {
+  jaSemeou,
+  marcarSemeado,
+} from '../../../src/services/catalogs/catalogSeeds.ts';
 import { aplicativosConfig } from '../../../src/config/catalogs.ts';
 import { dispositivosConfig } from '../../../src/config/catalogs.ts';
 import { createErrorHandler } from '../../../src/middleware/errorHandler.ts';
@@ -32,10 +38,28 @@ import { closeSessionStores } from '../../../src/db/sessionStore.ts';
 import {
   startBackupScheduler,
   stopBackupScheduler,
-} from '../../../src/services/backupScheduler.ts';
+} from '../../../src/services/backup/backupScheduler.ts';
+import { rodarBackupAgendado } from '../../../src/services/backup/backup.ts';
+import { appTodayIso } from '../../../src/services/shared/dates.ts';
+import { createLogger } from '../../../src/services/shared/logger.ts';
+import { createTransactionHistoryRetention } from '../../../src/services/transactions/transactionHistoryRetention.ts';
 
 const { app: application, stopDevReload } = createApplication();
 const deliveryWatchdog = createDeliveryWatchdog();
+const transactionsLogger = createLogger('historico-transacoes');
+const transactionRetention = createTransactionHistoryRetention({
+  enabled: () => !env.localMode,
+  today: appTodayIso,
+  execute,
+  beforeCleanup: rodarBackupAgendado,
+  onError: (error) =>
+    transactionsLogger.error('Erro na limpeza das transações.', error),
+  onCleanup: (deleted, cutoff) =>
+    transactionsLogger.info('Transações com mais de 2 meses removidas.', {
+      registros: deleted,
+      anterioresA: cutoff,
+    }),
+});
 const inlineAutomations = createInlineAutomations({
   enabled:
     process.env.GESTOR_INLINE_AUTOMATIONS === 'true' && automationsEnabled(env),
@@ -56,6 +80,8 @@ try {
   backend = await createBackend({
     application,
     features: createDefaultFeatures(),
+    apkLibrary: createApkLibrary({ execute, queryRows, queryOne,
+      directory: () => path.join(runtimeStorage().uploads, '.apk-downloads') }),
     auth: {
       twoFactor,
       queryOne,
@@ -112,12 +138,14 @@ try {
     startAutomations() {
       // O backup acompanha o backend, independentemente dos envios automáticos.
       startBackupScheduler();
+      transactionRetention.start();
       if (!env.localMode) deliveryWatchdog.start();
       void inlineAutomations.start();
     },
     async stopAutomations() {
       await Promise.all([
         stopBackupScheduler(),
+        transactionRetention.stop(),
         deliveryWatchdog.stop(),
         inlineAutomations.stop(),
       ]);

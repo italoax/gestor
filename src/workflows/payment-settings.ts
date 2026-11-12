@@ -1,7 +1,7 @@
 import {
   workflowResult,
   raiseWorkflowError,
-} from '../services/workflowReply.ts';
+} from '../services/web/workflowReply.ts';
 import { paymentProviders } from '../frontend/paymentProviders.ts';
 import { X509Certificate, createPrivateKey } from 'node:crypto';
 export function createPaymentSettingsWorkflow({

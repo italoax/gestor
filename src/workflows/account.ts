@@ -1,11 +1,11 @@
 import {
   workflowResult,
   raiseWorkflowError,
-} from '../services/workflowReply.ts';
+} from '../services/web/workflowReply.ts';
 import {
   credentialRevision,
   hasRecentAuthentication,
-} from '../services/sessionSecurity.ts';
+} from '../services/auth/sessionSecurity.ts';
 export function createAccountWorkflow({
   bcrypt,
   execute,

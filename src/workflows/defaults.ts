@@ -1,47 +1,54 @@
 import { queryRows, execute, queryOne, withTransaction } from '../db/mysql.ts';
 import { recordSecurityEvent } from '../security/runtimeSecurity.ts';
-import { appTodayIso } from '../services/dates.ts';
-import { resumirAcessos } from '../services/dashboardAcessos.ts';
+import { appTodayIso } from '../services/shared/dates.ts';
+import { resumirAcessos } from '../services/dashboard/dashboardAcessos.ts';
 import {
   PAIS_NOME,
   UF_NOME,
   paisFromTelefone,
   ufFromTelefone,
-} from '../services/geo.ts';
+} from '../services/dashboard/geo.ts';
 import bcrypt from 'bcryptjs';
-import { invalidarPixConfig } from '../services/pixConfig.ts';
-import { toNullableString, boolField, toNumber } from '../services/format.ts';
+import { invalidarPixConfig } from '../services/payments/pixConfig.ts';
+import {
+  toNullableString,
+  boolField,
+  toNumber,
+} from '../services/shared/format.ts';
 import {
   consultaDestinatariosCobranca,
   agruparAvisosCobranca,
-} from '../services/cobrancaDestinatarios.ts';
+} from '../services/automation/cobrancaDestinatarios.ts';
 import {
   dispararRegraManual,
   ensureCobrancasEnviosTable,
-} from '../services/cobrancasScheduler.ts';
+} from '../services/automation/cobrancasScheduler.ts';
 import {
   jaSemeou,
   marcarSemeado,
   seedMensagensPadrao,
-} from '../services/catalogSeeds.ts';
+} from '../services/catalogs/catalogSeeds.ts';
 import { env } from '../config/env.ts';
 import {
   defaultDeliveryMonitoring,
   defaultDeliveryTracker,
-} from '../services/deliveryMonitoringDefaults.ts';
+} from '../services/monitoring/deliveryMonitoringDefaults.ts';
 import { automationsEnabled } from '../security/automationPolicy.ts';
-import { removerStatusExpirados } from '../services/statusRetention.ts';
-import { removerStatusWhatsapp } from '../services/statusRemoval.ts';
-import { statusHistoryData } from '../services/frontendPageData.ts';
+import { removerStatusExpirados } from '../services/status/statusRetention.ts';
+import { removerStatusWhatsapp } from '../services/status/statusRemoval.ts';
+import { statusHistoryData } from '../services/web/frontendPageData.ts';
 import {
   carregarConfigsDoUsuario,
   salvarConfig,
   PROVIDER_LISTA,
   PROVIDER_NOMES,
   escolherProvedor,
-} from '../services/paymentProvider.ts';
-import { vapidPublicKey, pushDisponivel } from '../services/push.ts';
-import { publicHttpsUrl } from '../services/publicNetwork.ts';
+} from '../services/payments/paymentProvider.ts';
+import {
+  vapidPublicKey,
+  pushDisponivel,
+} from '../services/notifications/push.ts';
+import { publicHttpsUrl } from '../services/shared/publicNetwork.ts';
 import {
   contarNaoLidas,
   excluirNotificacao,
@@ -50,20 +57,20 @@ import {
   marcarLida,
   marcarTodasLidas,
   sincronizarAlertasCreditos,
-} from '../services/notificacoes.ts';
-import { caminhoPagamento } from '../services/linkPagamentoUrl.ts';
+} from '../services/notifications/notificacoes.ts';
+import { caminhoPagamento } from '../services/payments/linkPagamentoUrl.ts';
 import {
   escolhasRenovacao,
   lerPlanoAdicional,
-} from '../services/renovacaoOpcoes.ts';
+} from '../services/clients/renovacaoOpcoes.ts';
 import { createDashboardWorkflow } from './dashboard.ts';
 import { createAccountWorkflow } from './account.ts';
 import { createTransactionsWorkflow } from './transactions.ts';
 import { createMessagesWorkflow } from './messages.ts';
 import { createAutomationWorkflow } from './automation.ts';
-import { createAutomationPreview } from '../services/automationPreview.ts';
-import { montarMensagem } from '../services/whatsapp.ts';
-import { getPixConfig } from '../services/pixConfig.ts';
+import { createAutomationPreview } from '../services/automation/automationPreview.ts';
+import { montarMensagem } from '../services/whatsapp/whatsapp.ts';
+import { getPixConfig } from '../services/payments/pixConfig.ts';
 import { createWhatsappWorkflow } from './whatsapp.ts';
 import { createStatusWorkflow } from './status.ts';
 import { createPaymentSettingsWorkflow } from './payment-settings.ts';
@@ -71,6 +78,8 @@ import { createPushWorkflow } from './push.ts';
 import { createNotificationsWorkflow } from './notifications.ts';
 import { createPortalWorkflow } from './portal.ts';
 import { createLandingWorkflow } from './landing.ts';
+import { createTermsAcceptanceRecorder } from '../services/auth/termsAcceptances.ts';
+import { ensureTermsAcceptancesSchema } from '../db/termsAcceptancesSchema.ts';
 import { createPlaceholderWorkflow } from './placeholder.ts';
 export function createDefaultFeatures() {
   return {
@@ -179,7 +188,13 @@ export function createDefaultFeatures() {
       escolhasRenovacao,
       lerPlanoAdicional,
     }),
-    landing: createLandingWorkflow({}),
+    landing: createLandingWorkflow({
+      recordTermsAcceptance: createTermsAcceptanceRecorder({
+        execute,
+        queryOne,
+        ensureSchema: ensureTermsAcceptancesSchema,
+      }),
+    }),
     placeholder: createPlaceholderWorkflow({}),
   };
 }

@@ -7,6 +7,7 @@ import { proxyBackend } from './backendTransport.ts';
 import { routeDestination } from './pageRoutes.ts';
 import { notFoundDocument } from './notFoundDocument.ts';
 import { noStoreHeaders } from '../config/cache.ts';
+import { isApkDownloadPath } from '../shared/apkDownloads.ts';
 import {
   normalizePublicOrigin,
   trustedProxyAddresses,
@@ -110,7 +111,8 @@ export async function startNextFrontend({
       response.end(request.method === 'HEAD' ? undefined : notFoundDocument);
       return;
     }
-    if (process.env.BACKEND_SOCKET && destination === 'backend')
+    if (destination === 'backend' && (process.env.BACKEND_SOCKET ||
+      url.pathname.startsWith('/api/avisos/apks') || isApkDownloadPath(url.pathname)))
       return proxyBackend(
         request,
         response,

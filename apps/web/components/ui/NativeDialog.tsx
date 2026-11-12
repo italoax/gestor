@@ -47,15 +47,11 @@ export function NativeDialog({
     <dialog
       ref={dialog}
       className={`modal react-dialog ${className}`}
-      style={{
-        width: `min(${width}px, calc(100vw - 24px))`,
-        maxWidth: 'calc(100vw - 24px)',
-        maxHeight: '90dvh',
-        overflow: 'auto',
-        padding: 0,
-        margin: 'auto',
-        color: 'var(--text)',
-      }}
+      style={
+        {
+          '--dialog-width': typeof width === 'number' ? `${width}px` : width,
+        } as React.CSSProperties
+      }
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();

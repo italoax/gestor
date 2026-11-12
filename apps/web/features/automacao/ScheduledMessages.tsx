@@ -2,8 +2,8 @@
 import { DeliveryDetail } from './DeliveryDetail.tsx';
 import { useEffect, useState } from 'react';
 import { PanelNotice } from '../../components/ui/PanelNotice.tsx';
-import { CsrfInput, Icon } from '../../../../src/frontend/clients/ui.tsx';
-import { formatDateBr } from '../../../../src/services/format.ts';
+import { CsrfInput, Icon } from '../../../../src/frontend/components/ui.tsx';
+import { formatDateBr } from '../../../../src/services/shared/format.ts';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
 

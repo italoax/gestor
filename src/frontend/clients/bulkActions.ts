@@ -1,4 +1,7 @@
-import { formatDateBr, statusByVencimento } from '../../services/format.ts';
+import {
+  formatDateBr,
+  statusByVencimento,
+} from '../../services/shared/format.ts';
 import { normalizeSearch } from './model.ts';
 
 export function reviewMessageRecipients(clients: any[], archived = false) {

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { NativeDialog } from '../../../apps/web/components/ui/NativeDialog.tsx';
 import { CampaignEditor } from '../../../apps/web/features/automacao/ScheduledMessages.tsx';
-import { Icon } from './ui.tsx';
+import { Icon } from '../components/ui.tsx';
 import { clientsCsv, reviewMessageRecipients } from './bulkActions.ts';
-import { appTodayIso } from '../../services/dates.ts';
+import { appTodayIso } from '../../services/shared/dates.ts';
 
 export function ClientBulkActions({
   clients,

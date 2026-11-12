@@ -1,7 +1,7 @@
 import {
   workflowResult,
   raiseWorkflowError,
-} from '../services/workflowReply.ts';
+} from '../services/web/workflowReply.ts';
 import { normalizeMessageVariables } from '../shared/messageVariables.ts';
 export function createMessagesWorkflow({
   execute,

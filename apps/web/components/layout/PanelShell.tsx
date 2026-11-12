@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { PanelFlashNotice } from '../ui/PanelFlashNotice.tsx';
 import Link from 'next/link';
-import { Icon, CsrfInput } from '../../../../src/frontend/clients/ui.tsx';
+import { Icon, CsrfInput } from '../../../../src/frontend/components/ui.tsx';
 import { PanelInteractions } from './PanelInteractions.tsx';
 import { panelShellData } from '../../lib/panelData.ts';
 import { ThemeSelector } from '../ui/ThemeSelector.tsx';
@@ -16,6 +16,7 @@ import { ThemeSelector } from '../ui/ThemeSelector.tsx';
 const menu = [
   ['Dashboard', '/dashboard', 'chart'],
   ['Clientes', '/clientes', 'users'],
+  ['Teste', '/clientes-em-teste', 'clock'],
   ['Avisos', '/avisos', 'warning'],
   ['Transações', '/transacoes', 'card'],
   ['Planos', '/planos', 'package'],

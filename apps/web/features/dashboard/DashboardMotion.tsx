@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, type RefObject } from 'react';
-import { Icon } from '../../../../src/frontend/clients/ui.tsx';
+import { Icon } from '../../../../src/frontend/components/ui.tsx';
 
 /** Ícones do painel usam o mesmo traço e as mesmas cores dos ícones existentes. */
 export function DashboardIcon({ name }: { name: string }) {

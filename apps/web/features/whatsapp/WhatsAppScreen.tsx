@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { PanelNotice } from '../../components/ui/PanelNotice.tsx';
 import { confirmPanelAction } from '../../../../src/browser/assets/js/ui/panel-feedback.ts';
-import { CsrfInput, Icon } from '../../../../src/frontend/clients/ui.tsx';
+import { CsrfInput, Icon } from '../../../../src/frontend/components/ui.tsx';
 import { NativePanel } from '../../components/layout/NativePanel.tsx';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';

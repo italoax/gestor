@@ -1,8 +1,8 @@
 import { ClientRow } from './ClientRow.tsx';
 import { Fragment } from 'react';
-import { Icon } from './ui.tsx';
+import { Icon } from '../components/ui.tsx';
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { formatMoney } from '../../services/format.ts';
+import { formatMoney } from '../../services/shared/format.ts';
 import { sortClients } from './model.ts';
 import { PanelSearch } from '../components/PanelSearch.tsx';
 import { matchesClientFilters, clientFilterToday } from './filters.ts';
@@ -20,6 +20,7 @@ export function ClientsList({
   csrfToken,
   now,
   verArquivados,
+  verTestes,
   filterQuery,
   savedFiltersKey,
   paginacao,
@@ -33,6 +34,7 @@ export function ClientsList({
   csrfToken?: any;
   now?: Date;
   verArquivados?: any;
+  verTestes?: boolean;
   filterQuery?: string;
   savedFiltersKey?: string;
   paginacao?: any;
@@ -70,7 +72,7 @@ export function ClientsList({
         ),
     );
   }, [clientes, paginacao]);
-  useEffect(() => setSelected(new Map()), [verArquivados]);
+  useEffect(() => setSelected(new Map()), [verArquivados, verTestes]);
   const clientesOrdenados = useMemo(
     () => (paginacao ? clientes : sortClients(clientes, sort, sortNow)),
     [clientes, paginacao, sort.column, sort.direction, sortNow],
@@ -141,6 +143,13 @@ export function ClientsList({
   };
   return (
     <div className="container page-clientes" data-search-scope="">
+      {verTestes && <section className="card trial-clients-intro">
+        <div>
+          <h2>Teste</h2>
+          <p className="muted">Cadastre a data e o horário de término. Em Automação, crie uma regra com o gatilho “Teste acabando” para escolher a mensagem e quantos minutos antes enviar o lembrete. O cadastro não registra pagamento nem baixa créditos.</p>
+        </div>
+        <a className="btn btn-muted" href="/automacao">Configurar lembrete</a>
+      </section>}
       {renovacoesPendentes && renovacoesPendentes.length ? (
         <>
           <section
@@ -209,18 +218,21 @@ export function ClientsList({
         <button
           className="btn btn-primary cli-new-btn"
           type="button"
-          data-open-modal="modal-add-cliente"
+          data-open-modal={verTestes ? undefined : 'modal-add-cliente'}
+          data-create-trial={verTestes ? '' : undefined}
         >
           <Icon name="plus" />
-          Novo cliente
+          {verTestes ? 'Novo teste' : 'Novo cliente'}
         </button>
       </div>
-      <ClientFiltersBar
-        control={filterControl}
-        clientes={clientes}
-        planos={planos}
-        servidores={servidores}
-      />
+      {!verTestes && (
+        <ClientFiltersBar
+          control={filterControl}
+          clientes={clientes}
+          planos={planos}
+          servidores={servidores}
+        />
+      )}
       {(clientes.length > 0 || selected.size > 0) && (
         <ClientBulkActions
           clients={selectedClients}
@@ -249,18 +261,18 @@ export function ClientsList({
             <div className="cli-empty-ico">
               <Icon name="👥" />
             </div>
-            <h3>Nenhum cliente cadastrado</h3>
+            <h3>{verTestes ? 'Nenhum cliente em teste' : 'Nenhum cliente cadastrado'}</h3>
             <p className="muted">
-              Comece adicionando seu primeiro cliente para gerenciar seus
-              clientes de forma eficiente.
+              {verTestes ? 'Adicione um teste e informe quando ele termina para programar o lembrete.' : 'Comece adicionando seu primeiro cliente.'}
             </p>
             <button
               className="btn btn-primary"
               type="button"
-              data-open-modal="modal-add-cliente"
+              data-open-modal={verTestes ? undefined : 'modal-add-cliente'}
+              data-create-trial={verTestes ? '' : undefined}
             >
               <Icon name="users" />
-              Adicionar Primeiro Cliente
+              {verTestes ? 'Adicionar primeiro teste' : 'Adicionar Primeiro Cliente'}
             </button>
           </div>
         </>
@@ -294,7 +306,7 @@ export function ClientsList({
                       valor: 'Valor',
                       servidor: 'Servidor',
                       aplicativo: 'Aplicativo',
-                      vencimento: 'Vencimento',
+                      vencimento: verTestes ? 'Término do teste' : 'Vencimento',
                       status: 'Status',
                     }).map(([column, label]) => (
                       <th

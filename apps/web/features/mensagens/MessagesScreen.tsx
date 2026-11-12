@@ -1,12 +1,12 @@
 'use client';
 import { showPanelNotice } from '../../../../src/browser/assets/js/ui/panel-feedback.ts';
 import { useEffect, useState } from 'react';
-import { CsrfInput, Icon } from '../../../../src/frontend/clients/ui.tsx';
+import { CsrfInput, Icon } from '../../../../src/frontend/components/ui.tsx';
 import { NativePanel } from '../../components/layout/NativePanel.tsx';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
 import { PanelSearch } from '../../../../src/frontend/components/PanelSearch.tsx';
-import { messagePreview } from '../../../../src/services/format.ts';
+import { messagePreview } from '../../../../src/services/shared/format.ts';
 import {
   messageVariables,
   normalizeMessageVariables,

@@ -55,6 +55,10 @@ export function createRateLimiters({
     portalRateLimit: make('portal-ip', { windowMs: 15 * 60_000, limit: 10 }),
     aliasRateLimit: make('alias-ip', { windowMs: 60_000, limit: 60 }),
     criarPixRateLimit: make('pix-ip', { windowMs: 5 * 60_000, limit: 10 }),
+    termsAcceptanceRateLimit: make('terms-acceptance-ip', {
+      windowMs: 15 * 60_000,
+      limit: 30,
+    }),
   };
 }
 export const {
@@ -65,6 +69,7 @@ export const {
   portalRateLimit,
   aliasRateLimit,
   criarPixRateLimit,
+  termsAcceptanceRateLimit,
 } = createRateLimiters({
   shared:
     process.env.NODE_ENV === 'production' ||

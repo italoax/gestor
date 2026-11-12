@@ -211,7 +211,12 @@
     <div class="modal-header">
       <h3 id="tx-info-heading"
         ><span class="tx-detail-title-icon"><%- include('../partials/ui-icon', { name: 'file' }) %></span
-        >Detalhes da transação</h3
+        ><span class="tx-detail-heading"
+          ><span>Detalhes da transação</span
+          ><small class="tx-detail-reference" id="tx-info-reference"
+            >Transação</small
+          ></span
+        ></h3
       >
       <button
         class="modal-close"
@@ -289,7 +294,6 @@
       >
     </div>
     <div class="modal-footer"
-      ><span class="tx-detail-reference" id="tx-info-reference">Transação</span
       ><button class="btn btn-primary" type="button" data-close-modal
         >Fechar detalhes</button
       ></div

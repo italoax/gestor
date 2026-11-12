@@ -1,4 +1,4 @@
-import { rodarBackupAgendado } from '../../src/services/backup.ts';
+import { rodarBackupAgendado } from '../../src/services/backup/backup.ts';
 import { db } from '../../src/db/mysql.ts';
 import { env } from '../../src/config/env.ts';
 import { safeError } from '../../src/security/safeError.ts';

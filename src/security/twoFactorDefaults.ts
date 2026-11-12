@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { execute, queryOne, withTransaction } from '../db/mysql.ts';
-import { runtimeStorage } from '../services/runtimeStorage.ts';
+import { runtimeStorage } from '../services/runtime/runtimeStorage.ts';
 import { createTwoFactorService } from './twoFactor.ts';
 import { persistentTwoFactorVault } from './twoFactorVault.ts';
 import type { SecretVault } from './secretVault.ts';

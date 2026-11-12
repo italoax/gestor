@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { CsrfInput, Icon } from '../../../../src/frontend/clients/ui.tsx';
+import { CsrfInput, Icon } from '../../../../src/frontend/components/ui.tsx';
 import { SchedulerStatus } from '../../components/layout/SchedulerStatus.tsx';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
 

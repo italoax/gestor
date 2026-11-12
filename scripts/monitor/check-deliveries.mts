@@ -2,7 +2,7 @@ import { db, queryRows } from '../../src/db/mysql.ts';
 import {
   checkDeliveryMonitoring,
   defaultDeliveryMonitoring,
-} from '../../src/services/deliveryMonitoringDefaults.ts';
+} from '../../src/services/monitoring/deliveryMonitoringDefaults.ts';
 import { safeError } from '../../src/security/safeError.ts';
 
 // A single independent run. It never starts the web server or sends customer messages.

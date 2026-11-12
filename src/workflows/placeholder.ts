@@ -1,4 +1,4 @@
-import { workflowResult } from '../services/workflowReply.ts';
+import { workflowResult } from '../services/web/workflowReply.ts';
 export function createPlaceholderWorkflow({}) {
   return {
     page: (input) =>

@@ -1,13 +1,13 @@
 import crypto from 'node:crypto';
-import { portalRenewals } from '../services/renewalTracking.ts';
-import { statusByVencimento } from '../services/format.ts';
-import { notifyPortalAccessChanged } from '../services/portalSessionStream.ts';
+import { portalRenewals } from '../services/clients/renewalTracking.ts';
+import { statusByVencimento } from '../services/shared/format.ts';
+import { notifyPortalAccessChanged } from '../services/web/portalSessionStream.ts';
 import { revealIptvPassword } from '../security/storedSecrets.ts';
-import { startSessionSecurity } from '../services/sessionSecurity.ts';
+import { startSessionSecurity } from '../services/auth/sessionSecurity.ts';
 import {
   workflowResult,
   raiseWorkflowError,
-} from '../services/workflowReply.ts';
+} from '../services/web/workflowReply.ts';
 export function createPortalWorkflow({
   execute,
   queryOne,

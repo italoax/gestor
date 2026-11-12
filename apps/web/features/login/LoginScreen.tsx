@@ -2,7 +2,7 @@
 import { useRef, useState, useEffect, useLayoutEffect } from 'react';
 import { PanelNotice } from '../../components/ui/PanelNotice.tsx';
 import { describeNoticeError } from '../../../../src/browser/assets/js/ui/panel-feedback.ts';
-import { Icon } from '../../../../src/frontend/clients/ui.tsx';
+import { Icon } from '../../../../src/frontend/components/ui.tsx';
 import { publicAssetUrl } from '../../lib/publicAssets.ts';
 
 export function LoginScreen({ data }: { data?: any }) {

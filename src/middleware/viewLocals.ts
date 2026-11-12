@@ -1,4 +1,4 @@
-import { renderClientPage } from '../services/clientPage.ts';
+import { renderClientPage } from '../services/clients/clientPage.ts';
 import { themeBootstrapSource } from '../shared/theme.ts';
 import { messageVariables } from '../shared/messageVariables.ts';
 import { describeNoticeError } from '../browser/assets/js/ui/panel-feedback.ts';
@@ -10,7 +10,7 @@ import {
   messagePreview,
   statusByVencimento,
   statusUrgency,
-} from '../services/format.ts';
+} from '../services/shared/format.ts';
 
 export function exposeFormatLocals(_req, res, next) {
   res.locals.themeBootstrapSource = themeBootstrapSource;

@@ -16,4 +16,14 @@ export class LandingService {
     if (!action) throw new Error('Landing workflow unavailable.');
     return action(input);
   }
+  termsInfo(input: WorkflowInput): Promise<WorkflowResponse> {
+    const action = this.runtime.features?.['landing']?.termsInfo;
+    if (!action) throw new Error('Terms workflow unavailable.');
+    return action(input);
+  }
+  acceptTerms(input: WorkflowInput): Promise<WorkflowResponse> {
+    const action = this.runtime.features?.['landing']?.acceptTerms;
+    if (!action) throw new Error('Terms workflow unavailable.');
+    return action(input);
+  }
 }

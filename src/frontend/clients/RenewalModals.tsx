@@ -1,8 +1,8 @@
-import { CsrfInput, Icon } from './ui.tsx';
+import { CsrfInput, Icon } from '../components/ui.tsx';
 import { PanelNotice } from '../../../apps/web/components/ui/PanelNotice.tsx';
 import { DateInput } from '../components/DateInput.tsx';
-import { opcoesRenovacao } from '../../services/renovacaoOpcoes.ts';
-import { formatMoney } from '../../services/format.ts';
+import { opcoesRenovacao } from '../../services/clients/renovacaoOpcoes.ts';
+import { formatMoney } from '../../services/shared/format.ts';
 
 function Field({
   formId,

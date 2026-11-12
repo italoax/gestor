@@ -1,6 +1,6 @@
 import { safeError } from '../../../src/security/safeError.ts';
 import { ensureDeliveryMonitoringSchema } from '../../../src/db/deliveryMonitoringSchema.ts';
-import { stopWhenSupervisorExits } from '../../../src/services/supervisorLifecycle.ts';
+import { stopWhenSupervisorExits } from '../../../src/services/runtime/supervisorLifecycle.ts';
 import express from 'express';
 import { createWorker } from './create-worker.ts';
 import { env } from '../../../src/config/env.ts';

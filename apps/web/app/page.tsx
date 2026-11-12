@@ -63,6 +63,10 @@ export default async function Page() {
         }}
       />
       <LandingContent data={data} />
+      <Script
+        src={publicAssetUrl('/assets/js/terms-acceptance.js')}
+        strategy="afterInteractive"
+      />
       <Script src="/assets/js/visual-effects.js" strategy="afterInteractive" />
     </>
   );

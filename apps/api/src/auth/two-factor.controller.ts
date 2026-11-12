@@ -17,7 +17,7 @@ import {
   TWO_FACTOR_SETUP_MS,
   TwoFactorError,
 } from '../../../../src/security/twoFactor.ts';
-import { hasRecentAuthentication } from '../../../../src/services/sessionSecurity.ts';
+import { hasRecentAuthentication } from '../../../../src/services/auth/sessionSecurity.ts';
 
 @Controller('api/account/two-factor')
 @UseFilters(CatalogExceptionFilter)

@@ -13,7 +13,7 @@ import { ClientsService } from './clients.service.ts';
 import { ClientMutationsService } from './client-mutations.service.ts';
 import { ClientsAuthGuard } from './clients.guard.ts';
 import { CatalogExceptionFilter } from '../catalogs/catalog.filter.ts';
-import { createClientPageData } from '../../../../src/services/clientPageData.ts';
+import { createClientPageData } from '../../../../src/services/clients/clientPageData.ts';
 import { readClientMessageUpload } from '../../../../src/middleware/clientMessageUpload.ts';
 interface ClientsRequest extends Request {
   session: Request['session'] & {

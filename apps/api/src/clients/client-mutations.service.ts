@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { BACKEND_RUNTIME, type BackendRuntime } from '../runtime.ts';
-import type { MessageAttachmentFile } from '../../../../src/services/messageAttachment.ts';
+import type { MessageAttachmentFile } from '../../../../src/services/whatsapp/messageAttachment.ts';
 @Injectable()
 export class ClientMutationsService {
   constructor(

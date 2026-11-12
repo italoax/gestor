@@ -25,7 +25,7 @@ const required = [
   'apps/web/next.config.mjs',
   'apps/api/src/main.ts',
   'src/config/storagePaths.ts',
-  'src/services/runtimeStorage.ts',
+  'src/services/runtime/runtimeStorage.ts',
   'scripts/build/build.mts',
   'scripts/deploy/hosting-entry.mts',
 ];

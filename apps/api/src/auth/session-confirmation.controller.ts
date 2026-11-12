@@ -12,7 +12,7 @@ import type { Request, Response } from 'express';
 import { AuthService } from './auth.service.ts';
 import { ClientsAuthGuard } from '../clients/clients.guard.ts';
 import { CatalogExceptionFilter } from '../catalogs/catalog.filter.ts';
-import { hasRecentAuthentication } from '../../../../src/services/sessionSecurity.ts';
+import { hasRecentAuthentication } from '../../../../src/services/auth/sessionSecurity.ts';
 
 @Controller('api/session/confirm')
 @UseFilters(CatalogExceptionFilter)

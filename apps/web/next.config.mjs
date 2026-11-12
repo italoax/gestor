@@ -13,7 +13,7 @@ export default {
       }
     : {}),
   // A hospedagem compartilha CPUs; evite criar 27 processos de compilação.
-  experimental: { cpus: 2 },
+  experimental: { cpus: 2, proxyClientMaxBodySize: '110mb' },
   turbopack: { root: fileURLToPath(new URL('../../', import.meta.url)) },
   async headers() {
     return [

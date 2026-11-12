@@ -2,8 +2,11 @@
 import { PanelNotice } from '../../components/ui/PanelNotice.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { publicAssetUrl } from '../../lib/publicAssets.ts';
-import { CsrfInput } from '../../../../src/frontend/clients/ui.tsx';
-import { formatDateBr, formatMoney } from '../../../../src/services/format.ts';
+import { CsrfInput } from '../../../../src/frontend/components/ui.tsx';
+import {
+  formatDateBr,
+  formatMoney,
+} from '../../../../src/services/shared/format.ts';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
 import { createPix, usePixPayment } from '../pagamentos/usePixPayment.ts';
 import { useRenewalSelection } from '../pagamentos/useRenewalSelection.ts';

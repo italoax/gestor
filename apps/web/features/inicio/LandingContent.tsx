@@ -1,4 +1,7 @@
 import { PlanFinder } from './PlanFinder.tsx';
+import { SiteFooter } from './SiteFooter.tsx';
+import { TermsAcceptance } from './TermsAcceptance.tsx';
+import { ConsumerSupport } from './ConsumerSupport.tsx';
 export function LandingContent({ data }: { data?: any }) {
   return (
     <div data-react-page="inicio">
@@ -115,7 +118,7 @@ export function LandingContent({ data }: { data?: any }) {
               </span>
               <span className={'offer-info'}>
                 <strong>{'Android e Android TV'}</strong>
-                <span>{'Mais estabilidade'}</span>
+                <span>{'Confira seu modelo'}</span>
               </span>
               <span className={'offer-price'}>
                 <span>
@@ -129,7 +132,7 @@ export function LandingContent({ data }: { data?: any }) {
               className={'offer-option offer-option-wide'}
               href={data.contacts['30']}
               aria-label={
-                'Conhecer o plano de todos os dispositivos por 30 reais por mês'
+                'Conhecer o plano de diferentes dispositivos compatíveis por 30 reais por mês'
               }
             >
               <span className={'offer-device'} aria-hidden={'true'}>
@@ -153,7 +156,7 @@ export function LandingContent({ data }: { data?: any }) {
                 </svg>
               </span>
               <span className={'offer-info'}>
-                <strong>{'Todos os dispositivos'}</strong>
+                <strong>{'Multidispositivos'}</strong>
                 <span>{'Mais possibilidades'}</span>
               </span>
               <span className={'offer-price'}>
@@ -300,7 +303,7 @@ export function LandingContent({ data }: { data?: any }) {
               </div>
               <h3>{'ixstreaming Android'}</h3>
               <p className={'plan-description'}>
-                {'Mais estabilidade para assistir no Android.'}
+                {'Para assistir em aparelhos Android compatíveis.'}
               </p>
               <div className={'price'}>
                 <span>{'R$'}</span>
@@ -329,7 +332,7 @@ export function LandingContent({ data }: { data?: any }) {
                     'TVs TCL, Philips, Sony, AOC, Philco e Toshiba: apenas os modelos com sistema Android TV'
                   }
                 </li>
-                <li>{'Mais estabilidade na transmissão'}</li>
+                <li>{'Confirmação de compatibilidade pelo atendimento'}</li>
                 <li>{'Mensalidade de R$ 25,00'}</li>
               </ul>
               <a className={'button button-outline'} href={data.contacts['25']}>
@@ -357,9 +360,11 @@ export function LandingContent({ data }: { data?: any }) {
                 <span className={'plan-label'}>{'PLANO 02'}</span>
                 <span className={'plan-cycle'}>{'Mensal'}</span>
               </div>
-              <h3>{'ixstreaming Todos os dispositivos'}</h3>
+              <h3>{'ixstreaming Multidispositivos'}</h3>
               <p className={'plan-description'}>
-                {'Para quem quer assistir em todos os dispositivos.'}
+                {
+                  'Para quem quer assistir em diferentes dispositivos compatíveis.'
+                }
               </p>
               <div className={'price'}>
                 <span>{'R$'}</span>
@@ -374,7 +379,7 @@ export function LandingContent({ data }: { data?: any }) {
                 <li>{'Plano de canais de TV'}</li>
                 <li>{'1 crédito = 1 tela'}</li>
                 <li>{'Teste de 4 horas'}</li>
-                <li>{'Compatível com todos os dispositivos'}</li>
+                <li>{'Compatibilidade depende do modelo e do aplicativo'}</li>
                 <li>{'Android e iPhone (iOS)'}</li>
                 <li>{'Xbox'}</li>
                 <li>
@@ -435,7 +440,7 @@ export function LandingContent({ data }: { data?: any }) {
           </aside>
           <p className={'plans-note'}>
             {
-              'R$ 25/mês: mais estabilidade para aparelhos Android e Android TV, como Mi TV Stick, Mi Box, TV Box Android, celulares e tablets, além de modelos Fire TV compatíveis com o aplicativo. Para Smart TVs, a marca por si só não garante compatibilidade: o modelo precisa usar Android TV. R$ 30/mês: compatibilidade com todos os dispositivos. Confirme o modelo e a quantidade de telas com o atendimento.'
+              'R$ 25/mês: compatibilidade com aparelhos Android e Android TV, como Mi TV Stick, Mi Box, TV Box Android, celulares e tablets, além de modelos Fire TV compatíveis com o aplicativo. Para Smart TVs, a marca por si só não garante compatibilidade: o modelo precisa usar Android TV. R$ 30/mês: compatibilidade com diferentes aparelhos, conforme o modelo. Confirme o modelo e a quantidade de telas com o atendimento.'
             }
           </p>
         </section>
@@ -538,7 +543,7 @@ export function LandingContent({ data }: { data?: any }) {
               </summary>
               <p>
                 {
-                  'O plano ixstreaming Android custa R$ 25,00 por mês. O plano ixstreaming Todos os dispositivos custa R$ 30,00 por mês.'
+                  'O plano ixstreaming Android custa R$ 25,00 por mês. O plano ixstreaming Multidispositivos custa R$ 30,00 por mês.'
                 }
               </p>
             </details>
@@ -549,7 +554,7 @@ export function LandingContent({ data }: { data?: any }) {
               </summary>
               <p>
                 {
-                  'O plano de R$ 25 oferece mais estabilidade para aparelhos Android e Android TV: Mi TV Stick, Xiaomi TV Stick, Mi Box, TV Box Android, celulares e tablets. Também atende modelos Fire TV e Fire TV Stick compatíveis com o aplicativo. Em TVs TCL, Philips, Sony, AOC, Philco e Toshiba, é necessário que o modelo tenha sistema Android TV. O diferencial do plano de R$ 30 é a compatibilidade com todos os dispositivos, incluindo iPhone (iOS), Xbox, TVs Samsung, LG e Roku. Confirme seu modelo com o atendimento.'
+                  'O plano de R$ 25 oferece compatibilidade com aparelhos Android e Android TV: Mi TV Stick, Xiaomi TV Stick, Mi Box, TV Box Android, celulares e tablets. Também atende modelos Fire TV e Fire TV Stick compatíveis com o aplicativo. Em TVs TCL, Philips, Sony, AOC, Philco e Toshiba, é necessário que o modelo tenha sistema Android TV. O diferencial do plano de R$ 30 é a compatibilidade com diferentes aparelhos, conforme o modelo, incluindo iPhone (iOS), Xbox, TVs Samsung, LG e Roku. Confirme seu modelo com o atendimento.'
                 }
               </p>
             </details>
@@ -671,15 +676,10 @@ export function LandingContent({ data }: { data?: any }) {
             </a>
           </div>
         </section>
+        <ConsumerSupport contactUrl={data.contacts['none']} />
       </main>
-
-      <footer className={'wrap site-footer'}>
-        <p>
-          {'© 2025–'}
-          {data.year}
-          {' ixstreaming'}
-        </p>
-      </footer>
+      <SiteFooter year={data.year} acceptanceControl />
+      <TermsAcceptance />
 
       <a
         className={'whatsapp-float'}

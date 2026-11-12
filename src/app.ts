@@ -6,7 +6,6 @@ import { projectRoot, publicRoot } from './config/paths.ts';
 import { exposeLocals } from './middleware/auth.ts';
 import { installAssets } from './middleware/assets.ts';
 import { csrfMiddleware } from './middleware/csrf.ts';
-import { installDevReload } from './middleware/devReload.ts';
 import { createErrorHandler } from './middleware/errorHandler.ts';
 import { createSessionMiddleware } from './middleware/sessions.ts';
 import { exposeFormatLocals } from './middleware/viewLocals.ts';
@@ -19,7 +18,7 @@ import { exposeFrontendAction } from './middleware/frontendActions.ts';
 import { createSessionSecurity } from './middleware/sessionSecurity.ts';
 import { queryOne } from './db/mysql.ts';
 import { recordSecurityEvent } from './security/runtimeSecurity.ts';
-import { runtimeStorage } from './services/runtimeStorage.ts';
+import { runtimeStorage } from './services/runtime/runtimeStorage.ts';
 
 // Monta o aplicativo sem abrir a porta HTTP nem iniciar automações.
 // O Nest controla a inicialização e o encerramento do processo.
@@ -31,10 +30,7 @@ export function createApplication({
 }: Record<string, any> = {}) {
   const app = express();
   const development = runtimeEnv.nodeEnv === 'development';
-  const stopDevReload =
-    development && process.env.GESTOR_DEV_RELOAD === '1'
-      ? installDevReload(app, projectRoot)
-      : () => {};
+  const stopDevReload = () => {};
 
   configureHttp(app, projectRoot, runtimeEnv);
   installAssets(app, publicRoot, {

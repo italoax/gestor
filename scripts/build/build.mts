@@ -7,7 +7,7 @@ await import('../check/check-js.mts');
 await import('../check/check-views.mts');
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { createAssetVersions } from '../../src/services/assetVersions.ts';
+import { createAssetVersions } from '../../src/services/web/assetVersions.ts';
 import { execFileSync } from 'node:child_process';
 import { hostingEntrySource } from '../deploy/hosting-entry.mts';
 import { verifyPublicAssets } from '../check/check-public-assets.mts';

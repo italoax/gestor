@@ -1,17 +1,20 @@
-import { regraPorVencimento } from '../services/cobrancaDestinatarios.ts';
-import { PreviewError } from '../services/automationPreview.ts';
-import { resumirEnviosCobranca } from '../services/cobrancaResumo.ts';
+import { regraPorVencimento } from '../services/automation/cobrancaDestinatarios.ts';
+import { PreviewError } from '../services/automation/automationPreview.ts';
+import { resumirEnviosCobranca } from '../services/automation/cobrancaResumo.ts';
 import { createCampaignActions } from './campaigns.ts';
-import { lerCampanha, dataReservaCampanha } from '../services/campanhas.ts';
+import {
+  lerCampanha,
+  dataReservaCampanha,
+} from '../services/automation/campanhas.ts';
 import {
   automationHistoryWindow,
   automationHistoryUrl,
   groupHistoryClients,
-} from '../services/automationHistory.ts';
+} from '../services/automation/automationHistory.ts';
 import {
   workflowResult,
   raiseWorkflowError,
-} from '../services/workflowReply.ts';
+} from '../services/web/workflowReply.ts';
 export function createAutomationWorkflow({
   agendamentoAtivo = true,
   execute,
@@ -42,6 +45,7 @@ export function createAutomationWorkflow({
     const t = String(tipo).toLowerCase();
     const d = Math.abs(Number(periodo) || 0);
     const unidade = tipoPeriodo === 'Minutos' ? 'minuto(s)' : 'dia(s)';
+    if (t === 'fim do teste') return `${d} minuto(s) antes do fim do teste`;
     if (t === 'vencimento') return `${d} ${unidade} antes do venc. do plano`;
     if (t === 'vence hoje') return 'No dia do vencimento do plano';
     if (t === 'vencidos') return `${d} ${unidade} após venc. do plano`;
@@ -102,7 +106,7 @@ export function createAutomationWorkflow({
     }
     return grouped;
   }
-  async function carregarEnvioHoje(userId, regra, today, historicoHoje, rows) {
+  async function carregarEnvioHoje(historicoHoje, rows) {
     // Uma renovação pode retirar um cliente dos elegíveis depois do envio.
     // Conserva a confirmação de hoje sem confundi-la com novos destinatários.
     const clientes = new Map(rows.map((row) => [String(row.clienteId), row]));
@@ -340,9 +344,6 @@ export function createAutomationWorkflow({
           const regras = await Promise.all(
             regrasRows.map(async (r) => {
               const envioHoje = await carregarEnvioHoje(
-                userId,
-                r,
-                dataReservaCampanha(r.campanhaConfig, today),
                 enviosPorRegra.get(String(r.id)) || [],
                 statuses.get(String(r.id)) || [],
               );
@@ -484,6 +485,10 @@ export function createAutomationWorkflow({
           const ativa = boolField(input.body.ativa);
           const tipo = String(input.body.tipo || 'Vencimento');
           const periodo = toNumber(input.body.periodo);
+          if (tipo === 'Fim do teste' && (!Number.isSafeInteger(periodo) || periodo < 1 || periodo > 36500)) {
+            input.flash('error', 'Informe a antecedência do lembrete em minutos (de 1 a 36500).');
+            return reply.redirect('/automacao');
+          }
           const diasInput =
             input.body['dias_semana[]'] ?? input.body.dias_semana;
           const data = {
@@ -493,7 +498,7 @@ export function createAutomationWorkflow({
             descricao: descricaoRegra(tipo, periodo, input.body.tipo_periodo),
             tipo,
             gatilho: 'plano',
-            tipoPeriodo: String(input.body.tipo_periodo || 'Dias'),
+            tipoPeriodo: tipo === 'Fim do teste' ? 'Minutos' : String(input.body.tipo_periodo || 'Dias'),
             periodo,
             status: ativa ? 'Ativo' : 'Inativo',
             automatica: ativa,

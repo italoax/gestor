@@ -1,7 +1,7 @@
 import {
   workflowResult,
   raiseWorkflowError,
-} from '../services/workflowReply.ts';
+} from '../services/web/workflowReply.ts';
 export function createNotificationsWorkflow({
   contarNaoLidas,
   excluirNotificacao,

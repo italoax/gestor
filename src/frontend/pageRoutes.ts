@@ -1,10 +1,14 @@
 // Apenas páginas: APIs, ações, downloads e arquivos continuam no Express.
+import { isApkDownloadPath } from '../shared/apkDownloads.ts';
+const legalPages = ['/politica-de-privacidade', '/termos-de-uso'];
 const pages = new Set([
   '/',
+  ...legalPages,
   '/login',
   '/register',
   '/dashboard',
   '/clientes',
+  '/clientes-em-teste',
   '/acessos-clientes',
   '/planos',
   '/servidores',
@@ -22,6 +26,10 @@ const pages = new Set([
   '/area-cliente/login',
 ]);
 
+export function isLegalPage(pathname: string) {
+  return legalPages.includes(pathname.replace(/\/$/, ''));
+}
+
 export function isSitePage(pathname) {
   const path = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
   return pages.has(path) || /^\/(pagar|p|em-breve)\/[^/]+\/?$/.test(path);
@@ -31,6 +39,7 @@ export function isPanelPage(pathname: string) {
   const path = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
   return (
     (pages.has(path) &&
+      !isLegalPage(path) &&
       !['/', '/login', '/register'].includes(path) &&
       !path.startsWith('/area-cliente')) ||
     /^\/em-breve\/[^/]+$/.test(path)
@@ -57,6 +66,7 @@ export function isUnknownPageNavigation(
     /\.[^/]+$/.test(pathname) ||
     /^\/(?:healthz|notificacoes)\/?$/.test(pathname) ||
     /^\/r\/[^/]+\/?$/.test(pathname) ||
+    isApkDownloadPath(pathname) ||
     /^\/clientes\/(?:[^/]+\/(?:planos-renovacao|link-pagamento|historico)|preferencias\/mensagem-pagamento)\/?$/.test(
       pathname,
     ) ||
@@ -89,10 +99,13 @@ export function sessionBootstrapPath(pathname) {
 }
 
 export function needsFrontendSession(pathname) {
-  // Landing e PIX público não dependem de cookies: crawlers e clientes que
+  // Páginas informativas e PIX público não dependem de cookies: clientes que
   // bloqueiam cookies precisam conseguir abrir essas páginas normalmente.
   return (
-    isSitePage(pathname) && pathname !== '/' && !/^\/(pagar|p)\//.test(pathname)
+    isSitePage(pathname) &&
+    pathname !== '/' &&
+    !isLegalPage(pathname) &&
+    !/^\/(pagar|p)\//.test(pathname)
   );
 }
 

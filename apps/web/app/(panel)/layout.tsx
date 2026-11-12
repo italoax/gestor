@@ -18,8 +18,11 @@ export default async function PanelLayout({
     'http://gestor.local',
   );
   const data =
-    pageUrl.pathname === '/clientes'
-      ? await loadClientsPage(clientListQuery(pageUrl.searchParams).query)
+    ['/clientes', '/clientes-em-teste'].includes(pageUrl.pathname)
+      ? await loadClientsPage(clientListQuery({
+          ...Object.fromEntries(pageUrl.searchParams),
+          testes: pageUrl.pathname === '/clientes-em-teste' ? '1' : pageUrl.searchParams.get('testes'),
+        }).query)
       : await loadSitePage();
   return (
     <>

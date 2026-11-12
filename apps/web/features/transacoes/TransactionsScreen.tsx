@@ -2,20 +2,22 @@
 import { useEffect, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Icon } from '../../../../src/frontend/clients/ui.tsx';
+import { Icon } from '../../../../src/frontend/components/ui.tsx';
 import { PanelSearch } from '../../../../src/frontend/components/PanelSearch.tsx';
 import {
   TRANSACTIONS_PAGE_SIZES,
   transactionsPageUrl,
-} from '../../../../src/services/transactionsPage.ts';
+} from '../../../../src/services/transactions/transactionsPage.ts';
 import { NativePanel } from '../../components/layout/NativePanel.tsx';
 import { TransactionDetails } from './TransactionDetails.tsx';
 
 const money = (value) =>
-  Number(value || 0).toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  });
+  Number(value || 0)
+    .toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+    })
+    .replace(/R\$\s+/, 'R$');
 const dateBr = (value) => {
   if (!value) return '-';
   const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);

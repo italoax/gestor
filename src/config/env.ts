@@ -1,5 +1,5 @@
 import { databaseConnection } from '../security/databaseTls.ts';
-import { PANEL_SESSION_IDLE_MS } from '../services/sessionSecurity.ts';
+import { PANEL_SESSION_IDLE_MS } from '../services/auth/sessionSecurity.ts';
 import dotenv from 'dotenv';
 const configuration = dotenv.config({
   quiet: true,

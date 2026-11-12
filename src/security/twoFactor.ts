@@ -1,7 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { Secret, TOTP } from 'otpauth';
 import QRCode from 'qrcode';
-import { credentialRevision } from '../services/sessionSecurity.ts';
+import { credentialRevision } from '../services/auth/sessionSecurity.ts';
 import type { SecretVault } from './secretVault.ts';
 
 export const TWO_FACTOR_CHALLENGE_MS = 5 * 60_000;

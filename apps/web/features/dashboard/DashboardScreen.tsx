@@ -5,7 +5,7 @@ import {
   DashboardIcon as Icon,
   useDashboardMotion,
 } from './DashboardMotion.tsx';
-import { formatMoney } from '../../../../src/services/format.ts';
+import { formatMoney } from '../../../../src/services/shared/format.ts';
 import { NativePanel } from '../../components/layout/NativePanel.tsx';
 import { GeographyMap, SeriesChart } from './DashboardCharts.tsx';
 import { DashboardAttention } from './DashboardAttention.tsx';

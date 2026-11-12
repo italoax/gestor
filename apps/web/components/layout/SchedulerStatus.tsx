@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { Icon } from '../../../../src/frontend/clients/ui.tsx';
+import { Icon } from '../../../../src/frontend/components/ui.tsx';
 import { initSchedulerStatus } from '../../../../src/browser/assets/js/ui/scheduler-status.ts';
 
 export function SchedulerStatus({

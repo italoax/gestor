@@ -2,7 +2,10 @@
 import { useRef } from 'react';
 import { publicAssetUrl } from '../../lib/publicAssets.ts';
 import { PanelNotice } from '../../components/ui/PanelNotice.tsx';
-import { formatDateBr, formatMoney } from '../../../../src/services/format.ts';
+import {
+  formatDateBr,
+  formatMoney,
+} from '../../../../src/services/shared/format.ts';
 import { createPix, usePixPayment } from './usePixPayment.ts';
 import { useRenewalSelection } from './useRenewalSelection.ts';
 import { PayerDetails } from './PayerDetails.tsx';

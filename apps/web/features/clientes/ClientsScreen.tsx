@@ -10,7 +10,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { ClientsPage } from '../../../../src/frontend/clients/ClientsPage.tsx';
 import { PanelShell, SiteNotice } from '../../components/layout/PanelShell.tsx';
 import { LegacyControllers } from '../../components/legacy/LegacyControllers.tsx';
-import { Icon } from '../../../../src/frontend/clients/ui.tsx';
+import { Icon } from '../../../../src/frontend/components/ui.tsx';
 import { PanelStyles } from '../../components/layout/PanelStyles.tsx';
 
 export function ClientsScreen({ data }: { data?: any }) {

@@ -1,14 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 import crypto from 'node:crypto';
-import { clientListing } from '../../../../src/services/clientListing.ts';
+import { clientListing } from '../../../../src/services/clients/clientListing.ts';
 import { clientListPageUrl } from '../../../../src/shared/clientListQuery.ts';
-import { readClientHistory } from '../../../../src/services/clientHistory.ts';
+import { readClientHistory } from '../../../../src/services/clients/clientHistory.ts';
 import { revealIptvPassword } from '../../../../src/security/storedSecrets.ts';
 import { BACKEND_RUNTIME, type BackendRuntime } from '../runtime.ts';
 import {
   escolhasRenovacao,
   lerPlanoAdicional,
-} from '../../../../src/services/renovacaoOpcoes.ts';
+} from '../../../../src/services/clients/renovacaoOpcoes.ts';
 @Injectable()
 export class ClientsService {
   constructor(
@@ -22,6 +22,7 @@ export class ClientsService {
   async list(userId: number, archived: unknown, query = {}) {
     const verArquivados = String(archived ?? '') === '1';
     const listing = clientListing(userId, verArquivados, query);
+    const verTestes = new URLSearchParams(listing.query).get('testes') === '1';
     const counts = await this.db.queryRows(
       `SELECT COUNT(*) AS total FROM clientes c WHERE ${listing.where}`,
       listing.params,
@@ -86,7 +87,7 @@ export class ClientsService {
       sessao: d.sessao,
     }));
     const pageData = {
-      title: verArquivados ? 'Clientes arquivados' : 'Clientes',
+      title: verTestes ? 'Teste' : verArquivados ? 'Clientes arquivados' : 'Clientes',
       renovacoesPendentes,
       subtitle: verArquivados
         ? 'Clientes que você arquivou'
@@ -102,6 +103,7 @@ export class ClientsService {
       aplicativos,
       whatsappDevices,
       verArquivados,
+      verTestes,
       filterQuery: listing.query,
       paginacao: {
         pagina: page,

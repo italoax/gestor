@@ -14,7 +14,7 @@ import { CatalogExceptionFilter } from '../catalogs/catalog.filter.ts';
 import {
   PANEL_SESSION_IDLE_MS,
   startSessionSecurity,
-} from '../../../../src/services/sessionSecurity.ts';
+} from '../../../../src/services/auth/sessionSecurity.ts';
 import { TWO_FACTOR_CHALLENGE_MS } from '../../../../src/security/twoFactor.ts';
 interface AuthRequest extends Request {
   session: Request['session'] & {
