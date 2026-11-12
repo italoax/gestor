@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import express from 'express';
+import session from 'express-session';
 import { mkdtemp, readdir, rm, writeFile, truncate } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
@@ -14,6 +15,8 @@ import { routeDestination } from '../../src/frontend/pageRoutes.ts';
 import { MAX_APK_BYTES, isApkDownloadPath } from '../../src/shared/apkDownloads.ts';
 import { proxyBackend } from '../../src/frontend/backendTransport.ts';
 import { db } from '../../src/db/mysql.ts';
+import { createApplication } from '../../src/app.ts';
+import { env } from '../../src/config/env.ts';
 
 // Metadata fica em memória, arquivos em uma pasta temporária. Não grava no banco
 // nem nas pastas de uploads reais do projeto.
@@ -151,6 +154,79 @@ try {
   assert.equal(Number(head.headers.get('content-length')), payload.length);
   assert.equal(routeDestination(new URL(origin + file.downloadPath), 'GET', 'text/html'), 'backend');
   console.log('OK: proxy em streaming, download público sem login, conteúdo integral, nome APK, retomada por Range e HEAD.');
+
+  // O aplicativo completo deve servir o APK mesmo com o armazenamento de
+  // sessões indisponível, inclusive quando o navegador já tem cookie do painel.
+  let sessionsUnavailable = false;
+  const sessionCalls: string[] = [];
+  class TrackingSessionStore extends session.MemoryStore {
+    get(id, callback) {
+      sessionCalls.push('get');
+      if (sessionsUnavailable) return callback(new Error('Session store unavailable in fixture'));
+      super.get(id, callback);
+    }
+    set(id, data, callback) {
+      sessionCalls.push('set');
+      if (sessionsUnavailable) return callback?.(new Error('Session store unavailable in fixture'));
+      super.set(id, data, callback);
+    }
+    touch(id, data, callback) {
+      sessionCalls.push('touch');
+      if (sessionsUnavailable) return callback?.(new Error('Session store unavailable in fixture'));
+      super.touch(id, data, callback);
+    }
+  }
+  const { app: fullApplication } = createApplication({
+    runtimeEnv: { ...env, nodeEnv: 'test', localMode: true, cookieSecure: false, sessionSecret: 'apk-session-fixture'.repeat(4) },
+    sessionStoreFactory: () => new TrackingSessionStore(),
+    sessionUserLookup: async () => { throw new Error('Public download must not validate panel identity'); },
+    nativeRouteMiddleware(router) {
+      router.get('/_test/apk-session', (request, response) => response.type('text/plain').send(request.session.csrfToken));
+      installNativeRouteMiddleware(router);
+    },
+  });
+  const fullBackend = await createBackend({
+    application: fullApplication, apkLibrary: library,
+    initialize: async () => {}, checkDatabase: async () => {}, startAutomations: () => {},
+    stopAutomations: async () => {}, stopDevReload: () => {}, closeSessionStores: async () => {}, closeDatabase: async () => {},
+  }, false);
+  try {
+    await fullBackend.listen(0, '127.0.0.1');
+    const fullOrigin = `http://127.0.0.1:${fullBackend.getHttpServer().address().port}`;
+    const seededSession = await fetch(fullOrigin + '/_test/apk-session');
+    assert.equal(seededSession.status, 200);
+    await seededSession.text();
+    const cookie = seededSession.headers.get('set-cookie')?.split(';')[0];
+    assert(cookie);
+    sessionCalls.length = 0;
+    sessionsUnavailable = true;
+    for (const method of ['GET', 'HEAD']) {
+      const response = await fetch(fullOrigin + file.downloadPath, { method, headers: { Cookie: cookie } });
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.has('set-cookie'), false);
+      const body = Buffer.from(await response.arrayBuffer());
+      assert.deepEqual(body, method === 'HEAD' ? Buffer.alloc(0) : payload);
+    }
+    const resumed = await fetch(fullOrigin + file.downloadPath, { headers: { Cookie: cookie, Range: 'bytes=0-3' } });
+    assert.equal(resumed.status, 206);
+    assert.deepEqual(Buffer.from(await resumed.arrayBuffer()), payload.subarray(0, 4));
+    const missing = await fetch(fullOrigin + '/a/000000', { headers: { Cookie: cookie } });
+    assert.equal(missing.status, 404);
+    await missing.text();
+    assert.deepEqual(sessionCalls, []);
+
+    sessionsUnavailable = false;
+    const privateListing = await fetch(fullOrigin + '/api/avisos/apks', { headers: { Accept: 'application/json' } });
+    assert.equal(privateListing.status, 401);
+    await privateListing.text();
+    const write = await fetch(fullOrigin + file.downloadPath, { method: 'POST', headers: { Cookie: cookie } });
+    assert.equal(write.status, 403);
+    await write.text();
+    assert(sessionCalls.includes('get'));
+  } finally {
+    await fullBackend.close();
+  }
+  console.log('OK: APKs públicos ignoram sessões e cookies do painel; GET, HEAD e Range funcionam com sessão indisponível; gestão e POST continuam protegidos.');
 
   const previousPath = file.downloadPath;
   const oldToken = 'f'.repeat(48);
