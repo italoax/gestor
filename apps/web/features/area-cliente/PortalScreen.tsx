@@ -2,18 +2,18 @@
 import { PanelNotice } from '../../components/ui/PanelNotice.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { publicAssetUrl } from '../../lib/publicAssets.ts';
-import { CsrfInput } from '../../../../src/frontend/components/ui.tsx';
+import { CsrfInput } from '../../components/ui/primitives.tsx';
 import {
   formatDateBr,
   formatMoney,
-} from '../../../../src/services/shared/format.ts';
+} from '../../../../shared/format.ts';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
 import { createPix, usePixPayment } from '../pagamentos/usePixPayment.ts';
 import { useRenewalSelection } from '../pagamentos/useRenewalSelection.ts';
 import { PayerDetails } from '../pagamentos/PayerDetails.tsx';
-import { safeCheckoutUrl } from '../../../../src/shared/paymentCheckout.ts';
+import { safeCheckoutUrl } from '../../../../shared/paymentCheckout.ts';
 import { submitPortalLogin } from '../../lib/portalLogin.ts';
-import { watchPortalSession } from '../../../../src/browser/assets/js/ui/portal-session.ts';
+import { watchPortalSession } from './portalSession.ts';
 import { RenewalTracking, usePortalRenewals } from './RenewalTracking.tsx';
 
 function PortalLogin({ data }: { data?: any }) {

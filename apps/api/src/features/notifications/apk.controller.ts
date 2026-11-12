@@ -3,7 +3,7 @@ import type { Request, Response } from 'express';
 import { NotificationsService } from './notifications.service.ts';
 import { ClientsAuthGuard } from '../../clients/clients.guard.ts';
 import { CatalogExceptionFilter } from '../../catalogs/catalog.filter.ts';
-import { ApkError } from '../../../../../src/services/downloads/apkValidation.ts';
+import { ApkError } from '../../services/downloads/apkValidation.ts';
 
 @Controller('/api/avisos/apks')
 @UseGuards(ClientsAuthGuard)

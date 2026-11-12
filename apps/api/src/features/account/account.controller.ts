@@ -11,41 +11,29 @@ import {
 import type { Request, Response } from 'express';
 import { CatalogExceptionFilter } from '../../catalogs/catalog.filter.ts';
 import { ClientsAuthGuard } from '../../clients/clients.guard.ts';
-import { AccountService } from './account.service.ts';
-import { workflowInput, sendWorkflowResponse } from '../workflow.http.ts';
+import { BACKEND_RUNTIME, type BackendRuntime } from '../../runtime.ts';
+import { sendFeatureResponse } from '../workflow.http.ts';
 @Controller()
 @UseFilters(CatalogExceptionFilter)
 @UseGuards(ClientsAuthGuard)
 export class AccountController {
   constructor(
-    @Inject(AccountService) private readonly service: AccountService,
+    @Inject(BACKEND_RUNTIME) private readonly runtime: BackendRuntime,
   ) {}
   @Get('/minha-conta')
   async profile(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.profile(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'account', 'profile', request, response);
   }
   @Post('/minha-conta/pix')
   async savePix(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.savePix(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'account', 'savePix', request, response);
   }
   @Post('/minha-conta')
   async saveProfile(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.saveProfile(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'account', 'saveProfile', request, response);
   }
   @Get('/minha-conta/backup')
   async backup(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.backup(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'account', 'backup', request, response);
   }
 }

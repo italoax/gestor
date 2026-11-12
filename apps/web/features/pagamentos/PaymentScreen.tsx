@@ -5,11 +5,11 @@ import { PanelNotice } from '../../components/ui/PanelNotice.tsx';
 import {
   formatDateBr,
   formatMoney,
-} from '../../../../src/services/shared/format.ts';
+} from '../../../../shared/format.ts';
 import { createPix, usePixPayment } from './usePixPayment.ts';
 import { useRenewalSelection } from './useRenewalSelection.ts';
 import { PayerDetails } from './PayerDetails.tsx';
-import { safeCheckoutUrl } from '../../../../src/shared/paymentCheckout.ts';
+import { safeCheckoutUrl } from '../../../../shared/paymentCheckout.ts';
 
 export function PaymentScreen({ data }: { data?: any }) {
   const basePath = '/pagar/' + encodeURIComponent(data.pagamentoToken),

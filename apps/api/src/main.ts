@@ -1,50 +1,50 @@
-import { safeError } from '../../../src/security/safeError.ts';
+import { safeError } from './security/safeError.ts';
 import path from 'node:path';
-import { createApkLibrary } from '../../../src/services/downloads/apkLibrary.ts';
-import { runtimeStorage } from '../../../src/services/runtime/runtimeStorage.ts';
-import { readDefaultSchedulerHealth } from '../../../src/services/monitoring/schedulerHealthDefaults.ts';
-import { createDeliveryWatchdog } from '../../../src/services/monitoring/deliveryMonitoringDefaults.ts';
-import { ensureDeliveryMonitoringSchema } from '../../../src/db/deliveryMonitoringSchema.ts';
-import { ensureClientHistorySchema } from '../../../src/services/clients/clientHistory.ts';
-import { stopWhenSupervisorExits } from '../../../src/services/runtime/supervisorLifecycle.ts';
-import { createInlineAutomations } from '../../../src/services/automation/inlineAutomations.ts';
-import { automationsEnabled } from '../../../src/security/automationPolicy.ts';
-import { listarRenovacoesPendentes } from '../../../src/services/clients/renovacoesPendentes.ts';
+import { createApkLibrary } from './services/downloads/apkLibrary.ts';
+import { runtimeStorage } from './services/runtime/runtimeStorage.ts';
+import { readDefaultSchedulerHealth } from './services/monitoring/schedulerHealthDefaults.ts';
+import { createDeliveryWatchdog } from './services/monitoring/deliveryMonitoringDefaults.ts';
+import { ensureDeliveryMonitoringSchema } from './db/deliveryMonitoringSchema.ts';
+import { ensureClientHistorySchema } from './services/clients/clientHistory.ts';
+import { stopWhenSupervisorExits } from './services/runtime/supervisorLifecycle.ts';
+import { createInlineAutomations } from './services/automation/inlineAutomations.ts';
+import { automationsEnabled } from './security/automationPolicy.ts';
+import { listarRenovacoesPendentes } from './services/clients/renovacoesPendentes.ts';
 import bcrypt from 'bcryptjs';
-import { createLoginAttempts } from '../../../src/services/auth/loginAttempts.ts';
-import { recordSecurityEvent } from '../../../src/security/runtimeSecurity.ts';
-import { twoFactor } from '../../../src/security/twoFactorDefaults.ts';
-import { createDefaultFeatures } from '../../../src/workflows/defaults.ts';
-import { urlPagamentoDoCliente } from '../../../src/workflows/payment-defaults.ts';
-import { createDefaultPaymentWorkflow } from '../../../src/workflows/payment-defaults.ts';
-import { createDefaultPaymentConfirmation } from '../../../src/workflows/confirmation-defaults.ts';
-import { createDefaultClientMutationWorkflow } from '../../../src/workflows/client-defaults.ts';
+import { createLoginAttempts } from './services/auth/loginAttempts.ts';
+import { recordSecurityEvent } from './security/runtimeSecurity.ts';
+import { twoFactor } from './security/twoFactorDefaults.ts';
+import { createDefaultFeatures } from './workflows/defaults.ts';
+import { urlPagamentoDoCliente } from './workflows/payment-defaults.ts';
+import { createDefaultPaymentWorkflow } from './workflows/payment-defaults.ts';
+import { createDefaultPaymentConfirmation } from './workflows/confirmation-defaults.ts';
+import { createDefaultClientMutationWorkflow } from './workflows/client-defaults.ts';
 import { createBackend } from './create-backend.ts';
-import { createApplication } from '../../../src/app.ts';
-import { env } from '../../../src/config/env.ts';
-import { db, queryRows, queryOne, execute } from '../../../src/db/mysql.ts';
+import { createApplication } from './app.ts';
+import { env } from './config/env.ts';
+import { db, queryRows, queryOne, execute } from './db/mysql.ts';
 import {
   databaseStartupMessage,
   waitForDatabase,
-} from '../../../src/db/startup.ts';
+} from './db/startup.ts';
 import {
   jaSemeou,
   marcarSemeado,
-} from '../../../src/services/catalogs/catalogSeeds.ts';
-import { aplicativosConfig } from '../../../src/config/catalogs.ts';
-import { dispositivosConfig } from '../../../src/config/catalogs.ts';
-import { createErrorHandler } from '../../../src/middleware/errorHandler.ts';
-import { closeSessionStores } from '../../../src/db/sessionStore.ts';
+} from './services/catalogs/catalogSeeds.ts';
+import { aplicativosConfig } from './config/catalogs.ts';
+import { dispositivosConfig } from './config/catalogs.ts';
+import { createErrorHandler } from './middleware/errorHandler.ts';
+import { closeSessionStores } from './db/sessionStore.ts';
 import {
   startBackupScheduler,
   stopBackupScheduler,
-} from '../../../src/services/backup/backupScheduler.ts';
-import { rodarBackupAgendado } from '../../../src/services/backup/backup.ts';
-import { appTodayIso } from '../../../src/services/shared/dates.ts';
-import { createLogger } from '../../../src/services/shared/logger.ts';
-import { createTransactionHistoryRetention } from '../../../src/services/transactions/transactionHistoryRetention.ts';
+} from './services/backup/backupScheduler.ts';
+import { rodarBackupAgendado } from './services/backup/backup.ts';
+import { appTodayIso } from '../../../shared/dates.ts';
+import { createLogger } from './lib/logger.ts';
+import { createTransactionHistoryRetention } from './services/transactions/transactionHistoryRetention.ts';
 
-const { app: application, stopDevReload } = createApplication();
+const { app: application } = createApplication();
 const deliveryWatchdog = createDeliveryWatchdog();
 const transactionsLogger = createLogger('historico-transacoes');
 const transactionRetention = createTransactionHistoryRetention({
@@ -150,7 +150,6 @@ try {
         inlineAutomations.stop(),
       ]);
     },
-    stopDevReload,
     closeSessionStores,
     closeDatabase: () => db.end(),
   });
@@ -189,7 +188,6 @@ try {
   try {
     if (backend) await backend.close();
     else {
-      stopDevReload();
       await closeSessionStores();
       await db.end();
     }

@@ -1,8 +1,8 @@
 'use client';
 import { useRef, useState, useEffect, useLayoutEffect } from 'react';
 import { PanelNotice } from '../../components/ui/PanelNotice.tsx';
-import { describeNoticeError } from '../../../../src/browser/assets/js/ui/panel-feedback.ts';
-import { Icon } from '../../../../src/frontend/components/ui.tsx';
+import { describeNoticeError } from '../../lib/browser/panel-feedback.ts';
+import { Icon } from '../../components/ui/primitives.tsx';
 import { publicAssetUrl } from '../../lib/publicAssets.ts';
 
 export function LoginScreen({ data }: { data?: any }) {

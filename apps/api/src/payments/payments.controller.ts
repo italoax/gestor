@@ -1,3 +1,4 @@
+import { sendPage } from '../services/web/pageResponse.ts';
 import {
   Controller,
   Get,
@@ -23,7 +24,7 @@ export class PaymentsController {
       .set('Referrer-Policy', 'no-referrer')
       .status(result.status);
     if (result.kind === 'view')
-      return response.render(result.view, result.data);
+      return sendPage(response, result.view, result.data);
     if (result.kind === 'redirect')
       return response.redirect(result.status, result.path);
     return response.json(result.data);

@@ -1,5 +1,5 @@
-import { Icon } from '../../../../src/frontend/components/ui.tsx';
-import type { ApkDownload } from '../../../../src/shared/apkDownloads.ts';
+import { Icon } from '../../components/ui/primitives.tsx';
+import type { ApkDownload } from '../../../../shared/apkDownloads.ts';
 import { formatApkSize } from './apkFormat.ts';
 
 export function ApkDownloadCard({

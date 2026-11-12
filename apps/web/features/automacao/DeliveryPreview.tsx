@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import { PanelNotice } from '../../components/ui/PanelNotice.tsx';
-import { Icon } from '../../../../src/frontend/components/ui.tsx';
+import { Icon } from '../../components/ui/primitives.tsx';
 
 export function DeliveryPreview({
   request,

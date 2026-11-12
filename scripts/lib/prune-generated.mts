@@ -1,21 +1,27 @@
-import { existsSync, readdirSync, unlinkSync } from 'node:fs';
+import { existsSync, readdirSync, rmdirSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 
-// Remove somente saídas conhecidas sem origem correspondente. Outros arquivos,
-// diretórios protegidos e links simbólicos não são alterados.
+// Remove saídas conhecidas sem origem ou fora das entradas compiladas.
+// Outros arquivos, diretórios protegidos e links simbólicos não são alterados.
 export function pruneGenerated({
   sourceRoot,
   outputRoot,
   extensions,
+  entryPoints,
   preserve = [],
+  removeEmptyDirectories = false,
 }: {
   sourceRoot: string;
   outputRoot: string;
   extensions: Record<string, string[]>;
+  entryPoints?: readonly string[];
   preserve?: string[];
+  removeEmptyDirectories?: boolean;
 }) {
   const source = path.resolve(sourceRoot);
   const output = path.resolve(outputRoot);
+  const sources =
+    entryPoints && new Set(entryPoints.map((file) => path.resolve(file)));
   if (!existsSync(output)) return [];
   const removed: string[] = [];
   const suffixes = Object.keys(extensions).sort((a, b) => b.length - a.length);
@@ -34,6 +40,8 @@ export function pruneGenerated({
         continue;
       if (entry.isDirectory()) {
         visit(file);
+        if (removeEmptyDirectories && readdirSync(file).length === 0)
+          rmdirSync(file);
         continue;
       }
       if (!entry.isFile()) continue;
@@ -41,9 +49,10 @@ export function pruneGenerated({
       if (!suffix) continue;
       const stem = relative.slice(0, -suffix.length);
       if (
-        extensions[suffix].some((extension) =>
-          existsSync(path.join(source, stem + extension)),
-        )
+        extensions[suffix].some((extension) => {
+          const file = path.join(source, stem + extension);
+          return (!sources || sources.has(file)) && existsSync(file);
+        })
       )
         continue;
       unlinkSync(file);

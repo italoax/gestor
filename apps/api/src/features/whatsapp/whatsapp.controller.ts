@@ -11,41 +11,29 @@ import {
 import type { Request, Response } from 'express';
 import { CatalogExceptionFilter } from '../../catalogs/catalog.filter.ts';
 import { ClientsAuthGuard } from '../../clients/clients.guard.ts';
-import { WhatsappService } from './whatsapp.service.ts';
-import { workflowInput, sendWorkflowResponse } from '../workflow.http.ts';
+import { BACKEND_RUNTIME, type BackendRuntime } from '../../runtime.ts';
+import { sendFeatureResponse } from '../workflow.http.ts';
 @Controller()
 @UseFilters(CatalogExceptionFilter)
 @UseGuards(ClientsAuthGuard)
 export class WhatsappController {
   constructor(
-    @Inject(WhatsappService) private readonly service: WhatsappService,
+    @Inject(BACKEND_RUNTIME) private readonly runtime: BackendRuntime,
   ) {}
   @Get('/whatsapp')
   async list(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.list(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'whatsapp', 'list', request, response);
   }
   @Post('/whatsapp')
   async change(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.change(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'whatsapp', 'change', request, response);
   }
   @Get('/whatsapp/status')
   async status(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.status(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'whatsapp', 'status', request, response);
   }
   @Post('/whatsapp/device/:id/:op')
   async device(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.device(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'whatsapp', 'device', request, response);
   }
 }

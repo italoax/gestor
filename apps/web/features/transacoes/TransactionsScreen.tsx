@@ -2,12 +2,12 @@
 import { useEffect, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Icon } from '../../../../src/frontend/components/ui.tsx';
-import { PanelSearch } from '../../../../src/frontend/components/PanelSearch.tsx';
+import { Icon } from '../../components/ui/primitives.tsx';
+import { PanelSearch } from '../../components/ui/PanelSearch.tsx';
 import {
   TRANSACTIONS_PAGE_SIZES,
   transactionsPageUrl,
-} from '../../../../src/services/transactions/transactionsPage.ts';
+} from '../../../../shared/transactionListQuery.ts';
 import { NativePanel } from '../../components/layout/NativePanel.tsx';
 import { TransactionDetails } from './TransactionDetails.tsx';
 

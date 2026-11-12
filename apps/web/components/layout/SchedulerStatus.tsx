@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { Icon } from '../../../../src/frontend/components/ui.tsx';
-import { initSchedulerStatus } from '../../../../src/browser/assets/js/ui/scheduler-status.ts';
+import { Icon } from '../ui/primitives.tsx';
+import { initSchedulerStatus } from '../../lib/browser/scheduler-status.ts';
 
 export function SchedulerStatus({
   showRefresh = true,
@@ -14,7 +14,7 @@ export function SchedulerStatus({
     return () => controller.abort();
   }, [refreshKey]);
   return (
-    <div ref={container} data-scheduler-react="">
+    <div ref={container}>
       <section
         className="scheduler-status"
         data-scheduler-status=""

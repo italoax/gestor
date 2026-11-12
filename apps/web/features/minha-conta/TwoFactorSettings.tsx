@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Icon } from '../../../../src/frontend/components/ui.tsx';
+import { Icon } from '../../components/ui/primitives.tsx';
 import { PanelNotice } from '../../components/ui/PanelNotice.tsx';
 
 export function TwoFactorSettings({ csrfToken }: { csrfToken: string }) {

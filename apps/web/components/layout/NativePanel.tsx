@@ -1,7 +1,8 @@
 'use client';
 import { PanelStyles } from './PanelStyles.tsx';
-import { PanelShell, SiteNotice } from './PanelShell.tsx';
-import { LegacyControllers } from '../legacy/LegacyControllers.tsx';
+import { PanelShell } from './PanelShell.tsx';
+import { PanelFlashNotice } from '../ui/PanelNotice.tsx';
+import { PanelControllers } from './PanelControllers.tsx';
 
 export function NativePanel({
   data,
@@ -17,10 +18,10 @@ export function NativePanel({
       <PanelStyles />
       <meta name="csrf-token" content={data.page.csrfToken} />
       <PanelShell data={{ ...data, currentPath: path }}>
-        <SiteNotice success={data.success} error={data.error} />
+        <PanelFlashNotice success={data.success} error={data.error} />
         {children}
       </PanelShell>
-      <LegacyControllers revision={data} />
+      <PanelControllers revision={data} />
     </>
   );
 }

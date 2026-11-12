@@ -1,3 +1,4 @@
+import { sendPage } from '../services/web/pageResponse.ts';
 import {
   Controller,
   Get,
@@ -29,7 +30,7 @@ export class CatalogController {
   @Get()
   async list(@Req() request: CatalogRequest, @Res() response: Response) {
     const name = this.name(request);
-    response.render(
+    sendPage(response,
       `pages/${name}`,
       await this.catalogs.list(name, request.session.user.id),
     );

@@ -5,18 +5,18 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { PortalService } from './portal.service.ts';
-import { workflowInput, sendWorkflowResponse } from '../workflow.http.ts';
+import { BACKEND_RUNTIME, type BackendRuntime } from '../../runtime.ts';
+import { callFeatureWorkflow, workflowInput, sendWorkflowResponse } from '../workflow.http.ts';
 
 @Injectable()
 export class PortalAuthGuard implements CanActivate {
-  constructor(@Inject(PortalService) private readonly service: PortalService) {}
+  constructor(@Inject(BACKEND_RUNTIME) private readonly runtime: BackendRuntime) {}
   async canActivate(context: ExecutionContext) {
     const http = context.switchToHttp();
     const request = http.getRequest<Request>();
     const response = http.getResponse<Response>();
-    const result = await this.service.authorize(
-      workflowInput(request, response),
+    const result = await callFeatureWorkflow(
+      this.runtime, 'portal', 'authorize', workflowInput(request, response),
     );
     if (result.kind === 'continue') return true;
     sendWorkflowResponse(response, result);

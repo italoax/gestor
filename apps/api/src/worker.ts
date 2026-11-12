@@ -1,15 +1,15 @@
-import { safeError } from '../../../src/security/safeError.ts';
-import { ensureDeliveryMonitoringSchema } from '../../../src/db/deliveryMonitoringSchema.ts';
-import { stopWhenSupervisorExits } from '../../../src/services/runtime/supervisorLifecycle.ts';
+import { safeError } from './security/safeError.ts';
+import { ensureDeliveryMonitoringSchema } from './db/deliveryMonitoringSchema.ts';
+import { stopWhenSupervisorExits } from './services/runtime/supervisorLifecycle.ts';
 import express from 'express';
 import { createWorker } from './create-worker.ts';
-import { env } from '../../../src/config/env.ts';
-import { db } from '../../../src/db/mysql.ts';
+import { env } from './config/env.ts';
+import { db } from './db/mysql.ts';
 import {
   databaseStartupMessage,
   waitForDatabase,
-} from '../../../src/db/startup.ts';
-import { createErrorHandler } from '../../../src/middleware/errorHandler.ts';
+} from './db/startup.ts';
+import { createErrorHandler } from './middleware/errorHandler.ts';
 
 import { createAutomationJobs } from './automation-jobs.ts';
 
@@ -37,7 +37,6 @@ try {
     checkDatabase: () => db.query({ sql: 'SELECT 1', timeout: 5000 }),
     startAutomations: () => jobs.start(),
     stopAutomations: () => jobs.stop(),
-    stopDevReload() {},
     async closeSessionStores() {},
     closeDatabase: () => db.end(),
   });

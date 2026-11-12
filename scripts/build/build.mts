@@ -1,13 +1,11 @@
 await import('./prepare-next.mts');
 await import('../check/check-types.mts');
-await import('./build-react.mts');
-await import('./build-browser.mts');
+await import('./build-assets.mts');
 await import('./build-backend.mts');
 await import('../check/check-js.mts');
-await import('../check/check-views.mts');
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { createAssetVersions } from '../../src/services/web/assetVersions.ts';
+import { createAssetVersions } from '../../apps/api/src/services/web/assetVersions.ts';
 import { execFileSync } from 'node:child_process';
 import { hostingEntrySource } from '../deploy/hosting-entry.mts';
 import { verifyPublicAssets } from '../check/check-public-assets.mts';

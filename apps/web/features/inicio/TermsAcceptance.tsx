@@ -1,5 +1,5 @@
-import { legalDocuments } from '../../../../src/shared/legalDocuments.ts';
-import { supportEmail } from '../../../../src/shared/consumerSupport.ts';
+import { legalDocuments } from '../../../../shared/legalDocuments.ts';
+import { supportEmail } from '../../../../shared/consumerSupport.ts';
 
 export function TermsAcceptance() {
   return (

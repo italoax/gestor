@@ -1,3 +1,4 @@
+import { sendPage } from '../services/web/pageResponse.ts';
 import {
   Controller,
   Get,
@@ -13,8 +14,8 @@ import { ClientsService } from './clients.service.ts';
 import { ClientMutationsService } from './client-mutations.service.ts';
 import { ClientsAuthGuard } from './clients.guard.ts';
 import { CatalogExceptionFilter } from '../catalogs/catalog.filter.ts';
-import { createClientPageData } from '../../../../src/services/clients/clientPageData.ts';
-import { readClientMessageUpload } from '../../../../src/middleware/clientMessageUpload.ts';
+import { createClientPageData } from '../services/clients/clientPageData.ts';
+import { readClientMessageUpload } from '../middleware/clientMessageUpload.ts';
 interface ClientsRequest extends Request {
   session: Request['session'] & {
     user: { id: number; name: string; isAdmin?: boolean };
@@ -58,7 +59,7 @@ export class ClientsController {
         error: response.locals.error || [],
       });
     }
-    return response.render('pages/clientes', page);
+    return sendPage(response, 'pages/clientes', page);
   }
   @Post('clientes')
   async save(@Req() request: ClientsRequest, @Res() response: Response) {

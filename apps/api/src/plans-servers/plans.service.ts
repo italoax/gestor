@@ -3,7 +3,7 @@ import {
   boolField,
   toNullableString,
   toNumber,
-} from '../../../../src/services/shared/format.ts';
+} from '../../../../shared/format.ts';
 import { PlansServersStore } from './plans-servers.store.ts';
 @Injectable()
 export class PlansService {

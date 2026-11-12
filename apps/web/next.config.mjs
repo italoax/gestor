@@ -15,6 +15,13 @@ export default {
   // A hospedagem compartilha CPUs; evite criar 27 processos de compilação.
   experimental: { cpus: 2, proxyClientMaxBodySize: '110mb' },
   turbopack: { root: fileURLToPath(new URL('../../', import.meta.url)) },
+  // O proxy já separou APIs, arquivos e páginas desconhecidas. As páginas
+  // públicas são resolvidas primeiro; as do painel mantêm a URL sem /panel.
+  async rewrites() {
+    return {
+      fallback: [{ source: '/:path*', destination: '/panel/:path*' }],
+    };
+  },
   async headers() {
     return [
       {

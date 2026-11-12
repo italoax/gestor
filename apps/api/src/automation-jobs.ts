@@ -1,25 +1,25 @@
-import { env } from '../../../src/config/env.ts';
-import { execute } from '../../../src/db/mysql.ts';
-import { ensureCobrancasEnviosSchema } from '../../../src/db/cobrancasEnviosSchema.ts';
+import { env } from './config/env.ts';
+import { execute } from './db/mysql.ts';
+import { ensureCobrancasEnviosSchema } from './db/cobrancasEnviosSchema.ts';
 import {
   automationsEnabled,
   startEnabledAutomations,
-} from '../../../src/security/automationPolicy.ts';
-import { appTodayIso } from '../../../src/services/shared/dates.ts';
-import { createLogger } from '../../../src/services/shared/logger.ts';
-import { createDefaultSchedulerHeartbeat } from '../../../src/services/monitoring/schedulerHealthDefaults.ts';
-import { defaultDeliveryTracker } from '../../../src/services/monitoring/deliveryMonitoringDefaults.ts';
-import { createAutomationHistoryRetention } from '../../../src/services/automation/automationHistoryRetention.ts';
+} from './security/automationPolicy.ts';
+import { appTodayIso } from '../../../shared/dates.ts';
+import { createLogger } from './lib/logger.ts';
+import { createDefaultSchedulerHeartbeat } from './services/monitoring/schedulerHealthDefaults.ts';
+import { defaultDeliveryTracker } from './services/monitoring/deliveryMonitoringDefaults.ts';
+import { createAutomationHistoryRetention } from './services/automation/automationHistoryRetention.ts';
 import {
   startCobrancasScheduler,
   stopCobrancasScheduler,
-} from '../../../src/services/automation/cobrancasScheduler.ts';
+} from './services/automation/cobrancasScheduler.ts';
 import {
   startStatusScheduler,
   stopStatusScheduler,
-} from '../../../src/services/status/statusScheduler.ts';
-import { createDefaultPaymentWorkflow } from '../../../src/workflows/payment-defaults.ts';
-import { createPaymentReconciliation } from '../../../src/services/payments/paymentReconciliation.ts';
+} from './services/status/statusScheduler.ts';
+import { createDefaultPaymentWorkflow } from './workflows/payment-defaults.ts';
+import { createPaymentReconciliation } from './services/payments/paymentReconciliation.ts';
 
 // O backend e o worker dedicado usam os mesmos agendadores. No modo integrado,
 // eles compartilham o processo e o pool MySQL já inicializado pelo backend.

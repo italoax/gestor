@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "lib": [
+      "DOM",
+      "DOM.Iterable",
+      "ES2022"
+    ],
     "allowJs": false,
     "strict": false,
     "noUnusedLocals": true,
@@ -20,7 +24,11 @@
         "name": "next"
       }
     ],
-    "types": ["node", "react", "react-dom"],
+    "types": [
+      "node",
+      "react",
+      "react-dom"
+    ],
     "incremental": true
   },
   "include": [
@@ -28,8 +36,11 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    "../../src/types/browser.d.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", ".next/dev"]
+  "exclude": [
+    "node_modules",
+    ".next/dev",
+    "pwa/sw.ts"
+  ]
 }

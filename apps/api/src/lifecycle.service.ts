@@ -32,7 +32,6 @@ export class LifecycleService
       process.exit(1);
     }, 30000);
     this.timeout.unref();
-    this.runtime.stopDevReload();
     await this.runtime.stopAutomations();
   }
   async onApplicationShutdown() {

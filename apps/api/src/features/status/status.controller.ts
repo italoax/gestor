@@ -11,39 +11,29 @@ import {
 import type { Request, Response } from 'express';
 import { CatalogExceptionFilter } from '../../catalogs/catalog.filter.ts';
 import { ClientsAuthGuard } from '../../clients/clients.guard.ts';
-import { StatusService } from './status.service.ts';
-import { workflowInput, sendWorkflowResponse } from '../workflow.http.ts';
+import { BACKEND_RUNTIME, type BackendRuntime } from '../../runtime.ts';
+import { sendFeatureResponse } from '../workflow.http.ts';
 @Controller()
 @UseFilters(CatalogExceptionFilter)
 @UseGuards(ClientsAuthGuard)
 export class StatusController {
-  constructor(@Inject(StatusService) private readonly service: StatusService) {}
+  constructor(
+    @Inject(BACKEND_RUNTIME) private readonly runtime: BackendRuntime,
+  ) {}
   @Get('/status/:id/imagem')
   async image(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.image(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'status', 'image', request, response);
   }
   @Get('/status/historico')
   async history(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.history(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'status', 'history', request, response);
   }
   @Get('/status')
   async list(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.list(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'status', 'list', request, response);
   }
   @Post('/status')
   async change(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.change(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'status', 'change', request, response);
   }
 }

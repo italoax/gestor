@@ -182,21 +182,6 @@ body.modal-open {
   align-items: center;
   gap: 18px;
 }
-.nav-trigger {
-  color: var(--muted);
-  text-decoration: none;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: transparent;
-  border: 1px solid transparent;
-  cursor: pointer;
-  font-size: 14px;
-}
-.nav-trigger:hover {
-  color: var(--text);
-  background: var(--surface);
-  border-color: var(--border);
-}
 .dropdown {
   position: absolute;
   top: 44px;
@@ -210,25 +195,6 @@ body.modal-open {
   display: none;
   flex-direction: column;
   gap: 4px;
-}
-
-.hamburger {
-  display: none;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  width: 44px;
-  height: 40px;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  flex-direction: column;
-}
-.hamburger span {
-  width: 20px;
-  height: 2px;
-  background: var(--text);
-  display: block;
 }
 .section-title {
   margin: 0;
@@ -441,15 +407,6 @@ input[data-date-mask]::-webkit-calendar-picker-indicator {
 .qr-placeholder.success {
   color: #7be8b7;
   border-color: var(--green);
-}
-.section-row {
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-2);
-}
-.section-row h3 {
-  margin: 0;
-  font-size: 16px;
 }
 .ok {
   color: #4ad18a;
@@ -1109,13 +1066,6 @@ button.login-link {
     min-width: 0;
     margin-top: 6px;
   }
-  .nav-trigger {
-    width: 100%;
-    text-align: left;
-  }
-  .hamburger {
-    display: inline-flex;
-  }
   .table {
     border-spacing: 0 12px;
   }
@@ -1466,30 +1416,6 @@ button.login-link {
   }
   .table {
     min-width: 640px;
-  }
-}
-
-/* WhatsApp Sessions */
-.wa-card {
-  padding: 0;
-  overflow: hidden;
-}
-.wa-cover {
-  height: 210px;
-  display: grid;
-  place-items: center;
-  background: #000;
-  color: #fff;
-  font-weight: 800;
-  font-size: 48px;
-  letter-spacing: 1px;
-  text-shadow: 0 2px 10px rgba(var(--tint), 0.2);
-}
-
-@media (max-width: 700px) {
-  .wa-cover {
-    height: 180px;
-    font-size: 38px;
   }
 }
 

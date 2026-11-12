@@ -1,7 +1,26 @@
 'use client';
-import { describeNoticeError } from '../../../../src/browser/assets/js/ui/panel-feedback.ts';
+import { useEffect } from 'react';
+import {
+  describeNoticeError,
+  showPanelNotice,
+} from '../../lib/browser/panel-feedback.ts';
 
-export { showPanelNotice } from '../../../../src/browser/assets/js/ui/panel-feedback.ts';
+export { showPanelNotice };
+
+export function PanelFlashNotice({
+  success = [],
+  error = [],
+}: {
+  success?: string[];
+  error?: string[];
+}) {
+  const text = [...success, ...error].join(' ');
+  const hasError = error.length > 0;
+  useEffect(() => {
+    if (text) showPanelNotice(text, hasError);
+  }, [text, hasError]);
+  return null;
+}
 
 export function PanelNotice({
   text,

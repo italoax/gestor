@@ -1,8 +1,7 @@
 import { cache } from 'react';
 import { headers } from 'next/headers';
 import { redirect, notFound } from 'next/navigation';
-import { readSiteDocument } from './siteDocument.ts';
-import { requestBackend } from '../../../src/frontend/backendTransport.ts';
+import { requestBackend } from '../../../shared/server/backendTransport.ts';
 
 export const loadSitePage = cache(async () => {
   const request = await headers();
@@ -68,14 +67,5 @@ export const loadSitePage = cache(async () => {
     ].includes(data.view)
   )
     return { ...data, path: pageUrl.pathname };
-  if (typeof data.html !== 'string')
-    throw new Error('Resposta inválida do backend.');
-  return {
-    ...readSiteDocument(data.html),
-    trustedScriptNonce: response.headers
-      .get('content-security-policy')
-      ?.match(/'nonce-([^']+)'/)?.[1],
-    status: data.status,
-    path: pageUrl.pathname,
-  };
+  throw new Error('Resposta inválida do backend.');
 });

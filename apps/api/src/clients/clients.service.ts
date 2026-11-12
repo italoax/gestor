@@ -1,14 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 import crypto from 'node:crypto';
-import { clientListing } from '../../../../src/services/clients/clientListing.ts';
-import { clientListPageUrl } from '../../../../src/shared/clientListQuery.ts';
-import { readClientHistory } from '../../../../src/services/clients/clientHistory.ts';
-import { revealIptvPassword } from '../../../../src/security/storedSecrets.ts';
+import { clientListing } from '../services/clients/clientListing.ts';
+import { clientListPageUrl } from '../../../../shared/clientListQuery.ts';
+import { readClientHistory } from '../services/clients/clientHistory.ts';
+import { revealIptvPassword } from '../security/storedSecrets.ts';
 import { BACKEND_RUNTIME, type BackendRuntime } from '../runtime.ts';
 import {
   escolhasRenovacao,
   lerPlanoAdicional,
-} from '../../../../src/services/clients/renovacaoOpcoes.ts';
+} from '../../../../shared/clients/renewal.ts';
 @Injectable()
 export class ClientsService {
   constructor(

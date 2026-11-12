@@ -1,9 +1,9 @@
-import { db, queryRows } from '../../src/db/mysql.ts';
+import { db, queryRows } from '../../apps/api/src/db/mysql.ts';
 import {
   checkDeliveryMonitoring,
   defaultDeliveryMonitoring,
-} from '../../src/services/monitoring/deliveryMonitoringDefaults.ts';
-import { safeError } from '../../src/security/safeError.ts';
+} from '../../apps/api/src/services/monitoring/deliveryMonitoringDefaults.ts';
+import { safeError } from '../../apps/api/src/security/safeError.ts';
 
 // A single independent run. It never starts the web server or sends customer messages.
 try {

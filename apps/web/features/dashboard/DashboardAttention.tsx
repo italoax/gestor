@@ -2,8 +2,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { DashboardIcon as Icon } from './DashboardMotion.tsx';
-import { formatMoney } from '../../../../src/services/shared/format.ts';
-import type { DashboardAttention as AttentionData } from '../../../../src/services/dashboard/dashboardAttention.ts';
+import { formatMoney } from '../../../../shared/format.ts';
+import type { DashboardAttention as AttentionData } from '../../../../shared/dashboard.ts';
 
 export function DashboardAttention({
   data: initialData,

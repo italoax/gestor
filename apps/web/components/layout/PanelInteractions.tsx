@@ -2,13 +2,13 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { isPanelPage } from '../../../../src/frontend/pageRoutes.ts';
-import { postPanelAction } from '../../../../src/frontend/panelAction.ts';
+import { isPanelPage } from '../../../../shared/pageRoutes.ts';
+import { postPanelAction } from '../../lib/panelAction.ts';
 import { PanelNotice } from '../ui/PanelNotice.tsx';
 import {
   showPanelNotice,
   dismissPanelNotice,
-} from '../../../../src/browser/assets/js/ui/panel-feedback.ts';
+} from '../../lib/browser/panel-feedback.ts';
 
 export function PanelInteractions({ path }: { path: string }) {
   const router = useRouter();

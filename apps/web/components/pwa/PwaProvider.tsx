@@ -1,7 +1,7 @@
 'use client';
 import { PanelNotice } from '../ui/PanelNotice.tsx';
 import { useEffect, useRef, useState } from 'react';
-import { confirmPanelAction } from '../../../../src/browser/assets/js/ui/panel-feedback.ts';
+import { confirmPanelAction } from '../../lib/browser/panel-feedback.ts';
 
 export function PwaProvider({ children }: { children: React.ReactNode }) {
   const registration = useRef<ServiceWorkerRegistration | null>(null);
@@ -13,7 +13,6 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    window.__gestorPwaManaged = true;
     const lifecycle = new AbortController();
     const options = { signal: lifecycle.signal };
     const connection = () => setOnline(navigator.onLine !== false);
@@ -89,7 +88,6 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     return () => {
       lifecycle.abort();
       clearInterval(timer);
-      window.__gestorPwaManaged = false;
     };
   }, []);
 

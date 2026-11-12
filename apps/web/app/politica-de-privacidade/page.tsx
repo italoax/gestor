@@ -2,7 +2,7 @@ import {
   LegalContact,
   LegalDocument,
 } from '../../features/legal/LegalDocument.tsx';
-import { legalDocuments } from '../../../../src/shared/legalDocuments.ts';
+import { legalDocuments } from '../../../../shared/legalDocuments.ts';
 
 export const metadata = {
   title: 'Política de Privacidade | IX Streaming',

@@ -4,9 +4,9 @@ import { execFileSync } from 'node:child_process';
 import { sourceFiles } from '../lib/source-files.mts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const files = ['src', 'public', 'scripts', 'apps/web'].flatMap((dir) =>
+const files = ['shared', 'public', 'scripts', 'apps'].flatMap((dir) =>
   sourceFiles(path.join(root, dir), (file) => /\.m?js$/.test(file), [
-    '.next', 'node_modules', 'uploads',
+    '.next', 'node_modules', 'uploads', 'dist',
   ]),
 );
 for (const file of files)

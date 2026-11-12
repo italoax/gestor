@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-import { projectRoot } from '../../src/config/paths.ts';
+import { projectRoot } from '../../shared/server/paths.ts';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 const configuration = dotenv.config({

@@ -1,7 +1,7 @@
-import { rodarBackupAgendado } from '../../src/services/backup/backup.ts';
-import { db } from '../../src/db/mysql.ts';
-import { env } from '../../src/config/env.ts';
-import { safeError } from '../../src/security/safeError.ts';
+import { rodarBackupAgendado } from '../../apps/api/src/services/backup/backup.ts';
+import { db } from '../../apps/api/src/db/mysql.ts';
+import { env } from '../../apps/api/src/config/env.ts';
+import { safeError } from '../../apps/api/src/security/safeError.ts';
 
 try {
   if (env.localMode) throw new Error('Backup diário desativado no modo local.');

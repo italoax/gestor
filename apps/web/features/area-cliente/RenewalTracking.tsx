@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { formatMoney } from '../../../../src/services/shared/format.ts';
-import { displayTimestamp } from '../../../../src/shared/displayDate.ts';
+import { formatMoney } from '../../../../shared/format.ts';
+import { displayTimestamp } from '../../../../shared/displayDate.ts';
 
 export function usePortalRenewals(data: any) {
   const [snapshot, setSnapshot] = useState({

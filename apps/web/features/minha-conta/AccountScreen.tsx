@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { PanelNotice } from '../../components/ui/PanelNotice.tsx';
-import { CsrfInput, Icon } from '../../../../src/frontend/components/ui.tsx';
+import { CsrfInput, Icon } from '../../components/ui/primitives.tsx';
 import { NativePanel } from '../../components/layout/NativePanel.tsx';
 import { publicAssetUrl } from '../../lib/publicAssets.ts';
 import { TwoFactorSettings } from './TwoFactorSettings.tsx';
@@ -228,7 +228,6 @@ export function AccountScreen({ data }: { data?: any }) {
                     className="btn btn-primary"
                     type="submit"
                     data-account-save=""
-                    data-loading-text="Salvando"
                   >
                     Salvar alterações
                   </button>
@@ -336,7 +335,6 @@ export function AccountScreen({ data }: { data?: any }) {
                   <button
                     className="btn btn-primary"
                     type="submit"
-                    data-loading-text="Salvando"
                   >
                     Salvar chave Pix
                   </button>

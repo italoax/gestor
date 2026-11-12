@@ -1,3 +1,4 @@
+import { sendPage } from '../services/web/pageResponse.ts';
 import {
   Controller,
   Get,
@@ -33,7 +34,7 @@ export class PlansServersController {
   @Get()
   async list(@Req() request: PlansServersRequest, @Res() response: Response) {
     const name = this.name(request);
-    response.render(
+    sendPage(response,
       `pages/${name}`,
       await (name === 'planos' ? this.plans : this.servers).list(
         request.session.user.id,

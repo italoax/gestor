@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { projectRoot } from '../../src/config/paths.ts';
+import { projectRoot } from '../../shared/server/paths.ts';
 
 export function readReleaseNotes(root = projectRoot) {
   try {

@@ -2,8 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import dotenv from 'dotenv';
-import { projectRoot } from '../../src/config/paths.ts';
-import { assertPublicBuildSafe } from '../../src/security/publicBuild.ts';
+import { projectRoot } from '../../shared/server/paths.ts';
+import { assertPublicBuildSafe } from '../../apps/api/src/security/publicBuild.ts';
 
 export function verifyPublicAssets({ includeNext = true } = {}) {
   const configurations: Record<string, string | undefined>[] = [process.env];

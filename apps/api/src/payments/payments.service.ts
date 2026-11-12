@@ -25,7 +25,7 @@ export class PaymentsService {
   webhook(
     provider: string,
     body: Record<string, unknown>,
-    request?: import('../../../../src/security/paymentWebhooks.ts').WebhookRequest,
+    request?: import('../security/paymentWebhooks.ts').WebhookRequest,
   ) {
     return this.workflow.webhook(provider, body, request);
   }

@@ -611,14 +611,6 @@ dialog.catalog-editor[open] {
   border-top: 1px solid var(--border);
 }
 :is(.modal-overlay, dialog.react-dialog, dialog.react-catalog-dialog)
-  .modal-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 20px;
-}
-:is(.modal-overlay, dialog.react-dialog, dialog.react-catalog-dialog)
   :is(.modal-footer, .modal-actions)
   .btn {
   min-height: 44px;
@@ -665,11 +657,6 @@ dialog.catalog-editor[open] {
 }
 :is(.modal-overlay, dialog.react-dialog, dialog.react-catalog-dialog) .field {
   align-content: start;
-}
-:is(.modal-overlay, dialog.react-dialog, dialog.react-catalog-dialog)
-  .plano-info {
-  display: block;
-  line-height: 1.6;
 }
 .password-field > label {
   font-size: 13px;
