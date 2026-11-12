@@ -120,7 +120,7 @@
             ></span>
             <span class="offer-info"
               ><strong>Android e Android TV</strong
-              ><span>Mais estabilidade</span>
+              ><span>Confira seu modelo</span>
             </span>
             <span class="offer-price"
               ><span>R$ <strong>25</strong></span>
@@ -130,7 +130,7 @@
           <a
             class="offer-option offer-option-wide"
             href="<%= contactUrl(30) %>"
-            aria-label="Conhecer o plano de todos os dispositivos por 30 reais por mês"
+            aria-label="Conhecer o plano de diferentes dispositivos compatíveis por 30 reais por mês"
           >
             <span class="offer-device" aria-hidden="true"
               ><svg
@@ -146,7 +146,7 @@
                 <path d="M8 21h8M12 17v4" /></svg
             ></span>
             <span class="offer-info"
-              ><strong>Todos os dispositivos</strong
+              ><strong>Multidispositivos</strong
               ><span>Mais possibilidades</span>
             </span>
             <span class="offer-price"
@@ -259,8 +259,8 @@
                 <%= String(index + 1).padStart(2, '0') %></span
               ><span class="plan-cycle">Mensal</span></div
             >
-            <h3><%= index ? 'ixstreaming Todos os dispositivos' : 'ixstreaming Android' %></h3>
-            <p class="plan-description"><%= index ? 'Para quem quer assistir em todos os dispositivos.' : 'Mais estabilidade para assistir no Android.' %></p>
+            <h3><%= index ? 'ixstreaming Multidispositivos' : 'ixstreaming Android' %></h3>
+            <p class="plan-description"><%= index ? 'Para quem quer assistir em diferentes dispositivos compatíveis.' : 'Para assistir em aparelhos Android compatíveis.' %></p>
             <div class="price"
               ><span>R$</span><strong><%= price %></strong
               ><span>,00 <small>/mês</small></span></div
@@ -271,7 +271,7 @@
               <li>1 crédito = 1 tela</li>
               <% if (index) { %>
               <li>Teste de 4 horas</li>
-              <li>Compatível com todos os dispositivos</li>
+              <li>Compatibilidade depende do modelo e do aplicativo</li>
               <li>Android e iPhone (iOS)</li>
               <li>Xbox</li>
               <li
@@ -296,7 +296,7 @@
                 >TVs TCL, Philips, Sony, AOC, Philco e Toshiba: apenas os
                 modelos com sistema Android TV</li
               >
-              <li>Mais estabilidade na transmissão</li>
+              <li>Confirmação de compatibilidade pelo atendimento</li>
               <% } %>
               <li
                 >Mensalidade de R$
@@ -341,12 +341,13 @@
           >
         </aside>
         <p class="plans-note"
-          >R$ 25/mês: mais estabilidade para aparelhos Android e Android TV,
-          como Mi TV Stick, Mi Box, TV Box Android, celulares e tablets, além de
+          >R$ 25/mês: compatibilidade com aparelhos Android e Android TV, como
+          Mi TV Stick, Mi Box, TV Box Android, celulares e tablets, além de
           modelos Fire TV compatíveis com o aplicativo. Para Smart TVs, a marca
           por si só não garante compatibilidade: o modelo precisa usar Android
-          TV. R$ 30/mês: compatibilidade com todos os dispositivos. Confirme o
-          modelo e a quantidade de telas com o atendimento.</p
+          TV. R$ 30/mês: compatibilidade com diferentes aparelhos, conforme o
+          modelo. Confirme o modelo e a quantidade de telas com o
+          atendimento.</p
         >
       </section>
       <section
@@ -442,7 +443,7 @@
             ></summary>
             <p
               >O plano ixstreaming Android custa R$ 25,00 por mês. O plano
-              ixstreaming Todos os dispositivos custa R$ 30,00 por mês.</p
+              ixstreaming Multidispositivos custa R$ 30,00 por mês.</p
             >
           </details>
           <details name="faq">
@@ -453,14 +454,14 @@
               ></span
             ></summary>
             <p
-              >O plano de R$ 25 oferece mais estabilidade para aparelhos Android
-              e Android TV: Mi TV Stick, Xiaomi TV Stick, Mi Box, TV Box
-              Android, celulares e tablets. Também atende modelos Fire TV e Fire
-              TV Stick compatíveis com o aplicativo. Em TVs TCL, Philips, Sony,
-              AOC, Philco e Toshiba, é necessário que o modelo tenha sistema
-              Android TV. O diferencial do plano de R$ 30 é a compatibilidade
-              com todos os dispositivos, incluindo iPhone (iOS), Xbox, TVs
-              Samsung, LG e Roku. Confirme seu modelo com o atendimento.</p
+              >O plano de R$ 25 oferece compatibilidade com aparelhos Android e
+              Android TV: Mi TV Stick, Xiaomi TV Stick, Mi Box, TV Box Android,
+              celulares e tablets. Também atende modelos Fire TV e Fire TV Stick
+              compatíveis com o aplicativo. Em TVs TCL, Philips, Sony, AOC,
+              Philco e Toshiba, é necessário que o modelo tenha sistema Android
+              TV. O diferencial do plano de R$ 30 é a compatibilidade com
+              diferentes dispositivos compatíveis, incluindo iPhone (iOS), Xbox,
+              TVs Samsung, LG e Roku. Confirme seu modelo com o atendimento.</p
             >
           </details>
           <details name="faq">
@@ -569,13 +570,161 @@
           </a>
         </div>
       </section>
+      <section
+        id="atendimento"
+        class="wrap consumer-support"
+        aria-labelledby="consumer-support-title"
+      >
+        <h2 id="consumer-support-title"
+          >Atendimento, cancelamento e privacidade</h2
+        >
+        <p
+          >Use estes canais para dúvidas, reclamações, suspensão, cancelamento,
+          arrependimento ou pedidos sobre seus dados pessoais.</p
+        >
+        <nav aria-label="Canais de atendimento ao consumidor">
+          <a href="mailto:suporte@ixstreaming.com.br?subject=Atendimento"
+            >Atendimento por e-mail</a
+          >
+          <a
+            href="mailto:suporte@ixstreaming.com.br?subject=Cancelamento%20ou%20direito%20de%20arrependimento"
+            >Solicitar cancelamento ou reembolso</a
+          >
+          <a href="mailto:suporte@ixstreaming.com.br?subject=Privacidade"
+            >Solicitar acesso, correção ou exclusão de dados</a
+          >
+          <% if (contactReady) { %><a href="<%= contactUrl() %>" data-legal-support
+            >Atendimento pelo WhatsApp</a
+          ><% } %>
+        </nav>
+        <p
+          >Nosso e-mail:
+          <a href="mailto:suporte@ixstreaming.com.br"
+            >suporte@ixstreaming.com.br</a
+          >. Se a contratação foi pelo WhatsApp, você também pode usar o mesmo
+          canal para cancelar.</p
+        >
+        <p
+          >O atendimento está disponível sem aceitar estes termos. Informe
+          apenas os dados necessários para localizar o pedido; não envie senhas
+          nem códigos de autenticação.</p
+        >
+      </section>
     </main>
     <footer class="wrap site-footer">
       <p
         >© 2025–<%= new Date().getFullYear() %>
         ixstreaming</p
       >
+      <nav class="site-legal-links" aria-label="Informações legais">
+        <a href="/politica-de-privacidade">Política de Privacidade</a>
+        <a href="/termos-de-uso">Termos de Uso</a>
+        <a href="/#atendimento">Atendimento e cancelamento</a>
+        <button type="button" data-open-terms>Rever aceite do site</button>
+      </nav>
+      <address
+        class="supplier-details"
+        aria-label="Identificação e contato do fornecedor"
+      >
+        <strong><%= locals.supplier?.name || 'IX Streaming' %></strong>
+        <% if (locals.supplier?.cnpj) { %><span
+          >CNPJ:
+          <%= locals.supplier.cnpj %></span
+        ><% } %>
+        <% if (locals.supplier?.address) { %><span><%= locals.supplier.address %></span
+        ><% } %>
+        <a href="mailto:suporte@ixstreaming.com.br"
+          >suporte@ixstreaming.com.br</a
+        >
+      </address>
     </footer>
+    <section
+      id="terms-acceptance-banner"
+      class="terms-acceptance"
+      aria-labelledby="terms-acceptance-title"
+      aria-describedby="terms-acceptance-description"
+      hidden
+      data-terms-acceptance
+      data-terms-version="<%= locals.legalDocuments?.termsVersion || '' %>"
+      data-privacy-version="<%= locals.legalDocuments?.privacyVersion || '' %>"
+    >
+      <div class="terms-acceptance-heading">
+        <h2 id="terms-acceptance-title">Termos e privacidade</h2>
+        <p
+          id="terms-acceptance-description"
+          class="terms-acceptance-description"
+        >
+          Consulte nossos documentos antes de decidir. Você pode navegar e
+          entrar em contato sem aceitar. O aceite do site não conclui a
+          contratação de um plano.
+        </p>
+      </div>
+      <div class="terms-acceptance-consent">
+        <p class="terms-acceptance-choice">
+          Ao clicar em Aceitar, você concorda com os
+          <a href="/termos-de-uso" target="_blank" rel="noopener noreferrer"
+            >Termos de Uso do site</a
+          >
+          e declara estar ciente da
+          <a
+            href="/politica-de-privacidade"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Política de Privacidade</a
+          >.
+        </p>
+        <p id="accept-terms-withdrawal" class="terms-acceptance-withdrawal">
+          <strong>Direito de arrependimento: 7 dias corridos</strong> nas
+          contratações à distância, conforme o art. 49 do CDC.
+          <a
+            href="/termos-de-uso#arrependimento"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Veja como solicitar cancelamento e reembolso</a
+          >.
+        </p>
+        <p id="accept-terms-note" class="terms-acceptance-note">
+          Ao aceitar, registramos a data, a hora e a versão dos documentos.
+          Essa escolha não autoriza mensagens publicitárias.
+        </p>
+        <p class="terms-acceptance-note"
+          >Dúvidas, cancelamento e privacidade:
+          <a href="mailto:suporte@ixstreaming.com.br"
+            >suporte@ixstreaming.com.br</a
+          >.</p
+        >
+        <p
+          id="accept-terms-status"
+          class="terms-acceptance-status"
+          role="status"
+          aria-live="polite"
+        ></p>
+        <p
+          id="accept-terms-error"
+          class="terms-acceptance-error"
+          role="alert"
+          hidden
+        >
+          Não foi possível registrar o aceite. Você pode navegar e procurar
+          atendimento sem aceitar.
+        </p>
+      </div>
+      <div class="terms-acceptance-actions">
+        <button
+          type="button"
+          class="button button-outline"
+          data-terms-dismiss
+          >Recusar</button
+        >
+        <button
+          type="button"
+          class="button button-purple"
+          data-terms-accept
+          aria-describedby="accept-terms-note accept-terms-status accept-terms-error"
+          >Aceitar</button
+        >
+      </div>
+    </section>
     <a
       class="whatsapp-float"
       href="<%= contactUrl() %>"
@@ -597,6 +746,7 @@
         />
       </svg>
     </a>
+    <script nonce="<%= locals.cspNonce || '' %>" src="<%= assetUrl('/assets/js/terms-acceptance.js') %>" defer></script>
     <script nonce="<%= locals.cspNonce || '' %>" src="<%= assetUrl('/assets/js/visual-effects.js') %>" defer></script>
   </body>
 </html>

@@ -1,6 +1,9 @@
-import { lerCampanha, campanhaExpirada } from '../services/campanhas.ts';
-import { appNowSql, appTodayIso } from '../services/dates.ts';
-import { normalizeDateInput } from '../services/format.ts';
+import {
+  lerCampanha,
+  campanhaExpirada,
+} from '../services/automation/campanhas.ts';
+import { appNowSql, appTodayIso } from '../services/shared/dates.ts';
+import { normalizeDateInput } from '../services/shared/format.ts';
 
 export function createCampaignActions({
   queryRows,

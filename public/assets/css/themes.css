@@ -314,26 +314,6 @@
   background: var(--surface-3);
   border-color: var(--control-border);
 }
-:root[data-theme] .page-app .btn-success {
-  background: var(--button-success);
-  border-color: var(--button-success);
-  color: #fff;
-}
-:root[data-theme] .page-app .btn-danger {
-  background: var(--button-danger);
-  border-color: var(--button-danger);
-  color: #fff;
-}
-:root[data-theme] .page-app .btn-warning {
-  background: var(--button-warning);
-  border-color: var(--button-warning);
-  color: #211800;
-}
-:root[data-theme] .page-app .btn-info {
-  background: var(--button-info);
-  border-color: var(--button-info);
-  color: #fff;
-}
 :root[data-theme] .page-app .wa-connect-btn:not(.is-on) {
   background: var(--button-success);
   color: #fff;

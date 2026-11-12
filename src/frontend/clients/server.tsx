@@ -1,6 +1,6 @@
 ﻿import { renderToString } from 'react-dom/server';
 import { ClientsPage } from './ClientsPage.tsx';
-import { createClientPageData } from '../../services/clientPageData.ts';
+import { createClientPageData } from '../../services/clients/clientPageData.ts';
 
 export function serializePageData(data) {
   return JSON.stringify(data)

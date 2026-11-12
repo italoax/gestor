@@ -1,6 +1,6 @@
 'use client';
 import { startTransition, useEffect, useRef, useState } from 'react';
-import { formatMoney } from '../../../../src/services/format.ts';
+import { formatMoney } from '../../../../src/services/shared/format.ts';
 
 export function SeriesChart({
   title,

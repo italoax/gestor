@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { CsrfInput, Icon } from '../../../../src/frontend/clients/ui.tsx';
+import { CsrfInput, Icon } from '../../../../src/frontend/components/ui.tsx';
 import { PanelStyles } from '../../components/layout/PanelStyles.tsx';
 import { PanelShell, SiteNotice } from '../../components/layout/PanelShell.tsx';
 import { LegacyControllers } from '../../components/legacy/LegacyControllers.tsx';
@@ -159,14 +159,9 @@ function CatalogEditor({
     <dialog
       ref={dialog}
       className={`modal react-catalog-dialog ${compact ? 'catalog-editor' : ''} ${catalog === 'planos' ? 'plan-editor' : catalog === 'servidores' ? 'server-editor' : catalog === 'aplicativos' ? 'app-editor' : catalog === 'dispositivos' ? 'device-editor' : ''}`}
-      style={{
-        width: `min(${compact ? 520 : 600}px, calc(100vw - 24px))`,
-        maxHeight: '90dvh',
-        overflow: compact ? 'hidden' : 'auto',
-        padding: 0,
-        margin: 'auto',
-        color: 'var(--text)',
-      }}
+      style={
+        { '--dialog-width': `${compact ? 520 : 600}px` } as React.CSSProperties
+      }
       aria-labelledby="catalog-editor-title"
       onCancel={(event) => {
         event.preventDefault();

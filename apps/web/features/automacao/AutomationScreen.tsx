@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { PanelNotice } from '../../components/ui/PanelNotice.tsx';
-import { CsrfInput, Icon } from '../../../../src/frontend/clients/ui.tsx';
+import { CsrfInput, Icon } from '../../../../src/frontend/components/ui.tsx';
 import { NativePanel } from '../../components/layout/NativePanel.tsx';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
@@ -17,6 +17,7 @@ const triggers = [
   ['Vence hoje', 'No dia do vencimento do plano'],
   ['Vencidos', 'Após vencimento do plano'],
   ['Apos cadastro', 'Após cadastro'],
+  ['Fim do teste', 'Antes do término do teste'],
 ];
 const triggerPresentation = {
   Todos: ['Todos os clientes', 'Envie para toda a base.'],
@@ -24,6 +25,7 @@ const triggerPresentation = {
   'Vence hoje': ['No vencimento', 'No dia em que o plano vence.'],
   Vencidos: ['Após vencer', 'Cobrança após o vencimento.'],
   'Apos cadastro': ['Após o cadastro', 'Boas-vindas para novos clientes.'],
+  'Fim do teste': ['Teste acabando', 'Lembrete antes do término do teste.'],
 };
 const truthy = (value) => Boolean(Number(value));
 function triggerLabel(type?: string) {
@@ -189,11 +191,12 @@ function RuleEditor({
             <div
               className="auto-period"
               hidden={
-                !['Vencimento', 'Vencidos', 'Apos cadastro'].includes(type)
+                !['Vencimento', 'Vencidos', 'Apos cadastro', 'Fim do teste'].includes(type)
               }
             >
               <span className="auto-label">
-                {type === 'Vencimento'
+                {type === 'Fim do teste' ? 'Quantos minutos antes do término do teste?'
+                  : type === 'Vencimento'
                   ? 'Quanto tempo antes do vencimento do plano?'
                   : type === 'Vencidos'
                     ? 'Quanto tempo após o vencimento do plano?'
@@ -202,12 +205,15 @@ function RuleEditor({
               <div className="auto-period-row">
                 {input('Período', 'periodo', item?.periodo ?? 3, {
                   type: 'number',
-                  min: 0,
+                  min: type === 'Fim do teste' ? 1 : 0,
                 })}
                 <fieldset className="auto-rule-units">
                   <legend>Unidade</legend>
                   <div className="auto-rule-unit-options">
-                    {['Dias', 'Minutos'].map((unit) => (
+                    {type === 'Fim do teste' ? <>
+                      <input type="hidden" name="tipo_periodo" value="Minutos" />
+                      <span>Minutos</span>
+                    </> : ['Dias', 'Minutos'].map((unit) => (
                       <label className="auto-seg sm" key={unit}>
                         <input
                           type="radio"
@@ -285,7 +291,7 @@ function RuleEditor({
             </label>
             <div className="auto-box">
               <div className="auto-box-title">Agendamento</div>
-              {input(
+              {type === 'Fim do teste' ? <p className="muted">O horário é calculado pelo término de cada teste. O lembrete é enviado apenas enquanto o teste estiver em andamento, nos dias selecionados abaixo.</p> : input(
                 'Horário',
                 'hora_envio',
                 String(item?.horaEnvio || '09:00').slice(0, 5),

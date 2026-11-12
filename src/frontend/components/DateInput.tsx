@@ -1,6 +1,6 @@
 'use client';
 import { useRef, type ComponentProps } from 'react';
-import { Icon } from '../clients/ui.tsx';
+import { Icon } from './ui.tsx';
 
 type DateInputProps = Omit<ComponentProps<'input'>, 'ref' | 'type'>;
 

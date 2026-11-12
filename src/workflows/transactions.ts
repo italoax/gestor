@@ -1,14 +1,14 @@
 import {
   workflowResult,
   raiseWorkflowError,
-} from '../services/workflowReply.ts';
+} from '../services/web/workflowReply.ts';
 import {
   transactionsPageWindow,
   transactionsPageUrl,
   transactionsFilters,
   transactionSearchPattern,
-} from '../services/transactionsPage.ts';
-import { transactionDetails } from '../services/transactionDetails.ts';
+} from '../services/transactions/transactionsPage.ts';
+import { transactionDetails } from '../services/transactions/transactionDetails.ts';
 export function createTransactionsWorkflow({ execute, queryRows }) {
   return {
     list: (input) =>

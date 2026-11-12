@@ -1,4 +1,4 @@
-﻿import { Icon, CsrfInput, StatusBadge } from './ui.tsx';
+﻿import { Icon, CsrfInput, StatusBadge } from '../components/ui.tsx';
 import { memo } from 'react';
 import {
   formatMoney,
@@ -6,7 +6,7 @@ import {
   formatDateInput,
   statusByVencimento,
   statusUrgency,
-} from '../../services/format.ts';
+} from '../../services/shared/format.ts';
 
 function ExpiryDate({
   date,
@@ -20,7 +20,7 @@ function ExpiryDate({
   now: Date;
 }) {
   const time = hour ? String(hour).slice(0, 5) : '';
-  const expiryStatus = statusByVencimento(status, date, now);
+  const expiryStatus = statusByVencimento(status, date, now, hour);
   return (
     <div className="cli-expiry-access">
       <span className="cli-expiry-date" data-expiry-tone={expiryStatus.color}>
@@ -59,7 +59,7 @@ export const ClientRow = memo(function ClientRow({
   csrfToken,
   verArquivados,
 }: ClientRowProps) {
-  const cStatus = statusByVencimento(c.status, c.vencimento, sortNow);
+  const cStatus = statusByVencimento(c.status, c.vencimento, sortNow, c.horaVencimento);
   return (
     <tr
       className={[!visible ? 'hidden' : '', selected ? 'is-selected' : '']
@@ -118,7 +118,7 @@ const ClientRowContent = memo(function ClientRowContent({
   csrfToken,
   verArquivados,
 }: ClientRowProps) {
-  const cStatus = statusByVencimento(c.status, c.vencimento, sortNow);
+  const cStatus = statusByVencimento(c.status, c.vencimento, sortNow, c.horaVencimento);
   const servidorAtual = servidores.find((s) => s.nome === c.servidor);
   const planoAtual = planos.find((p) => p.nome === c.plano);
   return (
@@ -172,6 +172,7 @@ const ClientRowContent = memo(function ClientRowContent({
               <Icon name="calendar" />
               <time dateTime={formatDateInput(c.vencimento)}>
                 {formatDateBr(c.vencimento)}
+                {c.status === 'Teste' && c.horaVencimento ? ` às ${String(c.horaVencimento).slice(0, 5)}` : ''}
               </time>
             </span>
           </div>
@@ -446,6 +447,7 @@ const ClientRowContent = memo(function ClientRowContent({
                 defaultValue="delete_cliente"
               />
               <input type="hidden" name="id" defaultValue={c.id} />
+              <input type="hidden" name="origem_teste" value={c.status === 'Teste' ? '1' : '0'} />
               <button type="submit"></button>
             </form>
             {verArquivados && (

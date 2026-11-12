@@ -2,6 +2,7 @@ import { headers } from 'next/headers';
 import { themeBootstrapSource } from '../../../src/shared/theme.ts';
 import { PwaProvider } from '../components/pwa/PwaProvider.tsx';
 import { publicAssetUrl } from '../lib/publicAssets.ts';
+import { isLegalPage } from '../../../src/frontend/pageRoutes.ts';
 
 export const metadata = {
   title: 'Gestor IXTV',
@@ -35,14 +36,16 @@ export default async function RootLayout({
   const bodyClass =
     path === '/'
       ? 'site-effects'
-      : path === '/login' || path === '/register'
-        ? 'login-page'
-        : path.startsWith('/area-cliente') || /^\/(pagar|p)\//.test(path)
-          ? path === '/area-cliente' &&
-            pageUrl.searchParams.get('embedded') === '1'
-            ? 'portal-embedded-login'
-            : ''
-          : 'page-app';
+      : isLegalPage(path)
+        ? 'site-page'
+        : path === '/login' || path === '/register'
+          ? 'login-page'
+          : path.startsWith('/area-cliente') || /^\/(pagar|p)\//.test(path)
+            ? path === '/area-cliente' &&
+              pageUrl.searchParams.get('embedded') === '1'
+              ? 'portal-embedded-login'
+              : ''
+            : 'page-app';
   return (
     <html lang="pt-br" suppressHydrationWarning>
       <head>

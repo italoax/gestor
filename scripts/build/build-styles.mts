@@ -1,20 +1,16 @@
 import { build, context, type BuildOptions } from 'esbuild';
-import { readdirSync, statSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { projectRoot } from '../../src/config/paths.ts';
+import { pruneGenerated } from '../lib/prune-generated.mts';
+import { sourceFiles } from '../lib/source-files.mts';
 
 export function stylesheetSources(directory: string): string[] {
-  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const file = path.join(directory, entry.name);
-    return entry.isDirectory()
-      ? stylesheetSources(file)
-      : entry.isFile() &&
-          entry.name.endsWith('.css') &&
-          !entry.name.endsWith('.min.css')
-        ? [file]
-        : [];
-  });
+  return sourceFiles(
+    directory,
+    (file) => file.endsWith('.css') && !file.endsWith('.min.css'),
+  );
 }
 
 export async function buildStyles({
@@ -39,6 +35,11 @@ export async function buildStyles({
     return styles;
   }
   await build(options);
+  pruneGenerated({
+    sourceRoot: directory,
+    outputRoot: directory,
+    extensions: { '.min.css': ['.css'] },
+  });
   const original = entryPoints.reduce(
     (total, file) => total + statSync(file).size,
     0,

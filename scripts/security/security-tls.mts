@@ -2,7 +2,7 @@ import tls from 'node:tls';
 import {
   publicHttpsUrl,
   publicLookup,
-} from '../../src/services/publicNetwork.ts';
+} from '../../src/services/shared/publicNetwork.ts';
 async function main() {
   const i = process.argv.indexOf('--url');
   if (i < 0 || !process.argv[i + 1])

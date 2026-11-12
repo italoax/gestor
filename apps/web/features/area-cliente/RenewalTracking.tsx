@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { formatMoney } from '../../../../src/services/format.ts';
+import { formatMoney } from '../../../../src/services/shared/format.ts';
 import { displayTimestamp } from '../../../../src/shared/displayDate.ts';
 
 export function usePortalRenewals(data: any) {

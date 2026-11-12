@@ -2,7 +2,7 @@ import { automationsEnabled } from '../security/automationPolicy.ts';
 import {
   workflowResult,
   raiseWorkflowError,
-} from '../services/workflowReply.ts';
+} from '../services/web/workflowReply.ts';
 export function createStatusWorkflow({
   env,
   execute,

@@ -1,12 +1,14 @@
 'use client';
-import { Icon } from '../../../../src/frontend/clients/ui.tsx';
+import { Icon } from '../../../../src/frontend/components/ui.tsx';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 
 const money = (value) =>
-  Number(value || 0).toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  });
+  Number(value || 0)
+    .toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+    })
+    .replace(/R\$\s+/, 'R$');
 const signedMoney = (value) => `${Number(value) < 0 ? '' : '+'}${money(value)}`;
 const dateBr = (value) => {
   const match = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -43,7 +45,10 @@ export function TransactionDetails({
           <span className="tx-detail-title-icon">
             <Icon name="file" />
           </span>
-          Detalhes da transação
+          <span className="tx-detail-heading">
+            <span>Detalhes da transação</span>
+            <small className="tx-detail-reference">Transação #{item.id}</small>
+          </span>
         </>
       }
       className="transaction-details"
@@ -51,7 +56,6 @@ export function TransactionDetails({
       onClose={onClose}
       footer={
         <>
-          <span className="tx-detail-reference">Transação #{item.id}</span>
           <button type="button" className="btn btn-primary" onClick={onClose}>
             Fechar detalhes
           </button>

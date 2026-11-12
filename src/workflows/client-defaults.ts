@@ -1,29 +1,29 @@
-import { createClientMutationWorkflow } from '../services/clientMutations.ts';
-import { createClientOperationGuard } from '../services/clientMutationOperations.ts';
+import { createClientMutationWorkflow } from '../services/clients/clientMutations.ts';
+import { createClientOperationGuard } from '../services/clients/clientMutationOperations.ts';
 import { ensureClientMutationOperationsSchema } from '../db/clientMutationOperationsSchema.ts';
 import crypto from 'node:crypto';
-import { createClientActivityWriter } from '../services/clientHistory.ts';
+import { createClientActivityWriter } from '../services/clients/clientHistory.ts';
 import { execute, queryOne, queryRows, withTransaction } from '../db/mysql.ts';
-import { appNowSql, appTodayIso } from '../services/dates.ts';
+import { appNowSql, appTodayIso } from '../services/shared/dates.ts';
 import {
   boolField,
   normalizeDateInput,
   toNullableString,
   toNumber,
-} from '../services/format.ts';
-import { enviarMensagemModelo } from '../services/whatsapp.ts';
-import { getPixConfig } from '../services/pixConfig.ts';
+} from '../services/shared/format.ts';
+import { enviarMensagemModelo } from '../services/whatsapp/whatsapp.ts';
+import { getPixConfig } from '../services/payments/pixConfig.ts';
 import {
   CreditosError,
   consumoRenovacao,
   debitarCreditos,
-} from '../services/creditos.ts';
-import { verificarCreditosServidor } from '../services/autoRenovacao.ts';
-import { lerPlanoAdicional } from '../services/renovacaoOpcoes.ts';
+} from '../services/catalogs/creditos.ts';
+import { verificarCreditosServidor } from '../services/clients/autoRenovacao.ts';
+import { lerPlanoAdicional } from '../services/clients/renovacaoOpcoes.ts';
 import {
   renovarPlanosDoCliente,
   validarPlanoAdicional,
-} from '../services/renovacaoConjunta.ts';
+} from '../services/clients/renovacaoConjunta.ts';
 export function createDefaultClientMutationWorkflow() {
   return createClientMutationWorkflow({
     crypto,

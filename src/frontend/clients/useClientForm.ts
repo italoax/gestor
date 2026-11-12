@@ -20,15 +20,15 @@ function savePreference(key, value) {
 
 // Os campos nativos são não controlados; React controla a seleção, as abas,
 // preferências, visibilidade e erros. As máscaras compartilhadas usam o mesmo ref.
-export function useClientForm() {
+export function useClientForm(trial = false) {
   const ref = useRef(null);
   const [servers, setServers] = useState([]);
   const [editing, setEditing] = useState(false);
   const [clientId, setClientId] = useState('');
-  const [status, setStatus] = useState('Ativo');
+  const [status, setStatus] = useState(trial ? 'Teste' : 'Ativo');
   const [tab, setTab] = useState('dados');
   const [total, setTotal] = useState(0);
-  const [errors, setErrors] = useState({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [sendMessage, setSendMessage] = useState(false);
   const [template, setTemplate] = useState('');
   const additional = servers.length === 2;
@@ -142,7 +142,7 @@ export function useClientForm() {
     setServers([]);
     setEditing(false);
     setClientId('');
-    setStatus('Ativo');
+    setStatus(trial ? 'Teste' : 'Ativo');
     setTab('dados');
     setTotal(0);
     setErrors({});
@@ -164,7 +164,7 @@ export function useClientForm() {
     );
     setField('action', 'create_cliente');
     setField('id', '');
-    setField('status', 'Ativo');
+    setField('status', trial ? 'Teste' : 'Ativo');
   }
   function editClient(button) {
     const form = ref.current;
@@ -383,6 +383,7 @@ export function useClientForm() {
     editing,
     clientId,
     status,
+    setStatus,
     tab,
     setTab,
     focusField,

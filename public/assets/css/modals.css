@@ -10,6 +10,52 @@ html:has(dialog:is(.react-dialog, .react-catalog-dialog)[open]) {
   overscroll-behavior: none;
 }
 
+/* Diálogos nativos acompanham o conteúdo e preservam os limites da tela.
+   A largura solicitada por cada fluxo continua sendo respeitada no celular. */
+.page-app :is(dialog.react-dialog, dialog.react-catalog-dialog) {
+  box-sizing: border-box;
+  width: min(var(--dialog-width, 600px), calc(100vw - 24px)) !important;
+  max-width: calc(100vw - 24px) !important;
+  height: auto !important;
+  min-height: 0;
+  max-height: calc(100dvh - 32px) !important;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px !important;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 30%);
+}
+.page-app :is(dialog.react-dialog, dialog.react-catalog-dialog)[open] {
+  display: flex;
+  flex-direction: column;
+}
+.page-app :is(dialog.react-dialog, dialog.react-catalog-dialog):not([open]) {
+  display: none;
+}
+.page-app :is(dialog.react-dialog, dialog.react-catalog-dialog)::before {
+  display: none;
+}
+.page-app :is(dialog.react-dialog, dialog.react-catalog-dialog) > .modal-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.page-app
+  :is(dialog.react-dialog, dialog.react-catalog-dialog)
+  > :is(.modal-header, .modal-footer) {
+  flex: 0 0 auto;
+}
+.page-app
+  :is(dialog.react-dialog, dialog.react-catalog-dialog)
+  .modal-header
+  h3 {
+  min-width: 0;
+  flex: 1;
+}
+
 /* Automação em um formulário contínuo, sem navegação por etapas. */
 #modal-nova-regra .auto-form-section {
   display: flex;

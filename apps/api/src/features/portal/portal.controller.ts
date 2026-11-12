@@ -14,7 +14,7 @@ import { ClientsAuthGuard } from '../../clients/clients.guard.ts';
 import { PortalService } from './portal.service.ts';
 import { workflowInput, sendWorkflowResponse } from '../workflow.http.ts';
 import { PortalAuthGuard } from './portal.guard.ts';
-import { servePortalSession } from '../../../../../src/services/portalSessionStream.ts';
+import { servePortalSession } from '../../../../../src/services/web/portalSessionStream.ts';
 @Controller()
 @UseFilters(CatalogExceptionFilter)
 export class PortalController {

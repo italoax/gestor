@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NativeDialog } from '../../../apps/web/components/ui/NativeDialog.tsx';
-import { formatMoney } from '../../services/format.ts';
+import { formatMoney } from '../../services/shared/format.ts';
 import { displayTimestamp } from '../../shared/displayDate.ts';
 
 export function ClientHistory({

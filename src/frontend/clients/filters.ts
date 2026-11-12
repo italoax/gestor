@@ -1,5 +1,8 @@
-import { appTodayIso } from '../../services/dates.ts';
-import { formatDateInput, normalizeDateInput } from '../../services/format.ts';
+import { appTodayIso } from '../../services/shared/dates.ts';
+import {
+  formatDateInput,
+  normalizeDateInput,
+} from '../../services/shared/format.ts';
 import { normalizeSearch } from './model.ts';
 
 export const emptyClientFilters = {
@@ -100,7 +103,7 @@ export function matchesClientFilters(
     return false;
 
   const due = normalizeDateInput(formatDateInput(client.vencimento));
-  const active = normalizeSearch(client.status) === 'ativo';
+  const active = ['ativo', 'teste'].includes(normalizeSearch(client.status));
   if (filters.situacao === 'ativos' && !(active && due && due >= today))
     return false;
   if (filters.situacao === 'vencidos' && !(active && due && due < today))

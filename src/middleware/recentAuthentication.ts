@@ -1,4 +1,4 @@
-import { hasRecentAuthentication } from '../services/sessionSecurity.ts';
+import { hasRecentAuthentication } from '../services/auth/sessionSecurity.ts';
 export function requireRecentAuthentication(req, res, next) {
   if (hasRecentAuthentication(req.session?.security)) return next();
   res.status(403);

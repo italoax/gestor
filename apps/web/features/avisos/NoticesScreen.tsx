@@ -1,6 +1,7 @@
 'use client';
-import { Icon } from '../../../../src/frontend/clients/ui.tsx';
+import { Icon } from '../../../../src/frontend/components/ui.tsx';
 import { NativePanel } from '../../components/layout/NativePanel.tsx';
+import { ApkDownloads } from './ApkDownloads.tsx';
 
 const panels = [
   { name: 'Painel Genial', url: 'https://dashgen.net/' },
@@ -13,6 +14,7 @@ export function NoticesScreen({ data }: { data?: any }) {
   return (
     <NativePanel data={data} path="/avisos">
       <div className="container page-avisos" data-react-page="avisos">
+        <ApkDownloads initialFiles={data.apkFiles} csrfToken={data.page.csrfToken} />
         <section className="avisos-paineis" aria-labelledby="paineis-heading">
           <div className="ui-catalog-heading">
             <h2 id="paineis-heading">

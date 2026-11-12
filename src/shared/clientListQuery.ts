@@ -41,6 +41,7 @@ export function clientListQuery(
     : 'status';
   const direction = params.get('direcao') === 'asc' ? 'asc' : 'desc';
   if (params.get('arquivados') === '1') clean.set('arquivados', '1');
+  if (params.get('testes') === '1') clean.set('testes', '1');
   if (page > 1) clean.set('pagina', String(page));
   if (size !== 50) clean.set('por_pagina', String(size));
   if (column !== 'status') clean.set('ordenar', column);
@@ -53,5 +54,6 @@ export function clientListPageUrl(query: string, page: number) {
   const params = new URLSearchParams(query);
   if (page > 1) params.set('pagina', String(page));
   else params.delete('pagina');
-  return '/clientes' + (params.size ? '?' + params.toString() : '');
+  const path = params.get('testes') === '1' ? '/clientes-em-teste' : '/clientes';
+  return path + (params.size ? '?' + params.toString() : '');
 }

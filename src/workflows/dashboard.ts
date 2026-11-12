@@ -1,10 +1,10 @@
-import { dashboardState } from '../services/dashboardCache.ts';
-import { loadDashboardAttention } from '../services/dashboardAttention.ts';
+import { dashboardState } from '../services/dashboard/dashboardCache.ts';
+import { loadDashboardAttention } from '../services/dashboard/dashboardAttention.ts';
 
 import {
   workflowResult,
   raiseWorkflowError,
-} from '../services/workflowReply.ts';
+} from '../services/web/workflowReply.ts';
 export function createDashboardWorkflow({
   queryRows,
   appTodayIso,
@@ -71,7 +71,7 @@ export function createDashboardWorkflow({
           const daysInMonth = new Date(year, month, 0).getDate();
           const clientesAcessos = await queryRows(
             `SELECT servidor, vencimento, status, plano_adicional FROM clientes
-        WHERE user_id = :userId AND arquivado = 0`,
+        WHERE user_id = :userId AND arquivado = 0 AND COALESCE(status, 'Ativo') <> 'Teste'`,
             { userId },
           );
           const acessos = resumirAcessos(clientesAcessos, today);
@@ -103,7 +103,7 @@ export function createDashboardWorkflow({
             COALESCE(SUM(CASE WHEN vencimento = DATE_SUB(:today, INTERVAL 1 DAY) THEN valor ELSE 0 END), 0) AS venceuOntemValor,
             COALESCE(SUM(valor), 0) AS receitaPrevista
           FROM clientes
-          WHERE user_id = :userId AND arquivado = 0`,
+          WHERE user_id = :userId AND arquivado = 0 AND COALESCE(status, 'Ativo') <> 'Teste'`,
               { userId, today },
             ),
             // Valores financeiros vêm exclusivamente da tabela de transações
@@ -133,13 +133,13 @@ export function createDashboardWorkflow({
             ),
             queryRows(
               `SELECT id, nome, telefone, vencimento, plano, valor, DATEDIFF(vencimento, :today) AS dias
-           FROM clientes WHERE user_id = :userId AND arquivado = 0 AND vencimento >= :today
+           FROM clientes WHERE user_id = :userId AND arquivado = 0 AND COALESCE(status, 'Ativo') <> 'Teste' AND vencimento >= :today
           ORDER BY vencimento ASC, nome ASC LIMIT 8`,
               { userId, today },
             ),
             queryRows(
               `SELECT id, nome, telefone, vencimento, plano, valor, DATEDIFF(vencimento, :today) AS dias
-           FROM clientes WHERE user_id = :userId AND arquivado = 0 AND vencimento < :today
+           FROM clientes WHERE user_id = :userId AND arquivado = 0 AND COALESCE(status, 'Ativo') <> 'Teste' AND vencimento < :today
           ORDER BY vencimento DESC, nome ASC LIMIT 8`,
               { userId, today },
             ),
@@ -161,6 +161,7 @@ export function createDashboardWorkflow({
               `SELECT DAY(created_at + INTERVAL -3 HOUR) AS dia, COUNT(*) AS total
            FROM clientes
           WHERE user_id = :userId
+            AND COALESCE(status, 'Ativo') <> 'Teste'
             AND YEAR(created_at + INTERVAL -3 HOUR) = YEAR(:today)
             AND MONTH(created_at + INTERVAL -3 HOUR) = MONTH(:today)
           GROUP BY dia ORDER BY dia`,
@@ -274,7 +275,7 @@ export function createDashboardWorkflow({
               : periodo === 'anterior'
                 ? ` AND YEAR(${p}vencimento) = YEAR(DATE_SUB(:today, INTERVAL 1 MONTH)) AND MONTH(${p}vencimento) = MONTH(DATE_SUB(:today, INTERVAL 1 MONTH))`
                 : '';
-          const dateWhere = `AND arquivado = 0${vencCond('')}`;
+          const dateWhere = `AND arquivado = 0 AND COALESCE(status, 'Ativo') <> 'Teste'${vencCond('')}`;
           // Filtro equivalente para a tabela de transações: usa a coluna `data` (data do pagamento).
           const txDateWhere =
             periodo === 'mes'

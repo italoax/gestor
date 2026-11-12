@@ -2,7 +2,7 @@ import multer from 'multer';
 import {
   STATUS_MEDIA_TYPES,
   validStatusMedia,
-} from '../services/statusMedia.ts';
+} from '../services/status/statusMedia.ts';
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {

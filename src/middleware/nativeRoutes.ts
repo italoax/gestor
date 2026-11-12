@@ -12,11 +12,14 @@ import {
   criarPixRateLimit,
   sensitiveRateLimit,
   adminWriteRateLimit,
+  termsAcceptanceRateLimit,
 } from './rateLimits.ts';
 import { statusUploadMiddleware } from './statusUpload.ts';
+import { isApkDownloadPath } from '../shared/apkDownloads.ts';
 
 // Somente infraestrutura HTTP. Todas as ações são atendidas pelos controllers Nest.
 export function installNativeRouteMiddleware(app) {
+  app.use('/api/termos/aceite', termsAcceptanceRateLimit);
   app.use(
     '/admin',
     requireAuth,
@@ -88,11 +91,12 @@ export function installNativeRouteMiddleware(app) {
     const write = req.method === 'POST';
     const publicRead =
       read &&
-      ([
+      (isApkDownloadPath(path) || [
         '/',
         '/ix-streaming',
         '/login',
         '/register',
+        '/api/termos/aceite',
         '/area-cliente/login',
         '/area-cliente',
         '/area-cliente/sessao',
@@ -108,6 +112,7 @@ export function installNativeRouteMiddleware(app) {
         '/login/segundo-fator',
         '/login/cancelar',
         '/register',
+        '/api/termos/aceite',
         '/logout',
         '/area-cliente/login',
         '/area-cliente/sair',

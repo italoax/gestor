@@ -1,7 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { BACKEND_RUNTIME, type BackendRuntime } from '../runtime.ts';
 import type { CatalogName } from './catalog.types.ts';
-import { toNullableString, toNumber } from '../../../../src/services/format.ts';
+import {
+  toNullableString,
+  toNumber,
+} from '../../../../src/services/shared/format.ts';
 
 @Injectable()
 export class CatalogService {

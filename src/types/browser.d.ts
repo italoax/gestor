@@ -7,7 +7,6 @@ declare global {
   interface Window {
     __gestorPwaManaged?: boolean;
     __dashData?: any;
-    __devReload?: any;
     __geoData?: any;
     __gestorAbort?: AbortController;
     __gestorInitPage?: () => void;

@@ -44,6 +44,12 @@ export const messageVariables = [
       'Considera os dois acessos: mostra a data do acesso cobrado ou a data comum quando vencem juntos.',
   },
   {
+    name: 'hora_vencimento',
+    label: 'Horário de término',
+    group: 'Assinatura',
+    description: 'Horário de vencimento do acesso ou de término do teste.',
+  },
+  {
     name: 'valor',
     label: 'Valor da cobrança',
     group: 'Assinatura',

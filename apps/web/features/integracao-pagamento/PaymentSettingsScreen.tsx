@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { paymentProviders } from '../../../../src/frontend/paymentProviders.ts';
-import { CsrfInput, Icon } from '../../../../src/frontend/clients/ui.tsx';
+import { CsrfInput, Icon } from '../../../../src/frontend/components/ui.tsx';
 import { NativePanel } from '../../components/layout/NativePanel.tsx';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import {
@@ -42,6 +42,7 @@ function ProviderEditor({
     submit = useAuthorizedPaymentSubmit();
   return (
     <NativeDialog
+      className="payment-provider-dialog"
       title={
         <span className="payment-provider-title">
           <img src={info.icon} alt="" width="28" height="28" />

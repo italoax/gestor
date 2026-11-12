@@ -1,7 +1,7 @@
 import {
   credentialRevision,
   sessionLimits,
-} from '../services/sessionSecurity.ts';
+} from '../services/auth/sessionSecurity.ts';
 
 // Executado antes de qualquer controller, inclusive nas consultas do frontend Next.
 export function createSessionSecurity(

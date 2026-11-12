@@ -299,7 +299,6 @@ body.page-app .app-content .fx-spotlight {
     .msg-card,
     .int-pag-card,
     .wa-device,
-    .integ-item,
     .auto-rule
   ) {
   transition:
@@ -429,7 +428,6 @@ body.page-app .app-content .fx-spotlight {
       .msg-card,
       .int-pag-card,
       .wa-device,
-      .integ-item,
       .auto-rule
     ):hover {
     border-color: color-mix(in srgb, var(--primary) 55%, var(--border));

@@ -1,10 +1,11 @@
-import { readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { build, context, transform, type BuildOptions } from 'esbuild';
 import { buildStyles } from './build-styles.mts';
 import { projectRoot } from '../../src/config/paths.ts';
 import { writeReleaseNotes } from './release-notes.mts';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { pruneGenerated } from '../lib/prune-generated.mts';
+import { sourceFiles } from '../lib/source-files.mts';
 
 writeReleaseNotes();
 const development =
@@ -43,17 +44,6 @@ for (const map of ['brazil', 'world'])
     sourcemap: false,
   });
 
-function sources(directory: string): string[] {
-  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const file = path.join(directory, entry.name);
-    return entry.isDirectory()
-      ? sources(file)
-      : file.endsWith('.ts')
-        ? [file]
-        : [];
-  });
-}
-
 const sourceRoot = path.join(projectRoot, 'src/browser/assets/js');
 const shellEntry = path.join(sourceRoot, 'app-shell.ts');
 const panelEntry = path.join(sourceRoot, 'panel-runtime.ts');
@@ -70,7 +60,7 @@ const classicEntries = [
   'pages/whatsapp-messages',
 ].map((name) => path.join(sourceRoot, `${name}.ts`));
 const browserOptions: BuildOptions = {
-  entryPoints: sources(sourceRoot).filter(
+  entryPoints: sourceFiles(sourceRoot, (file) => file.endsWith('.ts')).filter(
     (file) =>
       file !== shellEntry &&
       file !== panelEntry &&
@@ -144,6 +134,12 @@ if (process.argv.includes('--watch')) {
   await build(panelOptions);
   await build(workerOptions);
 }
+pruneGenerated({
+  sourceRoot,
+  outputRoot: path.join(projectRoot, 'public/assets/js'),
+  extensions: { '.js': ['.ts'] },
+  preserve: ['vendor', 'react'],
+});
 if (process.env.GESTOR_COMPACT_LOGS !== 'true')
   console.log(
     'Controles do navegador e service worker compilados de TypeScript.',

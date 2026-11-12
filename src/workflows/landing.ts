@@ -1,6 +1,34 @@
-import { workflowResult } from '../services/workflowReply.ts';
-export function createLandingWorkflow({}) {
+import { workflowResult } from '../services/web/workflowReply.ts';
+import { legalDocuments } from '../shared/legalDocuments.ts';
+import { supplierIdentity } from '../shared/consumerSupport.ts';
+export function createLandingWorkflow({
+  recordTermsAcceptance,
+}: Record<string, any> = {}) {
   return {
+    termsInfo: (input) =>
+      workflowResult(input, async (reply) => {
+        reply.set('Cache-Control', 'no-store');
+        reply.json({
+          csrfToken: input.locals.csrfToken,
+          termsVersion: legalDocuments.termsVersion,
+          privacyVersion: legalDocuments.privacyVersion,
+        });
+      }),
+    acceptTerms: (input) =>
+      workflowResult(input, async (reply) => {
+        reply.set('Cache-Control', 'no-store');
+        try {
+          if (!recordTermsAcceptance) throw new Error('Registro indisponível.');
+          const result = await recordTermsAcceptance(input.body);
+          reply.status(result.status).json(result.data);
+        } catch {
+          reply.status(503).json({
+            ok: false,
+            error:
+              'Não foi possível registrar seu aceite. Tente novamente antes de continuar.',
+          });
+        }
+      }),
     alias: (input) =>
       workflowResult(input, async (reply) => {
         reply.redirect(301, '/');
@@ -23,6 +51,8 @@ export function createLandingWorkflow({}) {
           layout: false,
           contactReady: Boolean(contact),
           contactUrl,
+          legalDocuments,
+          supplier: supplierIdentity(),
         });
       }),
   };

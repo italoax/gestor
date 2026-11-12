@@ -6,10 +6,17 @@ export class NotificationsService {
   constructor(
     @Inject(BACKEND_RUNTIME) private readonly runtime: BackendRuntime,
   ) {}
-  overview(input: WorkflowInput): Promise<WorkflowResponse> {
+  get apks() {
+    if (!this.runtime.apkLibrary) throw new Error('APK library unavailable.');
+    return this.runtime.apkLibrary;
+  }
+  async overview(input: WorkflowInput): Promise<WorkflowResponse> {
     const action = this.runtime.features?.['notifications']?.overview;
     if (!action) throw new Error('Notifications workflow unavailable.');
-    return action(input);
+    const result = await action(input);
+    if (result.kind === 'view')
+      result.data.apkFiles = this.runtime.apkLibrary ? await this.apks.list(input.session.user.id) : [];
+    return result;
   }
   list(input: WorkflowInput): Promise<WorkflowResponse> {
     const action = this.runtime.features?.['notifications']?.list;

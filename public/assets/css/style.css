@@ -291,24 +291,10 @@ body.modal-open {
   text-align: center;
   justify-content: center;
 }
-
-.btn-soft {
-  background: #3b4046;
-  border-color: #4a4f55;
-  color: #e6e8eb;
-}
 .badge-blue {
   background: #2f3b4a;
   border-color: #2b70ff;
   color: #9fc3ff;
-}
-.btn-outline-green {
-  border-color: #1f8f5f;
-  color: #7be8b7;
-}
-.btn-outline-red {
-  border-color: #c0392b;
-  color: #ff8e83;
 }
 .btn {
   background: var(--surface-2);
@@ -322,67 +308,8 @@ body.modal-open {
 .btn:hover {
   filter: brightness(1.08);
 }
-.btn-blue {
-  background: var(--blue);
-}
-.btn-red {
-  background: var(--red);
-}
-.btn-yellow {
-  background: var(--yellow);
-}
-.btn-green {
-  background: var(--green);
-}
-.btn-purple {
-  background: var(--purple);
-}
 .btn-muted {
   background: var(--surface);
-}
-.btn-outline-green {
-  background: transparent;
-  border-color: var(--green);
-  color: #7be8b7;
-}
-.btn-outline-red {
-  background: transparent;
-  border-color: var(--red);
-  color: #ff8e83;
-}
-
-.btn-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  display: inline-grid;
-  place-items: center;
-  background: var(--surface-2);
-  cursor: pointer;
-}
-.btn-icon svg {
-  width: 18px;
-  height: 18px;
-  color: var(--text);
-}
-.btn-icon.btn-blue {
-  background: var(--blue);
-}
-.btn-icon.btn-red {
-  background: var(--red);
-}
-.btn-icon.btn-yellow {
-  background: var(--yellow);
-}
-.btn-icon.btn-green {
-  background: var(--green);
-}
-.btn-icon.btn-purple {
-  background: var(--purple);
-}
-.btn-icon.btn-muted {
-  background: var(--surface-2);
 }
 
 .filters {
@@ -493,16 +420,6 @@ input[data-date-mask]::-webkit-calendar-picker-indicator {
 }
 .switch input {
   display: none;
-}
-
-.message-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.message-title {
-  font-weight: 600;
 }
 .qr-box {
   display: grid;
@@ -1129,10 +1046,6 @@ button.login-link {
   .input {
     min-height: 40px;
   }
-  .btn-icon {
-    width: 34px;
-    height: 34px;
-  }
   .table {
     min-width: 720px;
   }
@@ -1214,11 +1127,6 @@ button.login-link {
   }
   .page-clientes .table-clientes {
     min-width: 700px;
-  }
-  .page-mensagens .message-card {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
   }
   .page-planos .card-actions {
     flex-wrap: wrap;
@@ -1373,10 +1281,6 @@ button.login-link {
   .table tbody tr td {
     padding: 10px 8px;
   }
-  .btn-icon {
-    width: 32px;
-    height: 32px;
-  }
   .modal-overlay {
     place-items: stretch;
     padding: 0;
@@ -1519,14 +1423,6 @@ button.login-link {
     min-height: 38px;
     padding: 8px 10px;
     font-size: 13px;
-  }
-  .btn-icon {
-    width: 30px;
-    height: 30px;
-  }
-  .btn-icon svg {
-    width: 16px;
-    height: 16px;
   }
   .modal-header h3 {
     font-size: 15px;
