@@ -11,32 +11,25 @@ import {
 import type { Request, Response } from 'express';
 import { CatalogExceptionFilter } from '../../catalogs/catalog.filter.ts';
 import { ClientsAuthGuard } from '../../clients/clients.guard.ts';
-import { PushService } from './push.service.ts';
-import { workflowInput, sendWorkflowResponse } from '../workflow.http.ts';
+import { BACKEND_RUNTIME, type BackendRuntime } from '../../runtime.ts';
+import { sendFeatureResponse } from '../workflow.http.ts';
 @Controller()
 @UseFilters(CatalogExceptionFilter)
 @UseGuards(ClientsAuthGuard)
 export class PushController {
-  constructor(@Inject(PushService) private readonly service: PushService) {}
+  constructor(
+    @Inject(BACKEND_RUNTIME) private readonly runtime: BackendRuntime,
+  ) {}
   @Get('/push/public-key')
   async publicKey(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.publicKey(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'push', 'publicKey', request, response);
   }
   @Post('/push/subscribe')
   async subscribe(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.subscribe(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'push', 'subscribe', request, response);
   }
   @Post('/push/unsubscribe')
   async unsubscribe(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.unsubscribe(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'push', 'unsubscribe', request, response);
   }
 }

@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, lstatSync } from 'node:fs';
 import path from 'node:path';
-import { projectRoot } from '../../src/config/paths.ts';
-import { resolveStoragePaths } from '../../src/config/storagePaths.ts';
+import { projectRoot } from '../../shared/server/paths.ts';
+import { resolveStoragePaths } from '../../apps/api/src/config/storagePaths.ts';
 import '../build/verify-build.mts';
 
 // Inspeção local: não publica, não abre conexões com o banco e não imprime .env.
@@ -20,12 +20,11 @@ const files = execFileSync(
 const required = [
   'package.json',
   'package-lock.json',
-  '.node-version',
   'tsconfig.json',
   'apps/web/next.config.mjs',
   'apps/api/src/main.ts',
-  'src/config/storagePaths.ts',
-  'src/services/runtime/runtimeStorage.ts',
+  'apps/api/src/config/storagePaths.ts',
+  'apps/api/src/services/runtime/runtimeStorage.ts',
   'scripts/build/build.mts',
   'scripts/deploy/hosting-entry.mts',
 ];

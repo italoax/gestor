@@ -1,11 +1,28 @@
 import { execFileSync } from 'node:child_process';
-import { projectRoot } from '../../src/config/paths.ts';
+import path from 'node:path';
+import { projectRoot } from '../../shared/server/paths.ts';
+import { pruneGenerated } from '../lib/prune-generated.mts';
+
+// Atualize o contrato das rotas antes do tsc, inclusive em um checkout limpo.
+execFileSync(
+  process.execPath,
+  ['node_modules/next/dist/bin/next', 'typegen', 'apps/web'],
+  { cwd: projectRoot, stdio: 'inherit' },
+);
+// Builds anteriores também podem ter criado um arquivo por página. O typegen
+// atualiza o índice, mas não remove essas saídas quando uma página é excluída.
+for (const output of ['.next/types/app', '.next/dev/types/app']) {
+  pruneGenerated({
+    sourceRoot: path.join(projectRoot, 'apps/web/app'),
+    outputRoot: path.join(projectRoot, 'apps/web', output),
+    extensions: { '.ts': ['.ts', '.tsx', '.js', '.jsx'] },
+  });
+}
 
 for (const config of [
   'tsconfig.json',
   'apps/web/tsconfig.json',
-  'src/browser/tsconfig.json',
-  'src/browser/tsconfig.worker.json',
+  'apps/web/pwa/tsconfig.worker.json',
 ]) {
   execFileSync(
     process.execPath,

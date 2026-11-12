@@ -1,13 +1,13 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { PanelNotice } from '../../components/ui/PanelNotice.tsx';
-import { confirmPanelAction } from '../../../../src/browser/assets/js/ui/panel-feedback.ts';
-import { CsrfInput, Icon } from '../../../../src/frontend/components/ui.tsx';
+import { confirmPanelAction } from '../../lib/browser/panel-feedback.ts';
+import { CsrfInput, Icon } from '../../components/ui/primitives.tsx';
 import { NativePanel } from '../../components/layout/NativePanel.tsx';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
 import { SchedulerStatus } from '../../components/layout/SchedulerStatus.tsx';
-import { publishWhatsappState } from '../../../../src/frontend/whatsappIndicator.ts';
+import { publishWhatsappState } from '../../lib/browser/whatsapp-indicator.ts';
 
 const connected = (state) => state?.connected || state?.status === 'conectado';
 const sessionExpiredMessage =

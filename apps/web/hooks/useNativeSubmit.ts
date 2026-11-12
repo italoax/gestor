@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { confirmFormSubmission } from '../../../src/browser/assets/js/ui/panel-feedback.ts';
+import { confirmFormSubmission } from '../lib/browser/panel-feedback.ts';
 
 export function useNativeSubmit(confirmMessage?: string) {
   const submitted = useRef(false);

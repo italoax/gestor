@@ -3,8 +3,11 @@
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "jsx": "react-jsx",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "strict": false,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
@@ -14,17 +17,23 @@
     "emitDecoratorMetadata": true,
     "rewriteRelativeImportExtensions": true,
     "moduleDetection": "force",
-    "types": ["node", "react", "react-dom"],
+    "types": [
+      "node"
+    ],
     "rootDir": ".",
     "outDir": "dist/runtime",
     "sourceMap": true,
     "noEmitOnError": true
   },
   "include": [
-    "src/**/*.ts",
-    "src/**/*.tsx",
+    "shared/**/*.ts",
     "apps/api/src/**/*.ts",
     "scripts/**/*.mts"
   ],
-  "exclude": ["node_modules", "dist", "apps/api/dist", "src/browser", "test"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "apps/api/dist",
+    "test"
+  ]
 }

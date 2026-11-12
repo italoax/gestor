@@ -1,7 +1,7 @@
 import {
   supportEmail,
   supportEmailUrl,
-} from '../../../../src/shared/consumerSupport.ts';
+} from '../../../../shared/consumerSupport.ts';
 
 export function ConsumerSupport({ contactUrl }: { contactUrl?: string }) {
   return (

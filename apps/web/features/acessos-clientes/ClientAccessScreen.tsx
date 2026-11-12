@@ -1,5 +1,5 @@
 'use client';
-import { CsrfInput } from '../../../../src/frontend/components/ui.tsx';
+import { CsrfInput } from '../../components/ui/primitives.tsx';
 import { NativePanel } from '../../components/layout/NativePanel.tsx';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
 

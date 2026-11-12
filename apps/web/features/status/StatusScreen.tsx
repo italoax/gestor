@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { CsrfInput, Icon } from '../../../../src/frontend/components/ui.tsx';
+import { CsrfInput, Icon } from '../../components/ui/primitives.tsx';
 import { NativePanel } from '../../components/layout/NativePanel.tsx';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import {
@@ -9,7 +9,7 @@ import {
 } from '../../components/ui/PanelNotice.tsx';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
 import { useRouter } from 'next/navigation';
-import { postPanelAction } from '../../../../src/frontend/panelAction.ts';
+import { postPanelAction } from '../../lib/panelAction.ts';
 
 const colors = [
   ['#075E54', 'Verde escuro'],

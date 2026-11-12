@@ -11,59 +11,42 @@ import {
 import type { Request, Response } from 'express';
 import { CatalogExceptionFilter } from '../../catalogs/catalog.filter.ts';
 import { ClientsAuthGuard } from '../../clients/clients.guard.ts';
-import { AutomationService } from './automation.service.ts';
-import { workflowInput, sendWorkflowResponse } from '../workflow.http.ts';
+import { BACKEND_RUNTIME, type BackendRuntime } from '../../runtime.ts';
+import { sendFeatureResponse } from '../workflow.http.ts';
 @Controller()
 @UseFilters(CatalogExceptionFilter)
 @UseGuards(ClientsAuthGuard)
 export class AutomationController {
   constructor(
-    @Inject(AutomationService) private readonly service: AutomationService,
+    @Inject(BACKEND_RUNTIME) private readonly runtime: BackendRuntime,
   ) {}
   @Get('/api/automacao/status')
   async status(@Res() response: Response) {
-    response.set('Cache-Control', 'no-store').json(await this.service.status());
+    if (!this.runtime.schedulerStatus) throw new Error('Scheduler status unavailable.');
+    response.set('Cache-Control', 'no-store').json(await this.runtime.schedulerStatus());
   }
   @Get('/automacao')
   async list(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.list(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'automation', 'list', request, response);
   }
   @Get('/api/automacao/central')
   async monitor(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.monitor(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'automation', 'monitor', request, response);
   }
   @Post('/automacao')
   async change(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.change(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'automation', 'change', request, response);
   }
   @Post('/api/automacao/previa')
   async preview(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.preview(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'automation', 'preview', request, response);
   }
   @Get('/automacao/regra/:id/recebedores')
   async recipients(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.recipients(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'automation', 'recipients', request, response);
   }
   @Get('/automacao/clientes')
   async clients(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.clients(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'automation', 'clients', request, response);
   }
 }

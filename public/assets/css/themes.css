@@ -327,10 +327,6 @@
   background: var(--button-danger);
   color: #fff;
 }
-:root[data-theme] .page-app .sidebar-badge {
-  background: var(--button-warning);
-  color: #211800;
-}
 :root[data-theme] .page-app .switch:checked {
   background: var(--button-primary);
   border-color: var(--button-primary);

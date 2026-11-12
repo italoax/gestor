@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { safeCheckoutUrl } from '../../../../src/shared/paymentCheckout.ts';
+import { safeCheckoutUrl } from '../../../../shared/paymentCheckout.ts';
 
 export function usePixPayment(initial = null) {
   const [payment, setPayment] = useState(initial);

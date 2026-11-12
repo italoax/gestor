@@ -1,5 +1,5 @@
 'use client';
-import { Icon } from '../../../../src/frontend/components/ui.tsx';
+import { Icon } from '../../components/ui/primitives.tsx';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 
 const money = (value) =>

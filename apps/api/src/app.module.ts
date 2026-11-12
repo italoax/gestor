@@ -8,7 +8,7 @@ import { PlansServersModule } from './plans-servers/plans-servers.module.ts';
 import { ClientsModule } from './clients/clients.module.ts';
 import { AuthModule } from './auth/auth.module.ts';
 import { PaymentsModule } from './payments/payments.module.ts';
-import { featureModules } from './features/feature-modules.ts';
+import { FeaturesModule } from './features/features.module.ts';
 @Module({})
 export class AppModule {
   static register(runtime: BackendRuntime): DynamicModule {
@@ -22,7 +22,7 @@ export class AppModule {
         ClientsModule,
         AuthModule,
         PaymentsModule,
-        ...featureModules,
+        FeaturesModule,
       ],
       providers: [LifecycleService],
     };

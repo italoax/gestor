@@ -1,4 +1,4 @@
-import { supplierIdentity } from '../../../../src/shared/consumerSupport.ts';
+import { supplierIdentity } from '../../../../shared/consumerSupport.ts';
 
 export function SupplierDetails() {
   const supplier = supplierIdentity();

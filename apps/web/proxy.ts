@@ -3,11 +3,11 @@ import { randomBytes } from 'node:crypto';
 import {
   noStoreHeaders,
   isVersionedPublicAsset,
-} from '../../src/config/cache.ts';
-import { contentSecurityPolicy } from '../../src/security/contentSecurityPolicy.ts';
-import { verifiedOrigin } from '../../src/security/proxyTrust.ts';
-import { routeDestination } from '../../src/frontend/pageRoutes.ts';
-import { notFoundDocument } from '../../src/frontend/notFoundDocument.ts';
+} from '../../shared/server/cache.ts';
+import { contentSecurityPolicy } from '../../shared/server/contentSecurityPolicy.ts';
+import { verifiedOrigin } from '../../shared/server/proxyTrust.ts';
+import { routeDestination } from '../../shared/pageRoutes.ts';
+import { notFoundDocument } from '../../shared/server/notFoundDocument.ts';
 
 export function proxy(request) {
   const origin = verifiedOrigin(request.headers, process.env.SESSION_SECRET);

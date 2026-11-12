@@ -1,5 +1,5 @@
 // O build incorpora a mesma versão nos estilos e nos controles do navegador.
-import { minifiedStylePath } from '../../../src/shared/assetPaths.ts';
+import { minifiedStylePath } from '../../../shared/assetPaths.ts';
 
 export function publicAssetUrl(path: string) {
   if (process.env.NODE_ENV === 'production') path = minifiedStylePath(path);

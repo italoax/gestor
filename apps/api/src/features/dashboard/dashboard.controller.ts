@@ -10,27 +10,21 @@ import {
 import type { Request, Response } from 'express';
 import { CatalogExceptionFilter } from '../../catalogs/catalog.filter.ts';
 import { ClientsAuthGuard } from '../../clients/clients.guard.ts';
-import { DashboardService } from './dashboard.service.ts';
-import { workflowInput, sendWorkflowResponse } from '../workflow.http.ts';
+import { BACKEND_RUNTIME, type BackendRuntime } from '../../runtime.ts';
+import { sendFeatureResponse } from '../workflow.http.ts';
 @Controller()
 @UseFilters(CatalogExceptionFilter)
 @UseGuards(ClientsAuthGuard)
 export class DashboardController {
   constructor(
-    @Inject(DashboardService) private readonly service: DashboardService,
+    @Inject(BACKEND_RUNTIME) private readonly runtime: BackendRuntime,
   ) {}
   @Get('/dashboard')
   async overview(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.overview(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'dashboard', 'overview', request, response);
   }
   @Get('/api/dashboard/pendencias')
   async attention(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.attention(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'dashboard', 'attention', request, response);
   }
 }

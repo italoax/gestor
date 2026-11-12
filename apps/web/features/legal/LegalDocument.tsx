@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { publicAssetUrl } from '../../lib/publicAssets.ts';
 import { SiteFooter } from '../inicio/SiteFooter.tsx';
-import { legalDocuments } from '../../../../src/shared/legalDocuments.ts';
-import { supportEmail } from '../../../../src/shared/consumerSupport.ts';
+import { legalDocuments } from '../../../../shared/legalDocuments.ts';
+import { supportEmail } from '../../../../shared/consumerSupport.ts';
 import { DocumentActions } from './DocumentActions.tsx';
 
 export function LegalContact() {

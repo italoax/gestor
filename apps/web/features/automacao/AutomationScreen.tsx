@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { PanelNotice } from '../../components/ui/PanelNotice.tsx';
-import { CsrfInput, Icon } from '../../../../src/frontend/components/ui.tsx';
+import { CsrfInput, Icon } from '../../components/ui/primitives.tsx';
 import { NativePanel } from '../../components/layout/NativePanel.tsx';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
@@ -695,7 +695,6 @@ export function AutomationScreen({ data }: { data?: any }) {
                         className="btn btn-muted auto-force-send"
                         type="submit"
                         aria-label={`Enviar: ${item.titulo}`}
-                        data-loading-text="Enviando pendentes..."
                       >
                         <Icon name="bolt" />
                         Enviar

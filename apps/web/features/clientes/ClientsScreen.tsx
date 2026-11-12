@@ -7,10 +7,11 @@ import {
   useTransition,
 } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { ClientsPage } from '../../../../src/frontend/clients/ClientsPage.tsx';
-import { PanelShell, SiteNotice } from '../../components/layout/PanelShell.tsx';
-import { LegacyControllers } from '../../components/legacy/LegacyControllers.tsx';
-import { Icon } from '../../../../src/frontend/components/ui.tsx';
+import { ClientsPage } from './ClientsPage.tsx';
+import { PanelShell } from '../../components/layout/PanelShell.tsx';
+import { PanelFlashNotice } from '../../components/ui/PanelNotice.tsx';
+import { PanelControllers } from '../../components/layout/PanelControllers.tsx';
+import { Icon } from '../../components/ui/primitives.tsx';
 import { PanelStyles } from '../../components/layout/PanelStyles.tsx';
 
 export function ClientsScreen({ data }: { data?: any }) {
@@ -37,7 +38,7 @@ export function ClientsScreen({ data }: { data?: any }) {
       <PanelStyles />
       <meta name="csrf-token" content={data.page.csrfToken} />
       <PanelShell data={data}>
-        <SiteNotice
+        <PanelFlashNotice
           key={`notice-${data.page.now}`}
           success={data.success}
           error={data.error}
@@ -51,7 +52,7 @@ export function ClientsScreen({ data }: { data?: any }) {
             data={{ ...data.page, filterQuery, onQueryChange: navigate }}
           />
         </div>
-        <LegacyControllers revision={data.page.now} />
+        <PanelControllers revision={data.page.now} />
         <div hidden>
           {['calendar', 'edit', 'plus'].map((name) => (
             <span key={name} data-ui-icon-source={name}>

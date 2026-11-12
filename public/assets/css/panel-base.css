@@ -38,10 +38,6 @@
 .modal-lg {
   max-width: 980px;
 }
-
-.page-account .account-card {
-  padding: 20px;
-}
 /* ============ Página Integração Pagamento ============ */
 .int-pag-intro {
   display: flex;
@@ -154,24 +150,6 @@
   object-fit: contain;
   display: block;
 }
-.int-pag-modal-ico {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  overflow: hidden;
-  vertical-align: -7px;
-  margin-right: 6px;
-  background: #fff;
-  padding: 3px;
-}
-.int-pag-modal-ico img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-}
 .int-pag-card-info {
   display: flex;
   flex-direction: column;
@@ -228,34 +206,6 @@
     grid-template-columns: 1fr;
   }
 }
-.page-account .account-form-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  align-items: end;
-}
-.page-account .account-form-grid .field {
-  min-width: 0;
-  gap: 8px;
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 700;
-}
-.page-account .account-form-grid .input {
-  width: 100%;
-  min-width: 0;
-  height: 42px;
-}
-.page-account .account-actions {
-  grid-column: 1 / -1;
-}
-.page-account .account-actions {
-  display: flex;
-  justify-content: flex-start;
-  margin-top: 2px;
-}
-.page-account .account-actions .btn {
-  min-width: 170px;
-}
 .action-form {
   display: inline-flex;
   margin: 0;
@@ -307,9 +257,6 @@
 }
 
 @media (max-width: 760px) {
-  .page-account .account-form-grid {
-    grid-template-columns: 1fr;
-  }
   .filter-grid {
     grid-template-columns: 1fr;
   }
@@ -451,7 +398,6 @@
 }
 
 /* Tipografia padrão e maior no painel */
-.page-app .nav-trigger,
 .page-app .btn,
 .page-app .input,
 .page-app .field,
@@ -489,36 +435,6 @@
   border: 1px solid rgba(var(--accent-rgb), 0.4);
   border-radius: 12px;
   padding: 12px 16px;
-}
-
-/* ===== Botão de alternância de tema ===== */
-.theme-toggle {
-  width: 44px;
-  height: 40px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 17px;
-  line-height: 1;
-  transition:
-    background 0.18s ease,
-    border-color 0.18s ease,
-    transform 0.18s ease;
-}
-.theme-toggle:hover {
-  transform: translateY(-1px);
-  border-color: rgba(var(--accent-rgb), 0.45);
-}
-.theme-toggle::before {
-  content: '\2600';
-}
-[data-theme='light'] .theme-toggle::before {
-  content: '\1F319';
 }
 
 /* ===== Ajustes de contraste para o tema CLARO ===== */
@@ -725,15 +641,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.sidebar-badge {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  background: var(--yellow);
-  color: #221a00;
-  padding: 2px 7px;
-  border-radius: 999px;
-}
 .sidebar-foot {
   padding: 10px;
   border-top: 1px solid var(--border);
@@ -846,10 +753,6 @@
 .topbar-chip.is-on {
   background: color-mix(in srgb, var(--green) 14%, var(--surface));
   border-color: color-mix(in srgb, var(--green) 35%, var(--border));
-}
-.topbar-chip.is-on .wa-dot {
-  background: var(--green);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 25%, transparent);
 }
 .topbar-chip.is-off {
   background: color-mix(in srgb, var(--red) 12%, var(--surface));
@@ -996,19 +899,6 @@
   display: flex;
   flex-direction: column;
   gap: 22px;
-}
-.dash-banner {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  background: linear-gradient(
-    120deg,
-    rgba(var(--accent-rgb), 0.12),
-    var(--surface)
-  );
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 16px 18px;
 }
 
 .dash-section {
@@ -1217,10 +1107,6 @@
   padding: 3px 9px;
   border-radius: 999px;
 }
-.chart-canvas-wrap {
-  position: relative;
-  height: 260px;
-}
 
 .dist-grid {
   display: grid;
@@ -1279,10 +1165,6 @@
   gap: 10px;
   min-height: 130px;
   padding: 18px 0;
-}
-.dist-empty-icon {
-  font-size: 30px;
-  opacity: 0.5;
 }
 
 /* Cabeçalho da seção Distribuição + filtro de período */
@@ -1689,19 +1571,6 @@
   font-size: 13px;
   line-height: 1.5;
   padding-inline: 2px;
-}
-.cli-filter {
-  display: inline-flex;
-}
-.cli-filter .input {
-  padding: 8px 12px;
-  border-radius: 10px;
-  min-width: 150px;
-  cursor: pointer;
-}
-.cli-filter .input:disabled {
-  opacity: 0.75;
-  cursor: default;
 }
 
 .cli-empty {
@@ -2485,15 +2354,6 @@
     border-bottom: 1px solid var(--border);
     line-height: 1.45;
   } /* separador desnecessário no layout empilhado */
-  .auto-receb-link {
-    background: color-mix(in srgb, var(--primary) 14%, transparent);
-    border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
-    border-radius: 999px;
-    padding: 3px 10px;
-    font-size: 11.5px;
-    color: var(--accent-bright);
-    cursor: pointer;
-  }
   .auto-rule-actions {
     display: flex;
     justify-content: space-between;
@@ -2669,10 +2529,6 @@
   color: var(--text);
   font-size: 16px;
 }
-.plano-cred {
-  color: var(--accent-bright);
-  font-weight: 600;
-}
 .plano-desc {
   color: var(--muted);
   font-size: 13px;
@@ -2690,15 +2546,6 @@
 }
 .plano-del-form {
   display: flex;
-}
-
-.plano-info {
-  background: color-mix(in srgb, var(--primary) 8%, var(--surface-2));
-  border: 1px solid rgba(var(--accent-rgb), 0.3);
-  border-radius: 10px;
-  padding: 12px 14px;
-  font-size: 12.5px;
-  color: var(--muted);
 }
 
 /* Dispositivos — catálogo em cards */
@@ -2822,9 +2669,6 @@
     margin-bottom: 0;
   }
 }
-.plano-info strong {
-  color: var(--text);
-}
 
 /* ===== Mensagens / Templates ===== */
 .page-mensagens {
@@ -2854,13 +2698,6 @@
 .msg-del-form {
   display: flex;
 }
-.msg-preview {
-  color: var(--muted);
-  font-size: 12px;
-  font-style: italic;
-  opacity: 0.8;
-  line-height: 1.5;
-}
 
 /* ===== Automação ===== */
 .page-automacao {
@@ -2889,12 +2726,6 @@
 }
 .auto-new {
   margin-left: auto;
-}
-.auto-panel {
-  display: none;
-}
-.auto-panel.active {
-  display: block;
 }
 
 .auto-list {
@@ -2937,19 +2768,6 @@
   font-size: 12px;
   opacity: 0.8;
 }
-.auto-receb-link {
-  background: none;
-  border: none;
-  padding: 0;
-  font: inherit;
-  color: var(--accent-bright);
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.auto-receb-link:hover {
-  color: var(--text);
-}
 
 /* Modal "N clientes" (recebedores) */
 .receb-list {
@@ -2959,20 +2777,13 @@
   max-height: 60vh;
   overflow-y: auto;
 }
-.receb-empty {
-  color: var(--muted);
-  text-align: center;
-  padding: 24px 0;
-  font-size: 13.5px;
-}
 .auto-rule-actions {
   display: flex;
   align-items: center;
   gap: 8px;
   flex: none;
 }
-.auto-toggle-form,
-.auto-del-form {
+.auto-toggle-form {
   display: flex;
 }
 
@@ -3008,19 +2819,6 @@
 }
 
 /* Wizard */
-.auto-step {
-  font-size: 12.5px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-.auto-step.active {
-  color: var(--accent-bright);
-  font-weight: 600;
-}
-.auto-step-sub {
-  font-size: 12.5px;
-  margin: 2px 0 0;
-}
 .auto-label {
   display: block;
   color: var(--text);
@@ -3162,15 +2960,6 @@
 [data-theme='light'] .auto-preview.has-msg {
   background: #128c7e;
   color: #fff;
-}
-
-.auto-foot {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.auto-foot-spacer {
-  flex: 1;
 }
 
 /* ===== WhatsApp (multi-dispositivo) ===== */
@@ -3396,16 +3185,6 @@
   display: none;
 }
 
-/* Estado das notificações push em /minha-conta */
-.push-state-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 8px;
-  flex-wrap: wrap;
-}
-
 /* Empty state quando histórico está vazio */
 .status-empty {
   padding: 40px 16px;
@@ -3414,15 +3193,6 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
-}
-.status-empty-ico {
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
-  display: grid;
-  place-items: center;
-  font-size: 26px;
 }
 .status-empty p {
   margin: 0;
@@ -3460,19 +3230,6 @@
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow-sm);
-}
-
-.status-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.status-panel.hidden {
-  display: none;
-}
-.status-panel .field span {
-  font-size: 12px;
-  font-weight: 600;
 }
 
 /* Cor de fundo: swatches menores */
@@ -3581,24 +3338,6 @@
   font-size: 18px;
   flex: none;
 }
-.status-drop-text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-.status-drop-text strong {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.status-drop-text small {
-  font-size: 11.5px;
-  color: var(--muted);
-}
 
 /* Preview de mídia — formato celular */
 .status-media-preview {
@@ -3626,73 +3365,6 @@
   display: block;
   background: #000;
   box-shadow: var(--shadow-sm);
-}
-
-/* Ações */
-.status-actions {
-  margin-top: 16px;
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-.status-actions .btn {
-  padding: 9px 18px;
-  font-size: 13.5px;
-}
-
-/* Agendamento — pill toggle */
-.status-agendamento {
-  margin-top: 4px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.status-agendar-toggle {
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
-  user-select: none;
-}
-.status-agendar-toggle input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-.status-agendar-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 12.5px;
-  font-weight: 600;
-  transition:
-    background var(--t-fast),
-    color var(--t-fast),
-    border-color var(--t-fast);
-}
-.status-agendar-toggle:hover .status-agendar-pill {
-  color: var(--text);
-}
-.status-agendar-toggle input:checked ~ .status-agendar-pill {
-  background: color-mix(in srgb, var(--primary) 14%, transparent);
-  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
-  color: var(--text);
-}
-.status-agendar-ico {
-  font-size: 13px;
-}
-.status-agendar-field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  max-width: 280px;
-}
-.status-agendar-field.hidden {
-  display: none;
 }
 
 /* Item agendado no histórico — apenas borda âmbar sutil */
@@ -3903,21 +3575,6 @@
   /* ---- Botões secundários (Arquivados / Lixeira) ---- */
   /* Mantém 2 colunas em mobile — empilhado consome muito vertical. */
 
-  /* ---- Filtros: vira fila horizontal scrolável (chips) ---- */
-  .cli-filter {
-    scroll-snap-align: start;
-    flex: 0 0 auto;
-  }
-  .cli-filter .input {
-    min-width: 0;
-    width: auto;
-    padding: 8px 30px 8px 12px;
-    font-size: 13px;
-    min-height: 38px;
-    background: var(--surface);
-    border-radius: 999px;
-  }
-
   /* ---- Section header ---- */
   .section-title {
     font-size: 17px;
@@ -3953,13 +3610,6 @@
     flex: 1;
     overflow-y: auto;
     padding: 16px;
-  }
-  .modal-actions {
-    padding: 12px 16px;
-    gap: 8px;
-  }
-  .modal-actions .btn {
-    flex: 1;
   }
 
   /* ---- Dashboard ---- */
@@ -4132,9 +3782,6 @@ textarea.input:focus {
 .modal-close:active {
   transform: scale(0.92);
 }
-.modal-actions {
-  gap: 10px;
-}
 
 @media (max-width: 600px) {
   .modal-overlay.open {
@@ -4269,10 +3916,6 @@ textarea.input:focus {
   align-items: center;
   gap: 8px;
   color: var(--text);
-}
-.notif-head-ico {
-  color: var(--primary);
-  flex-shrink: 0;
 }
 .notif-panel-head strong {
   font-size: 14px;
@@ -4561,8 +4204,7 @@ textarea.input:focus {
 }
 
 /* Icones do topbar — consistencia: 38px, hover sutil, focus ring visivel */
-.topbar-icon,
-.theme-toggle {
+.topbar-icon {
   position: relative;
   width: 38px;
   height: 38px;
@@ -4581,17 +4223,14 @@ textarea.input:focus {
     transform var(--t-fast, 0.12s),
     box-shadow var(--t-fast, 0.12s);
 }
-.topbar-icon:hover,
-.theme-toggle:hover {
+.topbar-icon:hover {
   background: color-mix(in srgb, var(--primary) 8%, transparent);
   border-color: color-mix(in srgb, var(--primary) 18%, var(--border));
 }
-.topbar-icon:active,
-.theme-toggle:active {
+.topbar-icon:active {
   transform: scale(0.96);
 }
-.topbar-icon:focus-visible,
-.theme-toggle:focus-visible {
+.topbar-icon:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent);
 }
@@ -4705,15 +4344,6 @@ textarea.input:focus {
   width: 3px;
   border-radius: 2px;
   background: var(--primary);
-}
-.sidebar-badge {
-  background: linear-gradient(135deg, #f59e0b, #ef4444);
-  color: #fff;
-  font-size: 9px;
-  padding: 2px 6px;
-  border-radius: 999px;
-  letter-spacing: 0.04em;
-  font-weight: 700;
 }
 .sidebar-logout {
   border-radius: 10px;
@@ -4946,9 +4576,6 @@ textarea.input {
   }
   .card {
     border-radius: 12px;
-  }
-  .modal-actions .btn {
-    flex: 1;
   }
 }
 
@@ -5260,106 +4887,6 @@ a:focus-visible {
 }
 
 /* ============================================================
-   FILTROS .cli-filters — visual chip com estado ativo
-   - Desktop: linha unica, chips com borda fina, ativo = indigo
-   - Mobile: scroll horizontal (ja tinha), agora com estado claro
-   - Botao "Limpar" so aparece quando ha algum filtro aplicado
-   ============================================================ */
-
-/* Wrapper: gap menor, alinhamento melhor, centralizado */
-
-/* Cada filtro vira chip arredondado */
-.cli-filter {
-  position: relative;
-  display: inline-flex;
-}
-.cli-filter .input {
-  appearance: none !important;
-  -webkit-appearance: none !important;
-  -moz-appearance: none !important;
-  padding: 7px 32px 7px 12px;
-  border-radius: 999px;
-  min-width: 0;
-  min-height: 36px;
-  font-size: 13px;
-  font-weight: 500;
-  background-color: var(--surface);
-  /* Chevron SVG com width/height explicitos — sem isso alguns browsers
-     ignoravam background-size e renderizavam o V ocupando toda a altura
-     da pill. `;charset=utf-8,` eh o MIME correto (nao `;utf8,`).
-     `#` do stroke tem que virar `%23` dentro do url("..."). */
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7' fill='none' stroke='%23888' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
-  background-position: right 12px center;
-  background-size: 10px 7px;
-  background-repeat: no-repeat;
-  border: 1px solid var(--border);
-  color: var(--text);
-  cursor: pointer;
-  transition:
-    border-color var(--t-fast, 0.15s),
-    background-color var(--t-fast, 0.15s),
-    color var(--t-fast, 0.15s),
-    box-shadow var(--t-fast, 0.15s);
-}
-/* IE/Edge legado: esconde a seta dropdown nativa. */
-.cli-filter .input::-ms-expand {
-  display: none;
-}
-.cli-filter .input:hover {
-  border-color: color-mix(in srgb, var(--primary) 25%, var(--border));
-}
-
-/* Estado ativo (.cli-filter.is-active): chip preenchido indigo */
-.cli-filter.is-active .input {
-  background-color: color-mix(in srgb, var(--primary) 15%, var(--surface));
-  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
-  color: var(--text);
-  font-weight: 600;
-  /* Chevron indigo pra combinar com o fill do chip ativo — mesmo SVG do base,
-     so mudando o stroke color (%236366f1 = indigo 500). */
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7' fill='none' stroke='%236366f1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
-}
-.cli-filter.is-active::after {
-  /* Bolinha indigo no canto superior direito marcando filtro aplicado */
-  content: '';
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--primary);
-  box-shadow: 0 0 0 2px var(--surface);
-}
-
-/* Botao Limpar: oculto por padrao (display:none p/ nao reservar espaco no flex
-   wrap). Aparece como inline-flex quando algum filtro esta ativo. */
-
-/* Mobile: scroll horizontal mais limpo + chips com mesmo visual */
-@media (max-width: 600px) {
-  .cli-filter {
-    flex: 0 0 auto;
-  }
-  .cli-filter .input {
-    width: auto;
-    padding: 6px 30px 6px 12px;
-    font-size: 12.5px;
-    min-height: 34px;
-  }
-  /* Nao mostra a bolinha do canto no mobile — chip ativo ja eh visivel pelo fundo */
-  .cli-filter.is-active::after {
-    display: none;
-  }
-}
-
-/* Foco-ring no chip via :focus-visible (acessibilidade) */
-.cli-filter .input:focus-visible {
-  outline: none;
-  border-color: color-mix(in srgb, var(--primary) 60%, var(--border));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
-}
-
-/* ============================================================
    FIX: filtro nao escondia linha (display:grid !important
    sobrescrevia o tr.hidden { display: none; }).
    FIX: menu (...) clipado por overflow do card no mobile.
@@ -5509,9 +5036,6 @@ a:focus-visible {
     border: none !important;
   }
   /* Esconde botao 👁 — tap na linha ja abre o detalhe */
-  .page-transacoes .cli-table tbody tr.tx-row .view-transacao {
-    display: none !important;
-  }
   .page-transacoes .cli-table tbody tr.tx-row .cli-ico-btn {
     width: 34px !important;
     height: 34px !important;
@@ -5823,14 +5347,7 @@ tr.tx-row:focus-visible {
   border-top: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
 }
 
-/* Estado de "enviando" pra qualquer botao de submit que esta com
-   form em transito — bloqueio anti duplo-clique aplicado via main.js. */
-.btn.is-submitting,
-button.is-submitting,
-input.is-submitting {
-  cursor: progress !important;
-  opacity: 0.85;
-}
+/* Indicador compartilhado de processamento e envio. */
 .btn-spinner {
   display: inline-block;
   box-sizing: border-box;
@@ -5899,9 +5416,6 @@ input.is-submitting {
   white-space: pre-wrap;
   word-break: break-all;
   color: var(--text);
-}
-.account-pix-preview {
-  margin-top: 4px;
 }
 
 /* ==========================================================================

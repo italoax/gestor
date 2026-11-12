@@ -1,11 +1,12 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { CsrfInput, Icon } from '../../../../src/frontend/components/ui.tsx';
+import { CsrfInput, Icon } from '../../components/ui/primitives.tsx';
 import { PanelStyles } from '../../components/layout/PanelStyles.tsx';
-import { PanelShell, SiteNotice } from '../../components/layout/PanelShell.tsx';
-import { LegacyControllers } from '../../components/legacy/LegacyControllers.tsx';
+import { PanelShell } from '../../components/layout/PanelShell.tsx';
+import { PanelFlashNotice } from '../../components/ui/PanelNotice.tsx';
+import { PanelControllers } from '../../components/layout/PanelControllers.tsx';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
-import { PanelSearch } from '../../../../src/frontend/components/PanelSearch.tsx';
+import { PanelSearch } from '../../components/ui/PanelSearch.tsx';
 
 const configs = {
   planos: {
@@ -371,7 +372,7 @@ export function CatalogScreen({ data }: { data?: any }) {
       <PanelStyles />
       <meta name="csrf-token" content={data.page.csrfToken} />
       <PanelShell data={{ ...data, currentPath: `/${catalog}` }}>
-        <SiteNotice success={data.success} error={data.error} />
+        <PanelFlashNotice success={data.success} error={data.error} />
         <div
           className={`container page-${catalog} ui-catalog`}
           data-react-page={catalog}
@@ -588,7 +589,7 @@ export function CatalogScreen({ data }: { data?: any }) {
           />
         )}
       </PanelShell>
-      <LegacyControllers revision={data} />
+      <PanelControllers revision={data} />
     </>
   );
 }

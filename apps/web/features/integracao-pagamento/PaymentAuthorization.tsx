@@ -2,7 +2,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
-import { showPanelNotice } from '../../../../src/browser/assets/js/ui/panel-feedback.ts';
+import { showPanelNotice } from '../../lib/browser/panel-feedback.ts';
 
 const Authorization = createContext<() => Promise<boolean>>(async () => false);
 

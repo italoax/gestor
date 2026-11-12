@@ -1,6 +1,6 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { requestBackend } from '../../../src/frontend/backendTransport.ts';
+import { requestBackend } from '../../../shared/server/backendTransport.ts';
 import { cache } from 'react';
 
 export const loadClientsPage = cache(async (query: string) => {

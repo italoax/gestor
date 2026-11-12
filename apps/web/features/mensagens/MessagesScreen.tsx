@@ -1,16 +1,16 @@
 'use client';
-import { showPanelNotice } from '../../../../src/browser/assets/js/ui/panel-feedback.ts';
+import { showPanelNotice } from '../../lib/browser/panel-feedback.ts';
 import { useEffect, useState } from 'react';
-import { CsrfInput, Icon } from '../../../../src/frontend/components/ui.tsx';
+import { CsrfInput, Icon } from '../../components/ui/primitives.tsx';
 import { NativePanel } from '../../components/layout/NativePanel.tsx';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
-import { PanelSearch } from '../../../../src/frontend/components/PanelSearch.tsx';
-import { messagePreview } from '../../../../src/services/shared/format.ts';
+import { PanelSearch } from '../../components/ui/PanelSearch.tsx';
+import { messagePreview } from '../../../../shared/format.ts';
 import {
   messageVariables,
   normalizeMessageVariables,
-} from '../../../../src/shared/messageVariables.ts';
+} from '../../../../shared/messageVariables.ts';
 const normalize = (value) =>
   String(value || '')
     .normalize('NFD')

@@ -11,27 +11,21 @@ import {
 import type { Request, Response } from 'express';
 import { CatalogExceptionFilter } from '../../catalogs/catalog.filter.ts';
 import { ClientsAuthGuard } from '../../clients/clients.guard.ts';
-import { TransactionsService } from './transactions.service.ts';
-import { workflowInput, sendWorkflowResponse } from '../workflow.http.ts';
+import { BACKEND_RUNTIME, type BackendRuntime } from '../../runtime.ts';
+import { sendFeatureResponse } from '../workflow.http.ts';
 @Controller()
 @UseFilters(CatalogExceptionFilter)
 @UseGuards(ClientsAuthGuard)
 export class TransactionsController {
   constructor(
-    @Inject(TransactionsService) private readonly service: TransactionsService,
+    @Inject(BACKEND_RUNTIME) private readonly runtime: BackendRuntime,
   ) {}
   @Get('/transacoes')
   async list(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.list(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'transactions', 'list', request, response);
   }
   @Post('/transacoes')
   async change(@Req() request: Request, @Res() response: Response) {
-    sendWorkflowResponse(
-      response,
-      await this.service.change(workflowInput(request, response)),
-    );
+    await sendFeatureResponse(this.runtime, 'transactions', 'change', request, response);
   }
 }

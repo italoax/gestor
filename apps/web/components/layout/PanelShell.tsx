@@ -6,9 +6,8 @@ import {
   useLayoutEffect,
   useState,
 } from 'react';
-import { PanelFlashNotice } from '../ui/PanelFlashNotice.tsx';
 import Link from 'next/link';
-import { Icon, CsrfInput } from '../../../../src/frontend/components/ui.tsx';
+import { Icon, CsrfInput } from '../ui/primitives.tsx';
 import { PanelInteractions } from './PanelInteractions.tsx';
 import { panelShellData } from '../../lib/panelData.ts';
 import { ThemeSelector } from '../ui/ThemeSelector.tsx';
@@ -306,14 +305,4 @@ function PanelFrame({
       />
     </div>
   );
-}
-
-export function SiteNotice({
-  success = [],
-  error = [],
-}: {
-  success?: string[];
-  error?: string[];
-}) {
-  return <PanelFlashNotice success={success} error={error} />;
 }

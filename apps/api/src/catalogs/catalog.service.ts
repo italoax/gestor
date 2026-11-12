@@ -4,7 +4,7 @@ import type { CatalogName } from './catalog.types.ts';
 import {
   toNullableString,
   toNumber,
-} from '../../../../src/services/shared/format.ts';
+} from '../../../../shared/format.ts';
 
 @Injectable()
 export class CatalogService {

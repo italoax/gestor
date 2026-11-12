@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
-import { paymentProviders } from '../../../../src/frontend/paymentProviders.ts';
-import { CsrfInput, Icon } from '../../../../src/frontend/components/ui.tsx';
+import { paymentProviders } from '../../../../shared/paymentProviders.ts';
+import { CsrfInput, Icon } from '../../components/ui/primitives.tsx';
 import { NativePanel } from '../../components/layout/NativePanel.tsx';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import {

@@ -2,7 +2,7 @@ import { build, context, type BuildOptions } from 'esbuild';
 import { statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { projectRoot } from '../../src/config/paths.ts';
+import { projectRoot } from '../../shared/server/paths.ts';
 import { pruneGenerated } from '../lib/prune-generated.mts';
 import { sourceFiles } from '../lib/source-files.mts';
 

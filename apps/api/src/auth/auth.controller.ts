@@ -1,3 +1,4 @@
+import { sendPage } from '../services/web/pageResponse.ts';
 import {
   Controller,
   Get,
@@ -14,8 +15,8 @@ import { CatalogExceptionFilter } from '../catalogs/catalog.filter.ts';
 import {
   PANEL_SESSION_IDLE_MS,
   startSessionSecurity,
-} from '../../../../src/services/auth/sessionSecurity.ts';
-import { TWO_FACTOR_CHALLENGE_MS } from '../../../../src/security/twoFactor.ts';
+} from '../services/auth/sessionSecurity.ts';
+import { TWO_FACTOR_CHALLENGE_MS } from '../security/twoFactor.ts';
 interface AuthRequest extends Request {
   session: Request['session'] & {
     user?: PanelUser;
@@ -47,7 +48,7 @@ export class AuthController {
       Date.now() - challenge.createdAt < TWO_FACTOR_CHALLENGE_MS,
     );
     if (!twoFactorRequired) delete request.session.twoFactorChallenge;
-    return response.render('pages/login', {
+    return sendPage(response, 'pages/login', {
       title: 'Login',
       twoFactorRequired,
     });

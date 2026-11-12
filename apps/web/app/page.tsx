@@ -1,7 +1,7 @@
-import Script from 'next/script';
 import { loadSitePage } from '../lib/siteBackend.ts';
 import { publicAssetUrl } from '../lib/publicAssets.ts';
 import { LandingContent } from '../features/inicio/LandingContent.tsx';
+import { LandingControllers } from '../features/inicio/LandingControllers.tsx';
 
 export const dynamic = 'force-dynamic';
 const title = 'IX Streaming | IPTV e planos de TV online';
@@ -63,11 +63,7 @@ export default async function Page() {
         }}
       />
       <LandingContent data={data} />
-      <Script
-        src={publicAssetUrl('/assets/js/terms-acceptance.js')}
-        strategy="afterInteractive"
-      />
-      <Script src="/assets/js/visual-effects.js" strategy="afterInteractive" />
+      <LandingControllers />
     </>
   );
 }

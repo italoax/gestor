@@ -1,7 +1,7 @@
 'use client';
 import { useEffect } from 'react';
-import { Icon } from '../../../../src/frontend/components/ui.tsx';
-import { installTheme, themeOptions } from '../../../../src/shared/theme.ts';
+import { Icon } from './primitives.tsx';
+import { installTheme, themeOptions } from '../../../../shared/theme.ts';
 
 export function ThemeSelector() {
   useEffect(() => {

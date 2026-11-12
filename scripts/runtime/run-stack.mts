@@ -5,17 +5,17 @@ import { pathToFileURL } from 'node:url';
 import {
   openPublicServer,
   type PublicListener,
-} from '../../src/frontend/publicServer.ts';
-import { projectRoot } from '../../src/config/paths.ts';
-import { startNextFrontend } from '../../src/frontend/serveNext.ts';
-import { createInternalSockets } from '../../src/frontend/internalSockets.ts';
-import { requestInternal } from '../../src/frontend/backendTransport.ts';
-import { safeError } from '../../src/security/safeError.ts';
+} from '../../apps/api/src/http/publicServer.ts';
+import { projectRoot } from '../../shared/server/paths.ts';
+import { startNextFrontend } from '../../apps/api/src/http/serveNext.ts';
+import { createInternalSockets } from '../../apps/api/src/http/internalSockets.ts';
+import { requestInternal } from '../../shared/server/backendTransport.ts';
+import { safeError } from '../../apps/api/src/security/safeError.ts';
 import {
   childProcessResources,
   currentThreadCount,
   accountProcessResources,
-} from '../../src/config/processResources.ts';
+} from '../../apps/api/src/config/processResources.ts';
 
 export async function runStack(listener?: PublicListener) {
   const configuration = dotenv.config({
@@ -74,7 +74,6 @@ export async function runStack(listener?: PublicListener) {
       !explicitLocal && process.env.RUN_AUTOMATIONS === 'true'
         ? 'true'
         : 'false',
-    NEXT_FRONTEND_ENABLED: 'true',
     BACKEND_SOCKET: sockets?.backend,
     WORKER_SOCKET: separateWorker ? sockets?.worker : undefined,
     GESTOR_INLINE_AUTOMATIONS:
@@ -296,12 +295,11 @@ export async function runStack(listener?: PublicListener) {
           : 'Inicialização: iniciando o backend de desenvolvimento.',
     );
     if (development) {
-      await import('../build/build-react.mts');
-      await import('../build/build-browser.mts');
-      launch('Assets TypeScript', [
+      await import('../build/build-assets.mts');
+      launch('CSS e PWA', [
         '--import',
         'tsx',
-        'scripts/build/build-browser.mts',
+        'scripts/build/build-assets.mts',
         '--watch',
       ]);
     } else await import('../build/verify-build.mts');

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { CsrfInput, Icon } from '../../../../src/frontend/components/ui.tsx';
+import { CsrfInput, Icon } from '../../components/ui/primitives.tsx';
 import { SchedulerStatus } from '../../components/layout/SchedulerStatus.tsx';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
 
@@ -50,7 +50,6 @@ function Recover({ rule, token }) {
       <button
         className="btn btn-muted"
         type="submit"
-        data-loading-text="Recuperando..."
       >
         Recuperar pendentes
       </button>

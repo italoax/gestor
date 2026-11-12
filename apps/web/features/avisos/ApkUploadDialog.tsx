@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Icon } from '../../../../src/frontend/components/ui.tsx';
-import { MAX_APK_BYTES, type ApkDownload } from '../../../../src/shared/apkDownloads.ts';
+import { Icon } from '../../components/ui/primitives.tsx';
+import { MAX_APK_BYTES, type ApkDownload } from '../../../../shared/apkDownloads.ts';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import { formatApkSize } from './apkFormat.ts';
 

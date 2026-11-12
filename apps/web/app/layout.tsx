@@ -1,8 +1,8 @@
 import { headers } from 'next/headers';
-import { themeBootstrapSource } from '../../../src/shared/theme.ts';
+import { themeBootstrapSource } from '../../../shared/theme.ts';
 import { PwaProvider } from '../components/pwa/PwaProvider.tsx';
 import { publicAssetUrl } from '../lib/publicAssets.ts';
-import { isLegalPage } from '../../../src/frontend/pageRoutes.ts';
+import { isLegalPage } from '../../../shared/pageRoutes.ts';
 
 export const metadata = {
   title: 'Gestor IXTV',
