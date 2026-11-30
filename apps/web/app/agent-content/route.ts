@@ -8,6 +8,7 @@ IX Streaming oferece planos de TV online. Consulte a página inicial para ver os
 - Sobre a empresa: https://ixstreaming.com.br/sobre
 - E-mail: suporte@ixstreaming.com.br
 - WhatsApp: https://ixstreaming.com.br/#atendimento
+- Atendimento online; a empresa não tem endereço comercial para atendimento presencial.
 
 ## Informações legais
 

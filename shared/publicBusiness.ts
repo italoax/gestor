@@ -22,6 +22,9 @@ export function publicOrganizationSchema() {
     '@id': `${publicSiteUrl}/#organization`,
     name: supplier.name || 'IX Streaming',
     alternateName: 'IX TV',
+    description: supplier.address
+      ? 'Planos mensais de TV online com atendimento pelos canais informados no site.'
+      : 'Planos mensais de TV online com atendimento pelos canais digitais informados no site. A empresa não tem endereço comercial para atendimento presencial.',
     url: `${publicSiteUrl}/`,
     logo: `${publicSiteUrl}/assets/images/ixlogo.png`,
     email: supportEmail,
