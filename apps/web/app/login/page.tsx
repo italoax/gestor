@@ -8,7 +8,7 @@ export default async function LoginPage() {
   const data = await loadSitePage();
   return (
     <>
-      <PanelStyles />
+      <PanelStyles scope="login" />
       <LoginScreen data={data} />
     </>
   );

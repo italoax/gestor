@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useId, useRef } from 'react';
+import { captureDialogReturnFocus, restoreDialogReturnFocus } from '../../lib/browser/dialog-focus.ts';
 
 export function NativeDialog({
   title,
@@ -8,6 +9,7 @@ export function NativeDialog({
   onClose,
   width = 600,
   className = '',
+  returnFocus,
 }: {
   title?: React.ReactNode;
   children?: React.ReactNode;
@@ -15,6 +17,7 @@ export function NativeDialog({
   onClose?: (...args: any[]) => any;
   width?: number | string;
   className?: string;
+  returnFocus?: HTMLElement | null;
 }) {
   const dialog = useRef(null);
   const titleId = useId();
@@ -26,7 +29,7 @@ export function NativeDialog({
   }, [onClose]);
   useEffect(() => {
     const element = dialog.current;
-    const trigger = document.activeElement as HTMLElement;
+    const trigger = captureDialogReturnFocus(returnFocus || document.activeElement);
     element.showModal();
     document.body.classList.add('modal-open');
     document.documentElement.classList.add('modal-open');
@@ -40,9 +43,9 @@ export function NativeDialog({
         document.body.classList.remove('modal-open');
         document.documentElement.classList.remove('modal-open');
       }
-      if (trigger?.isConnected) trigger.focus();
+      restoreDialogReturnFocus(trigger);
     };
-  }, []);
+  }, [returnFocus]);
   return (
     <dialog
       ref={dialog}

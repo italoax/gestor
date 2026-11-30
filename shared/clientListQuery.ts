@@ -28,6 +28,11 @@ export function clientListQuery(
         );
   const filters = readClientFilters(params.toString());
   const clean = new URLSearchParams(writeClientFilters(filters));
+  const rawClientId = params.get('cliente') || '';
+  const clientId = /^[1-9]\d*$/.test(rawClientId) && Number.isSafeInteger(Number(rawClientId))
+    ? Number(rawClientId)
+    : null;
+  if (clientId) clean.set('cliente', String(clientId));
   const positive = (value: string, fallback: number) =>
     Number.isSafeInteger(Number(value)) && Number(value) > 0
       ? Number(value)
@@ -47,7 +52,7 @@ export function clientListQuery(
   if (column !== 'status') clean.set('ordenar', column);
   if (direction !== 'desc') clean.set('direcao', direction);
   clean.sort();
-  return { filters, page, size, column, direction, query: clean.toString() };
+  return { filters, clientId, page, size, column, direction, query: clean.toString() };
 }
 
 export function clientListPageUrl(query: string, page: number) {

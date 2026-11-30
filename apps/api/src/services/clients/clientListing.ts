@@ -20,6 +20,10 @@ export function clientListing(
     today,
   };
   const conditions = ['c.user_id = :userId', 'c.arquivado = :arq'];
+  if (listing.clientId) {
+    conditions.push('c.id = :clientId');
+    params.clientId = listing.clientId;
+  }
   conditions.push(testes ? "c.status = 'Teste'" : "COALESCE(c.status, 'Ativo') <> 'Teste'");
   const activeStatus = testes ? 'Teste' : 'Ativo';
   const expiration = "TIMESTAMP(c.vencimento, COALESCE(NULLIF(c.hora_vencimento, ''), '23:59:00'))";

@@ -9,6 +9,7 @@ import { formatMoney } from '../../../../shared/format.ts';
 import { NativePanel } from '../../components/layout/NativePanel.tsx';
 import { GeographyMap, SeriesChart } from './DashboardCharts.tsx';
 import { DashboardAttention } from './DashboardAttention.tsx';
+import { DashboardUpcoming } from './DashboardUpcoming.tsx';
 import { publicAssetUrl } from '../../lib/publicAssets.ts';
 
 const width = (value) => `${Math.max(0, Math.min(100, Number(value) || 0))}%`;
@@ -18,12 +19,14 @@ function Distribution({
   money = false,
   empty,
   icon = 'chart',
+  context,
 }: {
   title?: React.ReactNode;
   items?: any;
   money?: boolean;
   empty?: any;
   icon?: string;
+  context?: string;
 }) {
   return (
     <div className="dist-card dash-motion-card" data-dash-reveal>
@@ -43,6 +46,7 @@ function Distribution({
           </strong>
         </span>
       </div>
+      {context && <p className="dash-period-context">{context}</p>}
       {items.length ? (
         <div className="bar-list">
           {items.map((item, index) => (
@@ -61,13 +65,21 @@ function Distribution({
           ))}
         </div>
       ) : (
-        <div className="dist-empty tall">{empty}</div>
+        <div className="dist-empty tall">
+          {empty}
+          <Link href={money ? '/transacoes' : '/clientes'} prefetch={false}>
+            {money ? 'Consultar transações' : 'Consultar clientes'}
+          </Link>
+        </div>
       )}
     </div>
   );
 }
 export function DashboardScreen({ data }: { data?: any }) {
   const { stats, acessos, chart, performance } = data;
+  const period = data.periodo === 'mes' ? 'neste mês' : data.periodo === 'anterior' ? 'no mês anterior' : 'em todos os períodos';
+  const clientPeriod = `Clientes com vencimento ${period}`;
+  const paymentPeriod = `Pagamentos recebidos ${period}`;
   const dashboard = useRef<HTMLDivElement>(null);
   useDashboardMotion(dashboard);
   return (
@@ -83,6 +95,7 @@ export function DashboardScreen({ data }: { data?: any }) {
         ref={dashboard}
       >
         <DashboardAttention data={data.attention} />
+        <DashboardUpcoming items={data.proximos} />
         <div className="ui-summary ui-summary-4">
           {[
             [
@@ -139,14 +152,89 @@ export function DashboardScreen({ data }: { data?: any }) {
             </Link>
           ))}
         </div>
+        <section className="dash-section">
+          <h2 className="dash-section-title">
+            <Icon name="money" /> Resumo financeiro
+          </h2>
+          <div className="rc-grid">
+            {[
+              ['Hoje', 'hoje'],
+              ['Mês atual até hoje', 'mes'],
+              ['Mês anterior completo', 'mesAnterior'],
+            ].map(([label, key]) => (
+              <div
+                className="rc-card dash-motion-card"
+                key={key}
+                data-dash-reveal
+              >
+                <div className="rc-head">
+                  <Icon name="money" /> {label}
+                </div>
+                {[
+                  ['receita', 'Recebido'],
+                  ['custo', 'Custo'],
+                  ['lucro', 'Lucro'],
+                ].map(([field, title]) => (
+                  <div
+                    className={`rc-row ${field === 'lucro' ? 'total' : ''}`}
+                    key={field}
+                  >
+                    <span>{title}</span>
+                    <strong
+                      data-dash-number
+                      data-value-tone={
+                        field === 'custo' ||
+                        Number(stats.receitaCusto[key][field]) < 0
+                          ? 'negative'
+                          : 'positive'
+                      }
+                    >
+                      {formatMoney(stats.receitaCusto[key][field])}
+                    </strong>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        <div className="dash-financial-context">
+          <p><strong>Projeção do mês: {formatMoney(stats.financeiro.projecao)}</strong><span>Estimativa baseada no recebido até hoje.</span></p>
+          <p>{Number(stats.financeiro.recebidoMesAnterior) > 0 ? <><strong className={stats.financeiro.variacaoMes >= 0 ? 'pos' : 'neg'}>{stats.financeiro.variacaoMes}%</strong><span>Mês atual até hoje comparado ao mês anterior completo.</span></> : <span>Sem recebimentos no mês anterior para comparar.</span>}</p>
+        </div>
+        </section>
+        <details className="dash-analysis">
+          <summary><Icon name="clock" /><span>Resumo de vencimentos<small>Acesso principal de clientes ativos e inativos</small></span></summary>
+          <div className="venc-grid">
+            {[
+              ['Vence Hoje', 'hoje', 'yellow'],
+              ['Vence Amanhã', 'amanha', 'blue'],
+              ['Venceu Ontem', 'ontem', 'red'],
+            ].map(([label, key, color]) => (
+              <Link
+                className={`venc-card accent-${color} dash-action-link dash-motion-card`}
+                data-dash-reveal
+                key={key}
+                href={`/clientes?vencimento=${key}`}
+                prefetch={false}
+                aria-label={`${label}: ${stats.vencimentos[key].total} clientes. Ver clientes.`}
+              >
+                <span className="venc-label">
+                  <Icon name="calendar" /> {label}
+                </span>
+                <strong className="venc-value" data-dash-number>
+                  {stats.vencimentos[key].total}
+                </strong>
+                <small>{formatMoney(stats.vencimentos[key].valor)}</small>
+                <span className="dash-action-hint">
+                  Ver clientes <span aria-hidden="true">→</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </details>
         {acessos && (
-          <section className="dash-access dash-motion-card" data-dash-reveal>
-            <div className="dash-access-heading">
-              <h3>
-                <Icon name="server" /> Acessos por servidor
-              </h3>
-              <span>Clientes não arquivados</span>
-            </div>
+          <details className="dash-analysis">
+            <summary><Icon name="server" /><span>Acessos por servidor<small>Clientes, acessos principais e adicionais</small></span></summary>
+          <section className="dash-access">
             <div className="dash-access-overview">
               <div className="dash-access-main">
                 <span>Clientes cadastrados</span>
@@ -208,142 +296,10 @@ export function DashboardScreen({ data }: { data?: any }) {
               vencimento.
             </p>
           </section>
+          </details>
         )}
-        <section className="dash-section">
-          <h3 className="dash-section-title">
-            <Icon name="money" /> Receita x Custo
-          </h3>
-          <div className="rc-grid">
-            {[
-              ['Hoje', 'hoje'],
-              ['Mensal', 'mes'],
-              ['Mês Anterior', 'mesAnterior'],
-            ].map(([label, key]) => (
-              <div
-                className="rc-card dash-motion-card"
-                key={key}
-                data-dash-reveal
-              >
-                <div className="rc-head">
-                  <Icon name="money" /> {label}
-                </div>
-                {[
-                  ['receita', '↗ Receita'],
-                  ['custo', '↘ Custo'],
-                  ['lucro', '↗ Lucro'],
-                ].map(([field, title]) => (
-                  <div
-                    className={`rc-row ${field === 'lucro' ? 'total' : ''}`}
-                    key={field}
-                  >
-                    <span>{title}</span>
-                    <strong
-                      data-dash-number
-                      data-value-tone={
-                        field === 'custo' ||
-                        Number(stats.receitaCusto[key][field]) < 0
-                          ? 'negative'
-                          : 'positive'
-                      }
-                    >
-                      {formatMoney(stats.receitaCusto[key][field])}
-                    </strong>
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        </section>
-        <section className="dash-section">
-          <h3 className="dash-section-title">
-            <Icon name="clock" /> Vencimentos
-          </h3>
-          <div className="venc-grid">
-            {[
-              ['Vence Hoje', 'hoje', 'yellow'],
-              ['Vence Amanhã', 'amanha', 'blue'],
-              ['Venceu Ontem', 'ontem', 'red'],
-            ].map(([label, key, color]) => (
-              <Link
-                className={`venc-card accent-${color} dash-action-link dash-motion-card`}
-                data-dash-reveal
-                key={key}
-                href={`/clientes?vencimento=${key}`}
-                prefetch={false}
-                aria-label={`${label}: ${stats.vencimentos[key].total} clientes. Ver clientes.`}
-              >
-                <span className="venc-label">
-                  <Icon name="calendar" /> {label}
-                </span>
-                <strong className="venc-value" data-dash-number>
-                  {stats.vencimentos[key].total}
-                </strong>
-                <small>{formatMoney(stats.vencimentos[key].valor)}</small>
-                <span className="dash-action-hint">
-                  Ver clientes <span aria-hidden="true">→</span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-        <section className="dash-section">
-          <h3 className="dash-section-title">
-            <Icon name="money" /> Financeiro
-          </h3>
-          <div className="fin-grid">
-            {[
-              ['Recebido Hoje', 'recebidoHoje'],
-              ['Recebido no Mês', 'recebidoMes'],
-              ['Mês Anterior', 'recebidoMesAnterior'],
-              ['Projeção Mensal', 'projecao'],
-            ].map(([label, key]) => (
-              <div
-                className="fin-card dash-motion-card"
-                key={key}
-                data-dash-reveal
-              >
-                <span className="fin-label">
-                  <Icon name={key === 'projecao' ? 'chart' : 'money'} />
-                  {label}
-                </span>
-                <strong
-                  className="fin-value"
-                  data-dash-number
-                  data-value-tone={
-                    Number(stats.financeiro[key]) < 0
-                      ? 'negative'
-                      : key === 'projecao'
-                        ? 'info'
-                        : 'positive'
-                  }
-                >
-                  {formatMoney(stats.financeiro[key])}
-                </strong>
-                {key === 'recebidoMes' && (
-                  <small
-                    className={
-                      stats.financeiro.variacaoMes >= 0 ? 'pos' : 'neg'
-                    }
-                  >
-                    <Icon
-                      name={
-                        stats.financeiro.variacaoMes >= 0 ? 'growth' : 'decline'
-                      }
-                    />
-                    {stats.financeiro.variacaoMes}% vs mês anterior
-                  </small>
-                )}
-                {key === 'projecao' && (
-                  <small className="muted">Baseada no recebido até hoje</small>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-        <section className="dash-section">
-          <h3 className="dash-section-title">
-            <Icon name="chart" /> Gráficos
-          </h3>
+        <details className="dash-analysis">
+          <summary><Icon name="chart" /><span>Gráficos do mês atual<small>Faturamento, custo, lucro e novos clientes por dia</small></span></summary>
           <div className="chart-grid">
             <div className="chart-card dash-motion-card" data-dash-reveal>
               <div className="chart-head">
@@ -394,18 +350,19 @@ export function DashboardScreen({ data }: { data?: any }) {
               />
             </div>
           </div>
-        </section>
-        <section className="dash-section dist-section">
+        </details>
+        <details id="dashboard-distribution" className="dash-analysis dist-section" open={Boolean(data.distributionExpanded || data.periodo !== 'todos')}>
+          <summary><Icon name="package" /><span>Distribuição de clientes e pagamentos<small>Aplicativos, planos, regiões e resultados por servidor</small></span></summary>
           <div className="dist-section-head">
-            <h3 className="dash-section-title">
-              <Icon name="package" /> Distribuição
-            </h3>
-            <form method="get" action="/dashboard" className="dist-period">
-              <span className="dist-period-label">⛛ Período</span>
+            <p className="dash-period-help" id="dash-period-help">Este filtro altera apenas a distribuição. Os resumos e gráficos acima mantêm seus próprios períodos.</p>
+            <form method="get" action="/dashboard#dashboard-distribution" className="dist-period">
+              <input type="hidden" name="distribuicao" value="aberta" />
+              <label className="dist-period-label" htmlFor="dash-distribution-period">Período da distribuição</label>
               <select
+                id="dash-distribution-period"
                 name="periodo"
+                aria-describedby="dash-period-help"
                 defaultValue={data.periodo}
-                aria-label="Período"
                 onChange={(event) => event.currentTarget.form.requestSubmit()}
               >
                 <option value="mes">Este Mês</option>
@@ -417,18 +374,21 @@ export function DashboardScreen({ data }: { data?: any }) {
           <div className="dist-grid">
             <Distribution
               title="Top Aplicativos"
+              context={clientPeriod}
               icon="phone"
               items={data.topAplicativos}
               empty="Sem dados de aplicativos"
             />
             <Distribution
               title="Top Dispositivos"
+              context={clientPeriod}
               icon="monitor"
               items={data.topDispositivos}
               empty="Sem dados de dispositivos"
             />
             <Distribution
               title="Formas de Pagamento"
+              context={paymentPeriod}
               icon="card"
               items={data.formasPagamento}
               money
@@ -436,6 +396,7 @@ export function DashboardScreen({ data }: { data?: any }) {
             />
             <Distribution
               title="Distribuição de Planos"
+              context={clientPeriod}
               icon="package"
               items={data.planosDist}
               empty="Sem dados de planos"
@@ -454,15 +415,16 @@ export function DashboardScreen({ data }: { data?: any }) {
                   clientes
                 </span>
               </div>
+              <p className="dash-period-context">{paymentPeriod}</p>
               {performance.itens.length ? (
                 <>
-                  <div className="perf-cards">
+                  <div className="dash-performance-totals">
                     {[
                       ['Faturamento', 'faturamento', 'fat'],
                       ['Custo', 'custo', 'cost'],
                       ['Lucro', 'lucro', 'profit'],
                     ].map(([label, key, color]) => (
-                      <div className={`perf-card ${color}`} key={key}>
+                      <div className={`dash-performance-total ${color}`} key={key}>
                         <span>{label}</span>
                         <strong
                           data-value-tone={
@@ -523,44 +485,15 @@ export function DashboardScreen({ data }: { data?: any }) {
             </div>
             <Distribution
               title="Top Indicações"
+              context={clientPeriod}
               icon="users"
               items={data.indicacoes}
               empty="Nenhuma indicação registrada"
             />
-            <GeographyMap kind="estados" data={data.estados} />
-            <GeographyMap kind="paises" data={data.paises} />
-            <div className="dist-card span-2 dash-motion-card" data-dash-reveal>
-              <div className="dist-head">
-                <Icon name="clock" /> Próximos vencimentos
-              </div>
-              {data.proximos.length ? (
-                <div className="dist-list">
-                  {data.proximos.map((item) => (
-                    <Link
-                      key={item.id}
-                      className="dist-row link"
-                      href={`/clientes?busca=${encodeURIComponent(item.nome)}`}
-                      prefetch={false}
-                    >
-                      <span>{item.nome}</span>
-                      <span
-                        className={`dash-pill ${Number(item.dias) <= 1 ? 'today' : ''}`}
-                      >
-                        {Number(item.dias) === 0
-                          ? 'Hoje'
-                          : Number(item.dias) === 1
-                            ? 'Amanhã'
-                            : `em ${item.dias} dias`}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <div className="dist-empty">Nenhum vencimento futuro</div>
-              )}
-            </div>
+            <GeographyMap kind="estados" data={data.estados} periodLabel={clientPeriod} />
+            <GeographyMap kind="paises" data={data.paises} periodLabel={clientPeriod} />
           </div>
-        </section>
+        </details>
       </div>
     </NativePanel>
   );

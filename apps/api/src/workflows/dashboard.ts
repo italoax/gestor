@@ -63,6 +63,7 @@ export function createDashboardWorkflow({
             return reply.render('pages/dashboard', {
               ...cached.payload,
               attention,
+              distributionExpanded: input.query.distribuicao === 'aberta',
             });
           }
           const year = Number(today.slice(0, 4));
@@ -132,7 +133,7 @@ export function createDashboardWorkflow({
               { userId },
             ),
             queryRows(
-              `SELECT id, nome, telefone, vencimento, plano, valor, DATEDIFF(vencimento, :today) AS dias
+              `SELECT id, nome, telefone, vencimento, plano, valor, COALESCE(status, 'Ativo') AS status, DATEDIFF(vencimento, :today) AS dias
            FROM clientes WHERE user_id = :userId AND arquivado = 0 AND COALESCE(status, 'Ativo') <> 'Teste' AND vencimento >= :today
           ORDER BY vencimento ASC, nome ASC LIMIT 8`,
               { userId, today },
@@ -503,7 +504,10 @@ export function createDashboardWorkflow({
               payload,
             });
           }
-          reply.render('pages/dashboard', payload);
+          reply.render('pages/dashboard', {
+            ...payload,
+            distributionExpanded: input.query.distribuicao === 'aberta',
+          });
         } catch (error) {
           raiseWorkflowError(error);
         }

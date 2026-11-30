@@ -1,6 +1,7 @@
 'use client';
 import { startTransition, useEffect, useRef, useState } from 'react';
 import { formatMoney } from '../../../../shared/format.ts';
+import { DashboardIcon as Icon } from './DashboardMotion.tsx';
 
 export function SeriesChart({
   title,
@@ -14,11 +15,28 @@ export function SeriesChart({
   money?: boolean;
 }) {
   const [active, setActive] = useState(null);
+  const chart = useRef<SVGSVGElement>(null);
+  const [width, setWidth] = useState(700);
+  useEffect(() => {
+    if (!chart.current || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0) setWidth(entry.contentRect.width);
+    });
+    observer.observe(chart.current);
+    return () => observer.disconnect();
+  }, [labels.length]);
   const values = series.flatMap((item) => item.values);
   const min = Math.min(0, ...values),
     max = Math.max(1, ...values),
     range = max - min;
-  const x = (index) => 50 + (index * 600) / Math.max(1, labels.length - 1);
+  const left = Math.max(50, String(Math.round(Math.max(Math.abs(min), Math.abs(max)))).length * 9 + 12);
+  const plotWidth = Math.max(1, width - left - 24);
+  const x = (index) => left + (index * plotWidth) / Math.max(1, labels.length - 1);
+  const labelStep = Math.max(1, Math.ceil((labels.length - 1) / (width < 480 ? 3 : 7)));
+  const yTicks = [...new Set([0, 1, 2, 3, 4].map((step) => {
+    const value = min + (range * step) / 4;
+    return money ? value : Math.round(value);
+  }))];
   const y = (value) => 220 - ((Number(value || 0) - min) / range) * 190;
   const format = (value) => (money ? formatMoney(value) : String(value));
   return (
@@ -28,27 +46,27 @@ export function SeriesChart({
       ) : (
         <>
           <svg
-            viewBox="0 0 700 260"
+            ref={chart}
+            viewBox={`0 0 ${width} 260`}
             role="img"
             aria-label={String(title)}
             className="native-chart"
           >
-            {[0, 1, 2, 3, 4].map((step) => {
-              const value = min + (range * step) / 4;
+            {yTicks.map((value) => {
               return (
-                <g key={step}>
+                <g key={value}>
                   <line
-                    x1="50"
-                    x2="650"
+                    x1={left}
+                    x2={width - 24}
                     y1={y(value)}
                     y2={y(value)}
                     stroke="var(--chart-grid)"
                   />
                   <text
-                    x="44"
+                    x={left - 8}
                     y={y(value) + 4}
                     textAnchor="end"
-                    fontSize="11"
+                    fontSize="14"
                     fill="var(--muted)"
                   >
                     {Math.round(value)}
@@ -88,12 +106,12 @@ export function SeriesChart({
               <g key={index}>
                 {(index === 0 ||
                   index === labels.length - 1 ||
-                  index % Math.ceil(labels.length / 8) === 0) && (
+                  index % labelStep === 0) && (
                   <text
                     x={x(index)}
                     y="246"
                     textAnchor="middle"
-                    fontSize="11"
+                    fontSize="14"
                     fill="var(--muted)"
                   >
                     {label}
@@ -102,10 +120,10 @@ export function SeriesChart({
                 <rect
                   x={
                     x(index) -
-                    Math.max(10, 300 / Math.max(1, labels.length - 1))
+                    Math.max(10, plotWidth / 2 / Math.max(1, labels.length - 1))
                   }
                   y="15"
-                  width={Math.max(20, 600 / Math.max(1, labels.length - 1))}
+                  width={Math.max(20, plotWidth / Math.max(1, labels.length - 1))}
                   height="210"
                   fill="transparent"
                   onPointerEnter={() => setActive(index)}
@@ -159,7 +177,7 @@ export function SeriesChart({
 function heat(ratio) {
   return `color-mix(in srgb, var(--chart-map-high) ${20 + Math.max(0, Math.min(1, ratio)) * 80}%, var(--chart-map-low))`;
 }
-export function GeographyMap({ data, kind }: { data?: any; kind?: any }) {
+export function GeographyMap({ data, kind, periodLabel }: { data?: any; kind?: any; periodLabel?: string }) {
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState(null),
     [failed, setFailed] = useState(false);
@@ -208,15 +226,15 @@ export function GeographyMap({ data, kind }: { data?: any; kind?: any }) {
       ref={container}
     >
       <div className="dist-head spread">
-        <span>
-          {kind === 'estados'
-            ? '📍 Clientes por Estado'
-            : '🌐 Clientes por País'}
+        <span className="dash-distribution-title">
+          <Icon name="users" />
+          {kind === 'estados' ? 'Clientes por estado' : 'Clientes por país'}
         </span>
         <span className="dist-total">
           Total: <strong>{data.total}</strong>
         </span>
       </div>
+      <p className="dash-period-context">{periodLabel && <>{periodLabel}. </>}Região estimada pelo telefone.</p>
       <div className="map-layout">
         <div className="map-legend">
           <span>{Math.max(0, ...Object.values(counts))}</span>

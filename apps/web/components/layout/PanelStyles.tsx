@@ -1,13 +1,14 @@
 import { publicAssetUrl } from '../../lib/publicAssets.ts';
 
-export function PanelStyles() {
-  const styles = [
-    'style',
-    'panel-base',
-    'modals',
-    'panel-ui',
-    'visual-effects',
-  ].map((name) => (
+export function PanelStyles({
+  scope = 'panel',
+}: {
+  scope?: 'panel' | 'login';
+} = {}) {
+  const sheets = scope === 'login'
+    ? ['style']
+    : ['style', 'panel-base', 'modals', 'panel-ui', 'visual-effects'];
+  const styles = sheets.map((name) => (
     <link
       key={name}
       rel="stylesheet"

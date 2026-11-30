@@ -7,7 +7,7 @@ export function ClientHistory({
   client,
   onClose,
 }: {
-  client: { id: string; name: string };
+  client: { id: string; name: string; returnFocus?: HTMLElement | null };
   onClose: () => void;
 }) {
   const [state, setState] = useState({ loading: true, error: '', data: null });
@@ -49,6 +49,7 @@ export function ClientHistory({
     <NativeDialog
       title={`Histórico de ${client.name}`}
       onClose={onClose}
+      returnFocus={client.returnFocus}
       width={720}
       className="client-history-dialog"
     >

@@ -511,7 +511,7 @@ html.fx-paused {
     .ui-summary > div,
     .stat-icon
   ) {
-  transition: none !important;
+  transition-property: color, background-color, border-color, opacity !important;
 }
 .fx-paused .fx-pending {
   opacity: 1;
@@ -520,6 +520,10 @@ html.fx-paused {
   :is(.plan, .offer-option, .button, .ui-summary > div, .whatsapp-float) {
   translate: none !important;
 }
+.fx-paused :is(.offer-device, .stat-icon) {
+  rotate: none !important;
+  scale: none !important;
+}
 @media (prefers-reduced-motion: reduce) {
   html:has(.site-effects, .page-app) {
     scroll-behavior: auto !important;
@@ -527,9 +531,19 @@ html.fx-paused {
   :is(.site-effects, .page-app) *,
   :is(.site-effects, .page-app) *::before,
   :is(.site-effects, .page-app) *::after {
-    animation: none !important;
-    transition: none !important;
+    transition-property: color, background-color, border-color, opacity !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
+  }
+  :is(.site-effects, .page-app)
+    :is(.fx-backdrop span, .fx-enter, .hero h1 em, .faq-list details p),
+  .site-effects .button::after,
+  .page-app .topbar-chip.is-on .wa-dot,
+  .page-app .topbar-chip.is-on .wa-dot::after {
+    animation: none !important;
+  }
+  .page-app .topbar-chip.is-on .wa-dot::after {
+    opacity: 0;
   }
   .fx-pending {
     opacity: 1;
@@ -537,5 +551,9 @@ html.fx-paused {
   :is(.site-effects, .page-app)
     :is(.plan, .offer-option, .button, .ui-summary > div, .whatsapp-float) {
     translate: none !important;
+  }
+  :is(.site-effects, .page-app) :is(.offer-device, .stat-icon) {
+    rotate: none !important;
+    scale: none !important;
   }
 }

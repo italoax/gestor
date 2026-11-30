@@ -1,3 +1,5 @@
+import { captureDialogReturnFocus, restoreDialogReturnFocus } from './dialog-focus.ts';
+
 export function initModals({ on }) {
   const focusableSelector =
     'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -74,13 +76,18 @@ export function initModals({ on }) {
   });
 
   const setModalState = (modal, isOpen, triggerSelector = null) => {
-    if (!modal) return;
+    if (!modal || (!isOpen && !modal.classList.contains('open'))) return;
     if (isOpen) {
       const wasOpen = modal.classList.contains('open');
       modalStack = modalStack.filter((item) => item !== modal);
       modalStack.push(modal);
-      if (!triggerSelector && document.activeElement instanceof HTMLElement) {
-        modal._lastFocusedEl = document.activeElement;
+      if (!wasOpen) {
+        const active = document.activeElement;
+        const trigger = triggerSelector && !active?.matches(triggerSelector)
+          ? document.querySelector(triggerSelector)
+          : active;
+        modal._lastFocusedEl = captureDialogReturnFocus(trigger);
+        delete modal.dataset.lastTrigger;
       }
       // Fecha o teclado da pesquisa antes de transferir o foco ao modal.
       if (
@@ -92,7 +99,6 @@ export function initModals({ on }) {
       modal.classList.add('open');
       modal.setAttribute('aria-hidden', 'false');
       modal.removeAttribute('inert');
-      if (triggerSelector) modal.dataset.lastTrigger = triggerSelector;
       syncModalUiState();
       const body = modal.querySelector('.modal-body') as HTMLElement;
       if (body && !wasOpen) body.scrollTop = 0;
@@ -117,17 +123,10 @@ export function initModals({ on }) {
           previous && remainingModal.contains(previous)
             ? previous
             : (remainingModal.querySelector(focusableSelector) as HTMLElement);
-        if (target) target.focus({ preventScroll: true });
-      } else if (modal.dataset.lastTrigger) {
-        const el = document.querySelector(
-          modal.dataset.lastTrigger,
-        ) as HTMLElement;
-        if (el) el.focus({ preventScroll: true });
-      } else if (
-        modal._lastFocusedEl &&
-        typeof modal._lastFocusedEl.focus === 'function'
-      ) {
-        modal._lastFocusedEl.focus({ preventScroll: true });
+        restoreDialogReturnFocus(target, remainingModal.querySelector('.modal'));
+      } else {
+        restoreDialogReturnFocus(modal._lastFocusedEl);
+        modal._lastFocusedEl = null;
       }
     }
   };

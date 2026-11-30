@@ -5,6 +5,9 @@
   justify-content: flex-end;
   gap: 12px;
 }
+.client-selection-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-block: 16px; padding-block: 12px; border-block: 1px solid var(--border); font-size: 14px; }
+.client-selection-notice p { margin: 0; }
+.client-selection-notice a { display: inline-flex; align-items: center; min-height: 44px; }
 .cli-table-foot:has(.client-pagination) {
   display: flex;
   flex-wrap: wrap;
@@ -115,16 +118,20 @@
 .client-bulk-dialog .modal-footer .btn {
   min-height: 44px;
 }
-.client-row-select {
+.client-row-select,
+.client-select-all {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 44px;
   min-height: 44px;
   cursor: pointer;
 }
 .client-row-select-label {
   display: none;
 }
-.client-row-select .cli-check {
+.client-row-select .cli-check,
+.client-select-all .cli-check {
   flex-shrink: 0;
   width: 20px;
   height: 20px;
@@ -132,7 +139,8 @@
   accent-color: var(--primary);
 }
 .client-bulk-bar button:focus-visible,
-.client-row-select input:focus-visible {
+.client-row-select input:focus-visible,
+.client-select-all input:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
 }
@@ -212,9 +220,9 @@
 .client-form-error-summary {
   padding: 14px 16px;
   margin-bottom: 16px;
-  border: 1px solid #ef444450;
+  border: 1px solid color-mix(in srgb, var(--danger) 32%, transparent);
   border-radius: 10px;
-  background: #ef444408;
+  background: color-mix(in srgb, var(--danger) 3%, var(--surface));
   font-size: 13px;
 }
 .client-form-error-summary ul {
@@ -324,6 +332,18 @@
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
+.page-app .page-clientes .cli-table .cli-ico-btn {
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+}
+.page-app .page-clientes .cli-react-sort {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
 .page-app
   .page-clientes
   .cli-ico-btn:is(.open-payment, .open-multi-payment)
@@ -338,7 +358,7 @@
     padding-inline: 16px;
   }
   .page-app .page-clientes .table-clientes thead th {
-    padding-block: 14px;
+    padding-block: 4px;
   }
   .page-app .page-clientes .table-clientes tbody td {
     padding-block: 14px;

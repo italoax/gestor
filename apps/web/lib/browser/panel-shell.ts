@@ -5,6 +5,7 @@ import {
 } from './whatsapp-indicator.ts';
 import { initReleaseNotice } from './release-notice.ts';
 import { initSessionActivity } from './session-activity.ts';
+import { initMobileSidebar } from './mobile-sidebar.ts';
 import {
   confirmElementAction,
   confirmPanelAction,
@@ -211,31 +212,7 @@ export function initPanelShell() {
     localStorage.removeItem('gestor-sidebar');
   } catch (e) {}
 
-  // Menu lateral no mobile (overlay)
-  var menuButtons = document.querySelectorAll(
-    '[data-sidebar-mobile]',
-  ) as NodeListOf<HTMLElement>;
-  var backdrop = document.querySelector(
-    '[data-sidebar-backdrop]',
-  ) as HTMLElement;
-  function setMobileMenu(open) {
-    if (shell) shell.classList.toggle('sidebar-open', open);
-    menuButtons.forEach(function (button) {
-      button.setAttribute('aria-expanded', String(open));
-    });
-  }
-  function closeMobile() {
-    setMobileMenu(false);
-  }
-  menuButtons.forEach(function (button) {
-    on(button, 'click', function () {
-      if (shell) setMobileMenu(!shell.classList.contains('sidebar-open'));
-    });
-  });
-  if (backdrop) on(backdrop, 'click', closeMobile);
-  on(document, 'keydown', function (event) {
-    if (event.key === 'Escape') closeMobile();
-  });
+  const closeMobile = initMobileSidebar(shell, lifecycle.signal);
   function updateDock(event?: Event & { detail?: { url?: string } }) {
     closeMobile();
     var path = event?.detail?.url

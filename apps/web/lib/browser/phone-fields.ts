@@ -254,7 +254,10 @@ export function initPhoneFields({ on }) {
     const input = box.querySelector(
       '[data-phone-prefix-value]',
     ) as HTMLInputElement;
-    if (btn) btn.textContent = normalized;
+    if (btn) {
+      btn.textContent = normalized;
+      btn.setAttribute('aria-label', 'Selecionar código do país: ' + normalized);
+    }
     if (input) input.value = normalized;
   };
 
@@ -342,10 +345,11 @@ export function initPhoneFields({ on }) {
         : null;
       if (!btn || !hidden || !menu || !list) return;
 
-      const closeMenu = () => {
+      const closeMenu = (restoreFocus = false) => {
         box.classList.remove('open');
         menu.hidden = true;
         btn.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) btn.focus({ preventScroll: true });
       };
       const render = (term = '') => {
         const normalized = term
@@ -378,7 +382,7 @@ export function initPhoneFields({ on }) {
               setPhonePrefix(box, prefix);
               if (phoneInput && oldPrefix !== prefix)
                 formatPhoneInput(phoneInput);
-              closeMenu();
+              closeMenu(true);
             });
             list.appendChild(option);
           });
@@ -411,6 +415,20 @@ export function initPhoneFields({ on }) {
         }
       });
       if (search) on(search, 'input', () => render(search.value));
+      on(box, 'keydown', (event: KeyboardEvent) => {
+        if (menu.hidden || event.isComposing) return;
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          closeMenu(true);
+        } else if (event.key === 'Enter' && event.target === search) {
+          event.preventDefault();
+          list.querySelector<HTMLButtonElement>('button')?.focus();
+        }
+      });
+      on(box, 'focusout', (event: FocusEvent) => {
+        if (!box.contains(event.relatedTarget as Node)) closeMenu();
+      });
       on(document, 'click', (e) => {
         if (!box.contains(e.target as HTMLElement)) closeMenu();
       });
