@@ -6,7 +6,7 @@ import {
 } from '../../shared/server/cache.ts';
 import { contentSecurityPolicy } from '../../shared/server/contentSecurityPolicy.ts';
 import { verifiedOrigin } from '../../shared/server/proxyTrust.ts';
-import { isLegalPage, routeDestination } from '../../shared/pageRoutes.ts';
+import { isPublicInfoPage, routeDestination } from '../../shared/pageRoutes.ts';
 import { notFoundDocument } from '../../shared/server/notFoundDocument.ts';
 
 export function proxy(request) {
@@ -91,9 +91,9 @@ export function proxy(request) {
   response.headers.set('Content-Security-Policy', csp);
   for (const [key, value] of Object.entries(noStoreHeaders))
     response.headers.set(key, value);
-  if (request.nextUrl.pathname !== '/' && path !== '/contato' && !isLegalPage(path))
+  if (request.nextUrl.pathname !== '/' && !isPublicInfoPage(path))
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
-  if (path === '/' || path === '/contato' || isLegalPage(path)) {
+  if (path === '/' || isPublicInfoPage(path)) {
     response.headers.set('Vary', 'Accept');
   }
   if (/^\/(area-cliente|pagar|p)(\/|$)/.test(request.nextUrl.pathname))

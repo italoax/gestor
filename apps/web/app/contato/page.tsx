@@ -1,4 +1,9 @@
 import { supportEmail, supplierIdentity } from '../../../../shared/consumerSupport.ts';
+import {
+  publicOrganizationSchema,
+  publicSiteUrl,
+  publicWhatsAppPhone,
+} from '../../../../shared/publicBusiness.ts';
 import { SiteFooter } from '../../features/inicio/SiteFooter.tsx';
 
 export const metadata = {
@@ -11,26 +16,14 @@ export const metadata = {
 
 export default function ContactPage() {
   const supplier = supplierIdentity();
-  const phone = (process.env.IX_STREAMING_WHATSAPP ?? '5531982453768').replace(
-    /\D/g,
-    '',
-  );
-  const contactPoint = {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: supplier.name || 'IX Streaming',
-    url: 'https://ixstreaming.com.br/',
-    email: supportEmail,
-    ...(supplier.address
-      ? { address: { '@type': 'PostalAddress', streetAddress: supplier.address } }
-      : {}),
-    ...( /^\d{10,15}$/.test(phone)
-      ? { telephone: `+${phone}`, contactPoint: { '@type': 'ContactPoint', telephone: `+${phone}`, contactType: 'customer service', availableLanguage: 'Portuguese' } }
-      : {}),
-  };
-  const whatsappUrl = /^\d{10,15}$/.test(phone)
+  const phone = publicWhatsAppPhone();
+  const whatsappUrl = phone
     ? `https://wa.me/${phone}`
-    : 'https://ixstreaming.com.br/#atendimento';
+    : `${publicSiteUrl}/#atendimento`;
+  const contactStructuredData = {
+    '@context': 'https://schema.org',
+    ...publicOrganizationSchema(),
+  };
 
   return (
     <>
@@ -67,7 +60,7 @@ export default function ContactPage() {
         </article>
       </main>
       <SiteFooter year={new Date().getFullYear()} />
-      <div hidden dangerouslySetInnerHTML={{ __html: `<script type="application/ld+json">${JSON.stringify(contactPoint).replace(/</g, '\\u003c')}</script>` }} />
+      <div hidden dangerouslySetInnerHTML={{ __html: `<script type="application/ld+json">${JSON.stringify(contactStructuredData).replace(/</g, '\\u003c')}</script>` }} />
     </>
   );
 }

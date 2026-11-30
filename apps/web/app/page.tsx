@@ -2,7 +2,8 @@ import { loadSitePage } from '../lib/siteBackend.ts';
 import { publicAssetUrl } from '../lib/publicAssets.ts';
 import { LandingContent } from '../features/inicio/LandingContent.tsx';
 import { LandingControllers } from '../features/inicio/LandingControllers.tsx';
-import { supportEmail } from '../../../shared/consumerSupport.ts';
+import { publicOrganizationSchema, publicSiteUrl } from '../../../shared/publicBusiness.ts';
+import { publicSiteFacts } from '../../../shared/publicSiteFacts.ts';
 
 export const dynamic = 'force-dynamic';
 const title = 'IX Streaming | IPTV e planos de TV online';
@@ -36,21 +37,55 @@ export const metadata = {
   twitter: { card: 'summary' },
 };
 export const viewport = { themeColor: '#100d14' };
-const organization = {
+const organization = publicOrganizationSchema();
+const structuredData = {
   '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'IX Streaming',
-  alternateName: 'IX TV',
-  url: 'https://ixstreaming.com.br/',
-  logo: 'https://ixstreaming.com.br/assets/images/ixlogo.png',
-  email: supportEmail,
-  contactPoint: {
-    '@type': 'ContactPoint',
-    contactType: 'customer service',
-    url: 'https://ixstreaming.com.br/contato',
-    email: supportEmail,
-    availableLanguage: 'Portuguese',
-  },
+  '@graph': [
+    organization,
+    {
+      '@type': 'WebSite',
+      '@id': `${publicSiteUrl}/#website`,
+      name: 'IX Streaming',
+      url: `${publicSiteUrl}/`,
+      inLanguage: 'pt-BR',
+      publisher: { '@id': `${publicSiteUrl}/#organization` },
+    },
+    {
+      '@type': 'Service',
+      '@id': `${publicSiteUrl}/#planos`,
+      name: 'Planos mensais de TV online',
+      serviceType: 'Assinatura mensal de canais de TV online',
+      description:
+        'Planos mensais com compatibilidade de aparelhos confirmada pelo atendimento.',
+      provider: { '@id': `${publicSiteUrl}/#organization` },
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Planos IX Streaming',
+        itemListElement: publicSiteFacts.plans.map((plan) => ({
+          '@type': 'Offer',
+          name: plan.name,
+          price: plan.monthlyPrice.toFixed(2),
+          priceCurrency: plan.currency,
+          url: `${publicSiteUrl}/contato`,
+          category: 'Plano mensal',
+          itemOffered: {
+            '@type': 'Service',
+            name: plan.name,
+            description: plan.summary,
+          },
+        })),
+      },
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${publicSiteUrl}/#perguntas-frequentes`,
+      mainEntity: publicSiteFacts.faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+      })),
+    },
+  ],
 };
 export default async function Page() {
   const data = await loadSitePage();
@@ -68,7 +103,7 @@ export default async function Page() {
         hidden
         dangerouslySetInnerHTML={{
           // Mantém o JSON-LD no HTML inicial sem montar uma tag script pelo React.
-          __html: `<script type="application/ld+json">${JSON.stringify(organization).replace(/</g, '\\u003c')}</script>`,
+          __html: `<script type="application/ld+json">${JSON.stringify(structuredData).replace(/</g, '\\u003c')}</script>`,
         }}
       />
       <LandingContent data={data} />

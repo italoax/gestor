@@ -1,9 +1,10 @@
 // Apenas páginas: APIs, ações, downloads e arquivos continuam no Express.
 import { isApkDownloadPath } from './apkDownloads.ts';
-const legalPages = ['/politica-de-privacidade', '/termos-de-uso', '/contato'];
+const legalPages = ['/politica-de-privacidade', '/termos-de-uso'];
+const publicInfoPages = ['/sobre', '/contato', ...legalPages];
 const pages = new Set([
   '/',
-  ...legalPages,
+  ...publicInfoPages,
   '/login',
   '/register',
   '/dashboard',
@@ -26,8 +27,8 @@ const pages = new Set([
   '/area-cliente/login',
 ]);
 
-export function isLegalPage(pathname: string) {
-  return legalPages.includes(pathname.replace(/\/$/, ''));
+export function isPublicInfoPage(pathname: string) {
+  return publicInfoPages.includes(pathname.replace(/\/$/, ''));
 }
 
 export function isSitePage(pathname) {
@@ -39,7 +40,7 @@ export function isPanelPage(pathname: string) {
   const path = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
   return (
     (pages.has(path) &&
-      !isLegalPage(path) &&
+      !isPublicInfoPage(path) &&
       !['/', '/login', '/register'].includes(path) &&
       !path.startsWith('/area-cliente')) ||
     /^\/em-breve\/[^/]+$/.test(path)
@@ -106,7 +107,7 @@ export function needsFrontendSession(pathname) {
   return (
     isSitePage(pathname) &&
     pathname !== '/' &&
-    !isLegalPage(pathname) &&
+    !isPublicInfoPage(pathname) &&
     !/^\/(pagar|p)\//.test(pathname)
   );
 }

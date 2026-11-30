@@ -8,6 +8,7 @@ export function LandingControllers() {
     let cancelled = false;
     let disposeTerms: (() => void) | undefined;
     let disposeEffects: (() => void) | undefined;
+    let disposeWebMCP: (() => void) | undefined;
     document.body.className = 'site-effects';
     void import('./termsAcceptance.ts')
       .then(({ initTermsAcceptance }) => {
@@ -19,10 +20,16 @@ export function LandingControllers() {
         if (!cancelled) disposeEffects = initVisualEffects();
       })
       .catch(() => {});
+    void import('./webmcp.ts')
+      .then(({ registerSiteInformationTool }) => {
+        if (!cancelled) disposeWebMCP = registerSiteInformationTool();
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
       disposeTerms?.();
       disposeEffects?.();
+      disposeWebMCP?.();
     };
   }, []);
   return error ? <PanelNotice inline error text="Não foi possível carregar suas preferências. Recarregue a página para tentar novamente." /> : null;

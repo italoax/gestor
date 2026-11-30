@@ -2,7 +2,7 @@ import { headers } from 'next/headers';
 import { themeBootstrapSource } from '../../../shared/theme.ts';
 import { PwaProvider } from '../components/pwa/PwaProvider.tsx';
 import { publicAssetUrl } from '../lib/publicAssets.ts';
-import { isLegalPage } from '../../../shared/pageRoutes.ts';
+import { isPublicInfoPage } from '../../../shared/pageRoutes.ts';
 
 export const metadata = {
   title: 'Gestor IXTV',
@@ -36,7 +36,7 @@ export default async function RootLayout({
   const bodyClass =
     path === '/'
       ? 'site-effects'
-      : isLegalPage(path)
+      : isPublicInfoPage(path)
         ? 'site-page'
         : path === '/login' || path === '/register'
           ? 'login-page'
