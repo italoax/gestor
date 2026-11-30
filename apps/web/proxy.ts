@@ -6,10 +6,15 @@ import {
 } from '../../shared/server/cache.ts';
 import { contentSecurityPolicy } from '../../shared/server/contentSecurityPolicy.ts';
 import { verifiedOrigin } from '../../shared/server/proxyTrust.ts';
-import { routeDestination } from '../../shared/pageRoutes.ts';
+import { isLegalPage, routeDestination } from '../../shared/pageRoutes.ts';
 import { notFoundDocument } from '../../shared/server/notFoundDocument.ts';
 
 export function proxy(request) {
+  const path = request.nextUrl.pathname.replace(/\/$/, '') || '/';
+  const accept = request.headers.get('accept') || '';
+  if (path === '/' && /(?:^|,)\s*text\/markdown(?:\s*;|\s*,|$)/i.test(accept)) {
+    return NextResponse.rewrite(new URL('/agent-content', request.url));
+  }
   const origin = verifiedOrigin(request.headers, process.env.SESSION_SECRET);
   const nonce = randomBytes(18).toString('base64');
   const csp = contentSecurityPolicy(
@@ -86,8 +91,11 @@ export function proxy(request) {
   response.headers.set('Content-Security-Policy', csp);
   for (const [key, value] of Object.entries(noStoreHeaders))
     response.headers.set(key, value);
-  if (request.nextUrl.pathname !== '/')
+  if (request.nextUrl.pathname !== '/' && path !== '/contato' && !isLegalPage(path))
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  if (path === '/' || path === '/contato' || isLegalPage(path)) {
+    response.headers.set('Vary', 'Accept');
+  }
   if (/^\/(area-cliente|pagar|p)(\/|$)/.test(request.nextUrl.pathname))
     response.headers.set('Referrer-Policy', 'no-referrer');
   return response;

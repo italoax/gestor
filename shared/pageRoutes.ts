@@ -1,6 +1,6 @@
 // Apenas páginas: APIs, ações, downloads e arquivos continuam no Express.
 import { isApkDownloadPath } from './apkDownloads.ts';
-const legalPages = ['/politica-de-privacidade', '/termos-de-uso'];
+const legalPages = ['/politica-de-privacidade', '/termos-de-uso', '/contato'];
 const pages = new Set([
   '/',
   ...legalPages,

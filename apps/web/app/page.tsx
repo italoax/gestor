@@ -2,6 +2,7 @@ import { loadSitePage } from '../lib/siteBackend.ts';
 import { publicAssetUrl } from '../lib/publicAssets.ts';
 import { LandingContent } from '../features/inicio/LandingContent.tsx';
 import { LandingControllers } from '../features/inicio/LandingControllers.tsx';
+import { supportEmail } from '../../../shared/consumerSupport.ts';
 
 export const dynamic = 'force-dynamic';
 const title = 'IX Streaming | IPTV e planos de TV online';
@@ -42,6 +43,14 @@ const organization = {
   alternateName: 'IX TV',
   url: 'https://ixstreaming.com.br/',
   logo: 'https://ixstreaming.com.br/assets/images/ixlogo.png',
+  email: supportEmail,
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'customer service',
+    url: 'https://ixstreaming.com.br/contato',
+    email: supportEmail,
+    availableLanguage: 'Portuguese',
+  },
 };
 export default async function Page() {
   const data = await loadSitePage();
