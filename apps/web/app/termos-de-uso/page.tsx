@@ -9,6 +9,7 @@ export const metadata = {
   description:
     'Conheça as condições de uso do site e de contratação, pagamento, suporte e cancelamento na IX Streaming.',
   alternates: { canonical: 'https://ixstreaming.com.br/termos-de-uso' },
+  robots: { index: true, follow: true },
 };
 
 export default function TermsPage() {

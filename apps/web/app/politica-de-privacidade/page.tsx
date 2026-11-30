@@ -11,6 +11,7 @@ export const metadata = {
   alternates: {
     canonical: 'https://ixstreaming.com.br/politica-de-privacidade',
   },
+  robots: { index: true, follow: true },
 };
 
 export default function PrivacyPage() {

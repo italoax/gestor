@@ -1,0 +1,31 @@
+const content = `# IX Streaming
+
+IX Streaming oferece planos de TV online. Consulte a página inicial para ver os planos e dispositivos compatíveis disponíveis no momento.
+
+## Atendimento
+
+- Página de contato: https://ixstreaming.com.br/contato
+- E-mail: suporte@ixstreaming.com.br
+- WhatsApp: https://ixstreaming.com.br/#atendimento
+
+## Informações legais
+
+- [Política de Privacidade](https://ixstreaming.com.br/politica-de-privacidade)
+- [Termos de Uso](https://ixstreaming.com.br/termos-de-uso)
+
+## Site
+
+- Página inicial: https://ixstreaming.com.br/
+- Idioma: português do Brasil
+`;
+
+export function GET() {
+  return new Response(content, {
+    headers: {
+      'Content-Type': 'text/markdown; charset=utf-8',
+      'Cache-Control': 'public, max-age=300',
+      Vary: 'Accept',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+}
