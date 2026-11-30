@@ -1,6 +1,5 @@
 import { supportEmail, supplierIdentity } from '../../../../shared/consumerSupport.ts';
 import {
-  publicOrganizationSchema,
   publicSiteUrl,
   publicWhatsAppPhone,
 } from '../../../../shared/publicBusiness.ts';
