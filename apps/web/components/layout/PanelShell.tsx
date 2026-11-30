@@ -26,6 +26,11 @@ const menu = [
   ['Mensagens', '/mensagens', 'message'],
   ['Automação', '/automacao', 'bolt'],
 ];
+const menuGroups = [
+  { label: 'Operação', paths: ['/dashboard', '/clientes', '/clientes-em-teste', '/transacoes'] },
+  { label: 'Cadastros', paths: ['/planos', '/servidores', '/aplicativos', '/dispositivos'] },
+  { label: 'Comunicação', paths: ['/avisos', '/status', '/mensagens', '/automacao'] },
+];
 
 const PanelDataContext = createContext<((data: any) => void) | null>(null);
 
@@ -102,8 +107,15 @@ function PanelFrame({
       data-release-login={data.page.releaseNoticeLoginId || undefined}
       data-session-expires-at={data.page.sessionExpiresAt || undefined}
     >
+      <a className="panel-skip-link" href="#panel-main" data-no-pjax=""
+        onClick={() => document.getElementById('panel-main')?.focus()}>
+        Pular para o conteúdo
+      </a>
       <PanelInteractions path={currentPath} />
-      <aside className="sidebar" data-sidebar="">
+      <aside className="sidebar" id="panel-sidebar" data-sidebar="" tabIndex={-1}>
+        <button type="button" className="sidebar-mobile-close" data-sidebar-close="">
+          Fechar menu
+        </button>
         <a
           className="sidebar-brand sidebar-brand-custom"
           href="/dashboard"
@@ -129,7 +141,9 @@ function PanelFrame({
           </span>
         </a>
         <nav className="sidebar-nav" aria-label="Menu principal">
-          {menu.map(([label, href, icon]) => {
+          {menuGroups.map((group) => <div className="sidebar-group" key={group.label} role="group" aria-label={group.label}>
+            <span className="sidebar-group-label" aria-hidden="true">{group.label}</span>
+          {menu.filter(([, href]) => group.paths.includes(href)).map(([label, href, icon]) => {
             const content = (
               <>
                 <span className="sidebar-ico">
@@ -149,6 +163,7 @@ function PanelFrame({
               </Link>
             );
           })}
+          </div>)}
         </nav>
         <div className="sidebar-foot">
           <form method="post" action="/logout" className="sidebar-logout-form">
@@ -265,7 +280,7 @@ function PanelFrame({
             </div>
           </div>
         </header>
-        <main className="app-content">{children}</main>
+        <main className="app-content" id="panel-main" tabIndex={-1}>{children}</main>
       </div>
       <nav className="mobile-dock" aria-label="Atalhos principais">
         <a href="/dashboard" data-dock-link="">
@@ -289,6 +304,7 @@ function PanelFrame({
         <button
           type="button"
           data-sidebar-mobile=""
+          aria-controls="panel-sidebar"
           aria-expanded="false"
           aria-label="Abrir menu"
         >

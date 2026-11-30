@@ -2,6 +2,8 @@
 .login-page {
   color: var(--text);
   background: var(--bg);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 .login-page .login-shell {
   min-height: 100vh;
@@ -206,7 +208,7 @@
 .login-page .login-password-control button {
   right: 9px;
   min-width: 58px;
-  min-height: 32px;
+  min-height: 44px;
   padding: 6px 8px;
   border-radius: 6px;
   color: var(--text);
@@ -483,6 +485,10 @@
   }
   .login-page .login-btn,
   .login-page .login-field input {
-    transition: none;
+    transition: color 120ms ease-out, background-color 120ms ease-out,
+      border-color 120ms ease-out, opacity 120ms ease-out;
+  }
+  .login-page .login-btn:is(:hover, :active) {
+    transform: none;
   }
 }

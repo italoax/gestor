@@ -486,6 +486,7 @@ function dashboardPageData(base, data) {
       : null,
     ativosPercent: data.ativosPercent || 0,
     vencidosPercent: data.vencidosPercent || 0,
+    distributionExpanded: Boolean(data.distributionExpanded),
     periodo: ['mes', 'anterior'].includes(data.periodo)
       ? data.periodo
       : 'todos',
@@ -525,7 +526,7 @@ function dashboardPageData(base, data) {
     estados: geography(data.estados, 'uf'),
     paises: geography(data.paises, 'code'),
     proximos: (data.proximos || []).map((item) =>
-      pick(item, ['id', 'nome', 'plano', 'dias']),
+        pick(item, ['id', 'nome', 'plano', 'dias', 'status']),
     ),
   };
 }

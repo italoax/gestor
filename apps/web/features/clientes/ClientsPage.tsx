@@ -9,6 +9,7 @@ import { useClientForm } from './useClientForm.ts';
 import { useClientRenewal } from './useClientRenewal.ts';
 import { RenewalModals } from './RenewalModals.tsx';
 import { TrialCreateDialog } from './TrialCreateDialog.tsx';
+import { captureDialogReturnFocus } from '../../lib/browser/dialog-focus.ts';
 
 export function ClientsPage({
   data,
@@ -34,6 +35,7 @@ export function ClientsPage({
           setHistoryClient({
             id: button.dataset.clientHistory,
             name: button.dataset.clientName,
+            returnFocus: captureDialogReturnFocus(button),
           });
         clientForm.onPageClick(event);
         renewal.onPageClick(event);

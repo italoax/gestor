@@ -48,8 +48,8 @@ export function ClientContactFields({ clientForm, mensagens }: {
           </small>
         </label>
 
-        <label className="field full">
-          <span>WhatsApp *</span>
+        <div className="field full">
+          <label htmlFor="cliente-telefone">WhatsApp *</label>
           <div className="input-icon phone-control">
             <span className="icon-box" aria-hidden="true">
               <Icon name="phone" />
@@ -59,7 +59,9 @@ export function ClientContactFields({ clientForm, mensagens }: {
                 className="phone-prefix-btn"
                 type="button"
                 data-phone-prefix-toggle=""
+                aria-label="Selecionar código do país: +55"
                 aria-expanded="false"
+                aria-controls="cliente-telefone-prefixos"
               >
                 +55
               </button>
@@ -69,10 +71,15 @@ export function ClientContactFields({ clientForm, mensagens }: {
                 defaultValue="+55"
                 data-phone-prefix-value=""
               />
-              <div className="phone-prefix-menu" hidden>
+              <div
+                className="phone-prefix-menu"
+                id="cliente-telefone-prefixos"
+                hidden
+              >
                 <input
                   className="input phone-prefix-search"
                   type="search"
+                  aria-label="Buscar país ou prefixo"
                   placeholder="Buscar país ou prefixo"
                   data-phone-prefix-search=""
                 />
@@ -89,6 +96,7 @@ export function ClientContactFields({ clientForm, mensagens }: {
                   : 'input'
               }
               type="tel"
+              id="cliente-telefone"
               name="telefone"
               placeholder="(00) 0 0000-0000"
               inputMode="numeric"
@@ -111,7 +119,7 @@ export function ClientContactFields({ clientForm, mensagens }: {
           >
             {clientForm.errors.telefone}
           </small>
-        </label>
+        </div>
         <label className="field">
           <span>Usuário</span>
           <input

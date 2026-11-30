@@ -1,5 +1,6 @@
 import { ClientRow } from './ClientRow.tsx';
 import { Fragment } from 'react';
+import Link from 'next/link';
 import { Icon } from '../../components/ui/primitives.tsx';
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { formatMoney } from '../../../../shared/format.ts';
@@ -10,6 +11,7 @@ import { useClientFilters } from './useClientFilters.ts';
 import { ClientFiltersBar } from './ClientFilters.tsx';
 import { ClientBulkActions } from './ClientBulkActions.tsx';
 import { writeClientFilters } from '../../../../shared/clients/filters.ts';
+import { clientListQuery } from '../../../../shared/clientListQuery.ts';
 
 export function ClientsList({
   clientes,
@@ -41,6 +43,7 @@ export function ClientsList({
   onQueryChange?: (href: string) => void;
 }) {
   const sortNow = useMemo(() => new Date(now), [now]);
+  const selectedClientId = clientListQuery(filterQuery || '').clientId;
   const today = useMemo(() => clientFilterToday(sortNow), [sortNow]);
   const filterControl = useClientFilters(
     filterQuery,
@@ -192,6 +195,10 @@ export function ClientsList({
           </section>
         </>
       ) : null}
+      {selectedClientId && <div className="client-selection-notice" role="status">
+        <p>{clientes.length ? `Exibindo o cadastro #${selectedClientId} selecionado no dashboard.` : `O cadastro #${selectedClientId} não foi encontrado nesta lista.`}</p>
+        <Link href={verTestes ? '/clientes-em-teste' : verArquivados ? '/clientes?arquivados=1' : '/clientes'} prefetch={false}>Ver todos os clientes</Link>
+      </div>}
       <div className="ui-toolbar">
         <div className="cliente-search">
           <PanelSearch
@@ -255,7 +262,7 @@ export function ClientsList({
           archived={Boolean(verArquivados)}
         />
       )}
-      {!clientes.length && !filterControl.active ? (
+      {!clientes.length && !filterControl.active && !selectedClientId ? (
         <>
           <div className="cli-empty">
             <div className="cli-empty-ico">
@@ -284,19 +291,21 @@ export function ClientsList({
                 <thead>
                   <tr>
                     <th className="col-check">
-                      <input
-                        ref={selectAllCheckbox}
-                        type="checkbox"
-                        className="cli-check"
-                        aria-label="Selecionar todos os clientes visíveis"
-                        checked={
-                          visible.length > 0 &&
-                          visible.every((c) => selected.has(c.id))
-                        }
-                        onChange={(event) =>
-                          selectAll((event.target as HTMLInputElement).checked)
-                        }
-                      />
+                      <label className="client-select-all">
+                        <input
+                          ref={selectAllCheckbox}
+                          type="checkbox"
+                          className="cli-check"
+                          aria-label="Selecionar todos os clientes visíveis"
+                          checked={
+                            visible.length > 0 &&
+                            visible.every((c) => selected.has(c.id))
+                          }
+                          onChange={(event) =>
+                            selectAll((event.target as HTMLInputElement).checked)
+                          }
+                        />
+                      </label>
                     </th>
                     {Object.entries({
                       nome: 'Cliente',

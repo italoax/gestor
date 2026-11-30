@@ -579,13 +579,64 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* Mantém o feedback de estado sem interpolar posição, tamanho ou rotação.
+     A duração original continua valendo onde já existe uma transição. */
   :is(.page-app, .login-page),
   :is(.page-app, .login-page) *,
   :is(.page-app, .login-page) *::before,
   :is(.page-app, .login-page) *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-property: color, background-color, border-color, opacity !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
+  }
+
+  :is(.page-app, .login-page)
+    :is(
+      .btn,
+      .input,
+      .login-btn,
+      .login-field input,
+      .switch,
+      .sidebar-link,
+      .topbar-icon,
+      .topbar-avatar,
+      .modal-close,
+      .badge,
+      .cli-ico-btn
+    ) {
+    transition: color 120ms ease-out, background-color 120ms ease-out,
+      border-color 120ms ease-out, opacity 120ms ease-out;
+  }
+
+  :is(.page-app, .login-page)
+    :is(.btn, .login-btn, .modal-close, .topbar-icon, .topbar-avatar):is(:hover, :active) {
+    transform: none !important;
+    translate: none !important;
+    rotate: none !important;
+    scale: none !important;
+  }
+
+  /* A entrada confirma a abertura sem deslocar ou ampliar o conteúdo. */
+  .page-app :is(.modal-overlay.open .modal, dialog[open], .notif-panel:not([hidden])) {
+    animation: panel-state-enter 120ms ease-out !important;
+  }
+
+  /* O texto de processamento e aria-busy/role=status continuam informando
+     o progresso; o anel pontilhado identifica esse estado sem girar. */
+  :is(.page-app, .login-page)
+    :is(.btn-spinner, .login-submit-spinner, .apk-upload-spinner) {
+    animation: none !important;
+    transform: none !important;
+    rotate: none !important;
+    border: 2px dotted currentColor !important;
+  }
+}
+
+@keyframes panel-state-enter {
+  from {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
   }
 }

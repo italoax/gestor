@@ -52,6 +52,7 @@ export function useClientFilters(
     const url = new URL(window.location.href);
     url.search = writeClientFilters(clean, url.search);
     url.searchParams.delete('pagina');
+    url.searchParams.delete('cliente');
     if (navigate) {
       requestedFilters.current = writeClientFilters(clean);
       navigate(url.pathname + url.search + url.hash);
