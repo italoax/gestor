@@ -46,6 +46,7 @@ export default function ContactPage() {
             Para dúvidas sobre planos, suporte, cancelamento ou privacidade,
             fale com a nossa equipe pelos canais abaixo.
           </p>
+          <p>O atendimento é online; a empresa não tem endereço comercial para atendimento presencial.</p>
           <p>
             <strong>E-mail:</strong> <a href={`mailto:${supportEmail}`}>{supportEmail}</a>
           </p>

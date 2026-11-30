@@ -56,6 +56,7 @@ export default function AboutPage() {
             compatibilidade do aparelho e combine as condições de pagamento e
             ativação com o atendimento.
           </p>
+          <p>A IX Streaming atende online e não tem endereço comercial para atendimento presencial.</p>
           {supplier.name && (
             <p>
               <strong>Razão social:</strong> {supplier.name}
