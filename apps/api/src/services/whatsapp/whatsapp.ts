@@ -504,7 +504,7 @@ export async function enviarMensagemModelo(
   token,
   pix,
   options: { connection?: any } = {},
-) {
+): Promise<WhatsappResult> {
   const sessaoFinal = sessao || env.whatsapp.sessionNameDefault;
   const enviarRastreado = async (send: Promise<WhatsappResult>) => {
     const result = { ...(await send), session: sessaoFinal };
@@ -669,7 +669,7 @@ export async function enviarMensagemModeloComRetry(
   token,
   maxTentativas = 4,
   pix,
-) {
+): Promise<WhatsappResult> {
   let ultimoResult: WhatsappResult = {
     ok: false,
     error: 'Nenhuma tentativa executada.',
