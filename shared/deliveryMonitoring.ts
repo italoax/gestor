@@ -98,6 +98,12 @@ export interface DeliveryTracker {
   ): Promise<string>;
   finish(
     id: string,
-    result: { ok: boolean; error?: string; retrySafe?: boolean },
+    result: {
+      ok: boolean;
+      error?: string;
+      retrySafe?: boolean;
+      session?: string;
+      messageId?: string;
+    },
   ): Promise<void>;
 }
