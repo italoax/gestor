@@ -6,6 +6,7 @@ import { readDefaultSchedulerHealth } from './services/monitoring/schedulerHealt
 import { createDeliveryWatchdog } from './services/monitoring/deliveryMonitoringDefaults.ts';
 import { ensureDeliveryMonitoringSchema } from './db/deliveryMonitoringSchema.ts';
 import { ensureClientHistorySchema } from './services/clients/clientHistory.ts';
+import { ensureWhatsappDeliverySchema } from './services/whatsapp/messageDeliveryStatus.ts';
 import { stopWhenSupervisorExits } from './services/runtime/supervisorLifecycle.ts';
 import { createInlineAutomations } from './services/automation/inlineAutomations.ts';
 import { automationsEnabled } from './security/automationPolicy.ts';
@@ -128,7 +129,8 @@ try {
       );
       await twoFactor.initialize();
       if (!env.localMode) await ensureDeliveryMonitoringSchema();
-      await ensureClientHistorySchema(execute);
+      await ensureWhatsappDeliverySchema();
+      await ensureClientHistorySchema(execute, queryRows);
       if (env.localMode && process.env.GESTOR_COMPACT_LOGS !== 'true') {
         console.log('Modo local: automações desativadas; sessões em memória.');
       }

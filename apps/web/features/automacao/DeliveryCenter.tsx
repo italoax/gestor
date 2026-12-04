@@ -15,11 +15,24 @@ const labels = {
   vazio: 'Sem destinatários',
 };
 const attemptLabels = {
-  enviado: 'Enviado',
+  enviado: 'Aceita pelo WhatsApp; aguardando entrega',
   pendente: 'Em andamento',
   nao_enviado: 'Não enviado',
   incerto: 'Sem confirmação',
 };
+const deliveryLabels = {
+  entregue: 'Entregue',
+  lido: 'Lido',
+  reproduzido: 'Reproduzido',
+};
+function attemptLabel(attempt) {
+  if (attempt.status !== 'enviado')
+    return attemptLabels[attempt.status] || attempt.status;
+  return (
+    deliveryLabels[attempt.deliveryStatus] ||
+    attemptLabels.enviado
+  );
+}
 function dateTime(value, timeOnly = false) {
   if (!value) return '—';
   const date = new Date(value);
@@ -144,7 +157,7 @@ export function DeliveryCenter({ token }: { token?: string }) {
       <header className="delivery-center-heading">
         <div>
           <h2>Central de envios</h2>
-          <p>Acompanhe os horários e recupere os pendentes com segurança.</p>
+          <p>Acompanhe o envio e a confirmação de entrega das mensagens.</p>
         </div>
       </header>
       <SchedulerStatus showRefresh={false} />
@@ -335,7 +348,9 @@ export function DeliveryCenter({ token }: { token?: string }) {
                             className="delivery-state"
                             data-state={
                               attempt.status === 'enviado'
-                                ? 'enviado'
+                                ? deliveryLabels[attempt.deliveryStatus]
+                                  ? 'enviado'
+                                  : 'incerto'
                                 : attempt.status === 'incerto'
                                   ? 'incerto'
                                   : attempt.status === 'pendente'
@@ -343,7 +358,7 @@ export function DeliveryCenter({ token }: { token?: string }) {
                                     : 'falha'
                             }
                           >
-                            {attemptLabels[attempt.status] || attempt.status}
+                            {attemptLabel(attempt)}
                           </span>
                           {attempt.error && <small>{attempt.error}</small>}
                         </td>

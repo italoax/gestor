@@ -15,28 +15,51 @@ export function ClientHistory({
   const [filter, setFilter] = useState('');
   useEffect(() => {
     const controller = new AbortController();
-    setState({ loading: true, error: '', data: null });
-    fetch(`/clientes/${encodeURIComponent(client.id)}/historico`, {
-      headers: { Accept: 'application/json' },
-      cache: 'no-store',
-      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
-    })
-      .then(async (response) => {
+    let inFlight = false;
+    const load = async () => {
+      if (inFlight || document.hidden) return;
+      inFlight = true;
+      setState((previous) =>
+        previous.data
+          ? { ...previous, error: '' }
+          : { loading: true, error: '', data: null },
+      );
+      try {
+        const response = await fetch(
+          `/clientes/${encodeURIComponent(client.id)}/historico`,
+          {
+            headers: { Accept: 'application/json' },
+            cache: 'no-store',
+            signal: AbortSignal.any([
+              controller.signal,
+              AbortSignal.timeout(15000),
+            ]),
+          },
+        );
         if (!response.ok || response.redirected) throw Error();
         const data = await response.json();
         if (!data.ok || !Array.isArray(data.events)) throw Error();
         if (!controller.signal.aborted)
           setState({ loading: false, error: '', data });
-      })
-      .catch(() => {
+      } catch {
         if (!controller.signal.aborted)
-          setState({
+          setState((previous) => ({
             loading: false,
-            error: 'Não foi possível carregar o histórico. Tente novamente.',
-            data: null,
-          });
-      });
-    return () => controller.abort();
+            error: 'Não foi possível atualizar o histórico. Tente novamente.',
+            data: previous.data,
+          }));
+      } finally {
+        inFlight = false;
+      }
+    };
+    void load();
+    const timer = setInterval(() => void load(), 30000);
+    document.addEventListener('visibilitychange', load);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', load);
+      controller.abort();
+    };
   }, [client.id, revision]);
   const events = (state.data?.events || []).filter(
     (item) =>
