@@ -223,19 +223,15 @@ export async function runStack(listener?: PublicListener) {
   function scheduleWorkerRetry() {
     workerReady = false;
     if (stopping || workerRetryTimer) return;
-    const delay = [5000, 15000, 60000][workerRetries];
-    if (delay === undefined) {
-      runtimeLog('worker.unavailable', { retries: workerRetries });
-      console.error(
-        'Worker indisponível após 3 novas tentativas; o site continua ativo. Verifique os logs antes de reiniciar as automações.',
-      );
-      return;
-    }
+    const delay = Math.min(
+      5 * 60_000,
+      [5000, 15000, 60000][workerRetries] ?? 5 * 60_000,
+    );
     workerRetries++;
     runtimeLog('worker.retry', { attempt: workerRetries, delayMs: delay });
     if (compactLogs)
       console.warn(
-        `[Automações] Nova tentativa em ${delay / 1000}s (${workerRetries}/3).`,
+        `[Automações] Worker indisponível; nova tentativa em ${delay / 1000}s (tentativa ${workerRetries}).`,
       );
     workerRetryTimer = setTimeout(function retryWorker() {
       workerRetryTimer = undefined;

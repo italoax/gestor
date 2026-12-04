@@ -1,5 +1,6 @@
 import { safeError } from './security/safeError.ts';
 import { ensureDeliveryMonitoringSchema } from './db/deliveryMonitoringSchema.ts';
+import { ensureWhatsappDeliverySchema } from './services/whatsapp/messageDeliveryStatus.ts';
 import { stopWhenSupervisorExits } from './services/runtime/supervisorLifecycle.ts';
 import express from 'express';
 import { createWorker } from './create-worker.ts';
@@ -33,6 +34,7 @@ try {
         },
       );
       if (!env.localMode) await ensureDeliveryMonitoringSchema();
+      await ensureWhatsappDeliverySchema();
     },
     checkDatabase: () => db.query({ sql: 'SELECT 1', timeout: 5000 }),
     startAutomations: () => jobs.start(),

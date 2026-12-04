@@ -136,8 +136,10 @@ export function createDeliveryMonitoring({
           ),
           queryRows(
             `SELECT a.id,a.cobranca_id AS ruleId,a.regra_titulo AS title,a.origem AS origin,a.programado_em AS scheduledAt,
-          a.iniciado_em AS startedAt,a.concluido_em AS finishedAt,a.status,a.erro AS error,COALESCE(cl.nome,'Cliente removido') AS clientName
+          a.iniciado_em AS startedAt,a.concluido_em AS finishedAt,a.status,a.erro AS error,
+          d.status AS deliveryStatus,COALESCE(cl.nome,'Cliente removido') AS clientName
           FROM automation_delivery_attempts a LEFT JOIN clientes cl ON cl.id=a.cliente_id AND cl.user_id=a.user_id
+          LEFT JOIN whatsapp_message_deliveries d ON d.session_name=a.whatsapp_session AND d.message_id=a.whatsapp_message_id
           WHERE a.user_id=:userId AND a.iniciado_em >= DATE_SUB(UTC_TIMESTAMP(),INTERVAL 3 MONTH)
           ORDER BY a.iniciado_em DESC,a.id DESC LIMIT 51 OFFSET ${(page - 1) * 50}`,
             { userId },
@@ -222,6 +224,7 @@ export function createDeliveryMonitoring({
           startedAt: sqlInstant(item.startedAt),
           finishedAt: sqlInstant(item.finishedAt),
           status: String(item.status),
+          deliveryStatus: item.deliveryStatus ? String(item.deliveryStatus) : null,
           error: item.error ? String(item.error) : null,
           delayMinutes:
             item.origin === 'automatico' &&

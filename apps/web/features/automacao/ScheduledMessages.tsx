@@ -252,6 +252,11 @@ export function CampaignEditor({
               />
             </label>
           </div>
+          <p className="muted">
+            Este é o horário de início. Os contatos recebem as mensagens em
+            sequência, respeitando o intervalo entre envios; por isso, algumas
+            podem chegar mais tarde.
+          </p>
           {mode === 'semanal' && (
             <fieldset className="campaign-days">
               <legend>Dias da semana</legend>

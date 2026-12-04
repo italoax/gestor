@@ -16,9 +16,35 @@ import {
 } from './rateLimits.ts';
 import { statusUploadMiddleware } from './statusUpload.ts';
 import { isApkDownloadPath } from '../../../../shared/apkDownloads.ts';
+import { env } from '../config/env.ts';
+import { acceptWhatsappDeliveryEvents } from '../services/whatsapp/messageDeliveryStatus.ts';
+import { timingSafeEqual } from 'node:crypto';
+
+function sameSecret(received: string, expected: string) {
+  const a = Buffer.from(received);
+  const b = Buffer.from(expected);
+  return a.length === b.length && a.length > 0 && timingSafeEqual(a, b);
+}
 
 // Somente infraestrutura HTTP. Todas as ações são atendidas pelos controllers Nest.
 export function installNativeRouteMiddleware(app) {
+  // Contrato: POST JSON { session, key: { id, fromMe: true }, update: { status: 3 } }
+  // com Authorization: Bearer <WA_SESSION_API_TOKEN>. Também aceita arrays em data/events.
+  app.post('/webhook/whatsapp/delivery', async (req, res, next) => {
+    const expected = env.whatsapp.sessionApiToken.trim();
+    const authorization = String(req.get('authorization') || '');
+    const bearer = authorization.match(/^Bearer\s+(.+)$/i)?.[1] || '';
+    const received = bearer || String(req.get('token') || '');
+    if (!expected) return res.status(503).json({ ok: false });
+    if (!sameSecret(received, expected))
+      return res.status(401).json({ ok: false });
+    try {
+      const processed = await acceptWhatsappDeliveryEvents(req.body || {});
+      res.json({ ok: true, processed });
+    } catch (error) {
+      next(error);
+    }
+  });
   app.use('/api/termos/aceite', termsAcceptanceRateLimit);
   app.use(
     '/admin',
@@ -118,7 +144,7 @@ export function installNativeRouteMiddleware(app) {
         '/area-cliente/sair',
         '/area-cliente/renovar',
       ].includes(path) ||
-        /^\/(?:pagar\/[^/]+\/criar|webhook\/(?:mercadopago|asaas|openpix|pagbank|pagarme))$/.test(
+        /^\/(?:pagar\/[^/]+\/criar|webhook\/(?:mercadopago|asaas|openpix|pagbank|pagarme|whatsapp\/delivery))$/.test(
           path,
         ));
     return publicRead || publicWrite ? next() : requireAuth(req, res, next);

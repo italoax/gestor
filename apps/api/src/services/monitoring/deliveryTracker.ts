@@ -43,10 +43,15 @@ export function createDeliveryTracker({
     },
     async finish(id, result) {
       await execute(
-        `UPDATE automation_delivery_attempts SET status=:status, erro=:error, concluido_em=:finished WHERE id=:id AND status='pendente'`,
+        `UPDATE automation_delivery_attempts
+            SET status=:status, erro=:error, concluido_em=:finished,
+                whatsapp_session=:session, whatsapp_message_id=:messageId
+          WHERE id=:id AND status='pendente'`,
         {
           id,
           finished: utcSql(now()),
+          session: result.session || null,
+          messageId: result.messageId || null,
           status: result.ok
             ? 'enviado'
             : result.retrySafe === true

@@ -182,7 +182,44 @@ async function executarCobrancasAutomaticasInterno() {
   );
   observer?.checked();
   const errors: unknown[] = [];
+  const context = { now, hhmm, weekday, today, errors };
+  const byUser = new Map<number, typeof cobrancas>();
   for (const cobranca of cobrancas) {
+    const key = Number(cobranca.userId);
+    const rules = byUser.get(key) ?? [];
+    rules.push(cobranca);
+    byUser.set(key, rules);
+  }
+  // Prioriza regras com hora mais recente e processa usuários em paralelo.
+  // Uma lista extensa de outra conta não deve segurar o envio desta conta.
+  const userQueues = Array.from(byUser.values());
+  for (const rules of userQueues)
+    rules.sort((a, b) =>
+      String(b.horaEnvio || '').localeCompare(String(a.horaEnvio || '')),
+    );
+  const queue: Array<{ rules: typeof cobrancas; index: number }> =
+    userQueues.map((rules) => ({ rules, index: 0 }));
+  const concurrency = Math.min(4, queue.length);
+  await Promise.all(
+    Array.from({ length: concurrency }, async () => {
+      while (queue.length && !shutdownSignal.signal.aborted) {
+        const task = queue.shift()!;
+        await processarCobrancaAutomatica(task.rules[task.index], context);
+        if (task.index + 1 < task.rules.length)
+          queue.push({ rules: task.rules, index: task.index + 1 });
+      }
+    }),
+  );
+  // Uma regra com problema não bloqueia as demais, mas o monitor indica a falha.
+  if (errors.length)
+    throw new AggregateError(errors, 'Falha ao executar regras de cobrança.');
+  return {};
+}
+
+async function processarCobrancaAutomatica(
+  cobranca,
+  { now, hhmm, weekday, today, errors },
+) {
     try {
       if (shutdownSignal.signal.aborted) return { skipped: true };
       let campanha;
@@ -194,7 +231,7 @@ async function executarCobrancasAutomaticasInterno() {
           "UPDATE cobrancas SET status='Pausada', automatica=0 WHERE id=:id AND user_id=:userId",
           { id: cobranca.id, userId: cobranca.userId },
         );
-        continue;
+        return;
       }
       const unico = campanha?.modo === 'unico';
       if (campanhaExpirada(campanha, today)) {
@@ -202,7 +239,7 @@ async function executarCobrancasAutomaticasInterno() {
           "UPDATE cobrancas SET status='Pausada', automatica=0 WHERE id=:id AND user_id=:userId AND status='Ativo'",
           { id: cobranca.id, userId: cobranca.userId },
         );
-        continue;
+        return;
       }
       if (
         unico &&
@@ -213,7 +250,7 @@ async function executarCobrancasAutomaticasInterno() {
           String(cobranca.horaEnvio).slice(0, 5),
         )
       )
-        continue;
+        return;
       // Robusto a minuto perdido / reinício: dispara no primeiro tick a partir da hora configurada.
       if (
         !unico &&
@@ -221,9 +258,9 @@ async function executarCobrancasAutomaticasInterno() {
         cobranca.horaEnvio &&
         hhmm < String(cobranca.horaEnvio).slice(0, 5)
       )
-        continue;
-      if (!unico && !deveExecutarNoDia(cobranca.diasSemana, weekday)) continue;
-      if (!unico && !regraEmMinutos(cobranca) && cobranca.jaRodouHoje) continue;
+        return;
+      if (!unico && !deveExecutarNoDia(cobranca.diasSemana, weekday)) return;
+      if (!unico && !regraEmMinutos(cobranca) && cobranca.jaRodouHoje) return;
       const { from, params } = consultaDestinatariosCobranca(
         cobranca.userId,
         cobranca,
@@ -251,7 +288,7 @@ async function executarCobrancasAutomaticasInterno() {
         logger.warn(
           `regra ${cobranca.id} sem dispositivo WhatsApp do usuário ${cobranca.userId}; pulando`,
         );
-        continue;
+        return;
       }
       // Config PIX do dono da regra — alimenta a tag {pix} nas mensagens automaticas.
       // Buscada 1x por cobranca (o service cacheia 60s de qualquer forma).
@@ -363,7 +400,7 @@ async function executarCobrancasAutomaticasInterno() {
         );
       }
       if (shutdownSignal.signal.aborted) return { skipped: true };
-      if (interrompida) continue;
+      if (interrompida) return;
       if (unico) {
         await execute(
           `UPDATE cobrancas SET
@@ -385,11 +422,6 @@ async function executarCobrancasAutomaticasInterno() {
       errors.push(error);
       logger.error(`erro ao executar a regra ${cobranca.id}`, error);
     }
-  }
-  // Uma regra com problema não bloqueia as demais, mas o monitor indica a falha.
-  if (errors.length)
-    throw new AggregateError(errors, 'Falha ao executar regras de cobrança.');
-  return {};
 }
 // Disparo manual de uma regra (botão "▶" no card da automação). Ignora hora_envio,
 // dias da semana e ultima_execucao do dia, mas continua passando pela reserva em

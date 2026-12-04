@@ -6,12 +6,15 @@ export interface WhatsappResult {
   messageId?: string;
   retrySafe?: boolean;
   confirmed?: boolean;
+  delivered?: boolean;
+  session?: string;
   pending?: boolean;
 }
 
 import { env } from '../../config/env.ts';
 import { revealIptvPassword } from '../../security/storedSecrets.ts';
 import { normalizeBrazilPhone } from '../../../../../shared/phone.ts';
+import { registerWhatsappMessageDelivery } from './messageDeliveryStatus.ts';
 import {
   tokenDoCliente,
   urlPagamentoDoCliente,
@@ -62,10 +65,10 @@ function traduzirErroWhatsapp(error) {
 // (podia ser 60s+), travando o agendador e o submit do formulário.
 const WHATSAPP_FETCH_TIMEOUT_MS = 30000;
 const UNCONFIRMED_MESSAGE =
-  'Envio sem confirmação do WhatsApp. Confira a conversa antes de reenviar; a mensagem pode ainda ser enviada.';
+  'O WhatsApp não confirmou o envio. Confira a conversa antes de reenviar; a mensagem ainda pode chegar.';
 
-// Um HTTP 200 ou um ID gerado localmente não confirmam que o WhatsApp aceitou
-// a mensagem. Confirmação de transporte também não significa entrega ou leitura.
+// Envio aceito e entrega são estados diferentes. ACK 2 significa que o servidor
+// recebeu a mensagem; 3 confirma entrega, 4 leitura e 5 reprodução.
 export function confirmarResultadoEnvio(
   result: WhatsappResult,
 ): WhatsappResult {
@@ -90,18 +93,49 @@ export function confirmarResultadoEnvio(
     data.confirmed === false ||
     ['queued', 'pending', 'processing', 'accepted'].includes(state);
   const acknowledgement = data.response?.status ?? data.status;
+  const acknowledgementState = String(acknowledgement ?? '')
+    .trim()
+    .toLowerCase();
+  const acknowledgementNumber = Number(acknowledgement);
+  const deliveryState = String(
+    data.deliveryStatus ??
+      data.delivery_state ??
+      data.response?.deliveryStatus ??
+      '',
+  ).toLowerCase();
+  const delivered =
+    data.delivered === true ||
+    data.deliveryConfirmed === true ||
+    [3, 4, 5].includes(acknowledgementNumber) ||
+    [
+      'delivered',
+      'delivery_ack',
+      'delivery-ack',
+      'read',
+      'read_ack',
+      'played',
+      'play_ack',
+    ].includes(acknowledgementState) ||
+    ['delivered', 'delivery_ack', 'delivery-ack', 'read', 'played'].includes(
+      deliveryState,
+    );
+  const accepted =
+    data.confirmed === true ||
+    delivered ||
+    [2, 3, 4, 5].includes(acknowledgementNumber);
   if (
     result.ok &&
     messageId &&
     !queued &&
     !data.error &&
     !data.lastError &&
-    (data.confirmed === true || [2, 3, 4, 5].includes(acknowledgement))
+    accepted
   )
     return {
       ...result,
       messageId: messageId.trim(),
       confirmed: true,
+      delivered,
       pending: false,
     };
   return {
@@ -109,6 +143,7 @@ export function confirmarResultadoEnvio(
     ok: false,
     messageId,
     confirmed: false,
+    delivered: false,
     pending: true,
     retrySafe: false,
     error: UNCONFIRMED_MESSAGE,
@@ -470,6 +505,15 @@ export async function enviarMensagemModelo(
   pix,
   options: { connection?: any } = {},
 ) {
+  const sessaoFinal = sessao || env.whatsapp.sessionNameDefault;
+  const enviarRastreado = async (send: Promise<WhatsappResult>) => {
+    const result = { ...(await send), session: sessaoFinal };
+    if (result.messageId)
+      await registerWhatsappMessageDelivery(result, cliente).catch((error) =>
+        console.error('[WhatsApp] Falha ao registrar status de entrega.', error),
+      );
+    return result;
+  };
   // Enriquece o cliente com a config PIX do user (se passada) pra a tag {pix}
   // e derivadas funcionarem. Nao muta o objeto original.
   const clienteFinal = { ...cliente, ...pix };
@@ -551,8 +595,8 @@ export async function enviarMensagemModelo(
     .trim()
     .toLowerCase();
   if (cobrarPix)
-    return enviarCobrancaPix(
-      sessao,
+    return enviarRastreado(enviarCobrancaPix(
+      sessaoFinal,
       telefone,
       {
         amount: String(cliente.valor),
@@ -564,13 +608,17 @@ export async function enviarMensagemModelo(
         },
       },
       token,
-    );
+    ));
   if (mediaPath) {
     if (mediaTipo === 'audio') {
-      const audio = await enviarAudio(sessao, telefone, mediaPath, token);
+      const audio = await enviarRastreado(
+        enviarAudio(sessaoFinal, telefone, mediaPath, token),
+      );
       if (!audio.ok || !texto.trim()) return audio;
       // O endpoint de áudio não aceita legenda; o texto segue em outro envio.
-      const mensagemTexto = await enviarTexto(sessao, telefone, texto, token);
+      const mensagemTexto = await enviarRastreado(
+        enviarTexto(sessaoFinal, telefone, texto, token),
+      );
       if (mensagemTexto.ok) return mensagemTexto;
       // O áudio já saiu. Repetir o modelo inteiro duplicaria parte do envio.
       return {
@@ -583,16 +631,16 @@ export async function enviarMensagemModelo(
           'O áudio foi enviado, mas o texto não teve envio confirmado. Confira a conversa antes de reenviar.',
       };
     }
-    return enviarMidia(
-      sessao,
+    return enviarRastreado(enviarMidia(
+      sessaoFinal,
       telefone,
       mediaPath,
       mediaTipo || 'image',
       texto,
       token,
-    );
+    ));
   }
-  return enviarTexto(sessao, telefone, texto, token);
+  return enviarRastreado(enviarTexto(sessaoFinal, telefone, texto, token));
 }
 // Erros transientes do microserviço Baileys: tipicamente acontecem nos primeiros
 // segundos após uma reconexão, enquanto o socket ainda está estabilizando.

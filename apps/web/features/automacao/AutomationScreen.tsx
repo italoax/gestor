@@ -297,6 +297,13 @@ function RuleEditor({
                 String(item?.horaEnvio || '09:00').slice(0, 5),
                 { type: 'time' },
               )}
+              {type !== 'Fim do teste' && (
+                <small className="muted">
+                  Este é o horário de início. Os contatos recebem as mensagens
+                  em sequência, respeitando o intervalo entre envios; por isso,
+                  algumas podem chegar mais tarde.
+                </small>
+              )}
               <div className="auto-days">
                 {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(
                   (label, index) => (

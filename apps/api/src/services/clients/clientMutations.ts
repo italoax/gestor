@@ -138,7 +138,7 @@ export function createClientMutationWorkflow({
       );
       if (envio.pending || (envio.ok && envio.confirmed !== true))
         throw new CreditosError(
-          'Renovação não salva: envio sem confirmação do WhatsApp. A mensagem ainda pode chegar. Confira a conversa antes de tentar novamente.',
+          'Renovação não salva: o WhatsApp não confirmou o envio da mensagem. Ela ainda pode chegar; confira a conversa antes de tentar novamente.',
         );
       if (!envio.ok)
         throw new CreditosError(
@@ -148,7 +148,7 @@ export function createClientMutationWorkflow({
     } catch (error) {
       if (error instanceof CreditosError) throw error;
       throw new CreditosError(
-        'Renovação não salva: envio sem confirmação do WhatsApp. A mensagem ainda pode chegar. Confira a conversa antes de tentar novamente.',
+        'Renovação não salva: o WhatsApp não confirmou o envio da mensagem. Ela ainda pode chegar; confira a conversa antes de tentar novamente.',
       );
     }
   }
@@ -520,19 +520,28 @@ export function createClientMutationWorkflow({
             userId,
             clientId: id,
             type: 'mensagem',
-            title: 'Mensagem enviada',
-            detail: 'Envio manual pelo WhatsApp.',
+            title: result.delivered ? 'Mensagem entregue' : 'Mensagem enviada',
+            detail: result.delivered
+              ? 'Entrega confirmada pelo WhatsApp.'
+              : 'Aceita pelo WhatsApp; entrega ao cliente ainda não confirmada.',
+            whatsappSession: result.session,
+            whatsappMessageId: result.messageId,
           }).catch(() => {
             flash(
               'error',
               'A mensagem foi enviada, mas não foi possível registrar o histórico.',
             );
           });
-          flash('modal-success', `Mensagem enviada para ${cliente.nome}.`);
+          flash(
+            'modal-success',
+            result.delivered
+              ? `Mensagem entregue para ${cliente.nome}.`
+              : `Mensagem enviada ao WhatsApp para ${cliente.nome}. A entrega ainda não foi confirmada.`,
+          );
         } else if (result.pending) {
           flash(
             'modal-error',
-            'Envio sem confirmação do WhatsApp. Confira a conversa antes de reenviar; a mensagem pode ainda ser enviada.',
+            'O WhatsApp ainda não confirmou o envio. Confira a conversa antes de reenviar; a mensagem pode chegar depois.',
           );
         } else {
           flash(
