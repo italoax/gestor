@@ -33,7 +33,10 @@ import {
   defaultDeliveryMonitoring,
   defaultDeliveryTracker,
 } from '../modules/monitoring/deliveryMonitoringDefaults.ts';
-import { automationsEnabled } from '../core/security/automationPolicy.ts';
+import {
+  automationsActiveInProduction,
+  automationsEnabled,
+} from '../core/security/automationPolicy.ts';
 import { removerStatusExpirados } from '../modules/status/statusRetention.ts';
 import { removerStatusWhatsapp } from '../modules/status/statusRemoval.ts';
 import { statusHistoryData } from '../core/web/frontendPageData.ts';
@@ -118,7 +121,7 @@ export function createDefaultFeatures() {
         enabled: automationsEnabled(env),
       }),
       deliveryCenter: defaultDeliveryMonitoring,
-      agendamentoAtivo: automationsEnabled(env),
+      agendamentoAtivo: automationsActiveInProduction(env),
       withTransaction,
       execute,
       queryOne,

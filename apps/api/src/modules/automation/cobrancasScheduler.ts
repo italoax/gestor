@@ -129,6 +129,7 @@ export function startCobrancasScheduler(
   tracker = deliveryTracker;
   observer?.start();
   const tick = () => {
+    manterApiWhatsappAtiva();
     void executarCobrancasAutomaticas().catch((error) =>
       logger.error('erro no agendador de cobranças', error),
     );
@@ -146,6 +147,19 @@ export function startCobrancasScheduler(
   };
   schedule();
   tick();
+}
+// A hospedagem encerra a API do WhatsApp quando ela fica ociosa. Dormindo, ela
+// não envia na hora, não recebe as confirmações de entrega e não atende os
+// pedidos de reenvio do celular do cliente ("Aguardando mensagem"). Um acesso
+// por minuto mantém a API e a sessão ativas enquanto o painel estiver no ar.
+function manterApiWhatsappAtiva() {
+  const base = String(env.whatsapp.sessionApiUrl || '').replace(/\/+$/, '');
+  if (!base) return;
+  void fetch(`${base}/health`, { signal: AbortSignal.timeout(20000) }).catch(
+    () => {
+      /* A próxima rodada tenta de novo; o envio confere a conexão. */
+    },
+  );
 }
 export async function executarCobrancasAutomaticas() {
   if (!automationsEnabled(env) || shutdownSignal.signal.aborted)

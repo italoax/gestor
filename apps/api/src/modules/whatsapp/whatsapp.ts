@@ -14,6 +14,7 @@ export interface WhatsappResult {
 import { env } from '../../core/config/env.ts';
 import { revealIptvPassword } from '../../core/security/storedSecrets.ts';
 import { normalizeBrazilPhone } from '../../../../../shared/phone.ts';
+import { formatMoney } from '../../../../../shared/format.ts';
 import { registerWhatsappMessageDelivery } from './messageDeliveryStatus.ts';
 import {
   tokenDoCliente,
@@ -245,10 +246,7 @@ export function montarMensagem(template, cliente) {
     const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
     vencimento = iso ? `${iso[3]}/${iso[2]}/${iso[1]}` : raw;
   }
-  const valor = Number(cliente.valor ?? 0).toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  });
+  const valor = formatMoney(cliente.valor);
   const horaSp = Number(
     new Intl.DateTimeFormat('pt-BR', {
       timeZone: 'America/Sao_Paulo',

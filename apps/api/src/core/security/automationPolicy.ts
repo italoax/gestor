@@ -12,3 +12,12 @@ export function startEnabledAutomations(
   for (const start of starters) start();
   return true;
 }
+// O desenvolvimento usa o banco da produção e não envia nada: quem publica e
+// cobra é a produção. As telas mostram o envio como ativo, igual lá.
+export function automationsActiveInProduction(config: {
+  localMode?: boolean;
+  runAutomations?: boolean;
+  nodeEnv?: string;
+}) {
+  return automationsEnabled(config) || config.nodeEnv === 'development';
+}

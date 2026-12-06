@@ -192,8 +192,7 @@ export function contextoAvisoCobranca(acessos) {
 }
 export function mensagemCobrancaPorAcesso(template, cliente) {
   if ((cliente.acessosCobranca?.length || 0) > 0) {
-    const money = (valor) =>
-      valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const money = (valor) => formatMoney(valor);
     const resumo =
       (cliente.acessosCobranca.length > 1
         ? 'Os dois servidores abaixo vencem em {vencimento}:\n'
@@ -210,3 +209,4 @@ export function mensagemCobrancaPorAcesso(template, cliente) {
 }
 import { lerCampanha } from './campanhas.ts';
 import { appNowSql, appTodayIso } from '../../../../../shared/dates.ts';
+import { formatMoney } from '../../../../../shared/format.ts';

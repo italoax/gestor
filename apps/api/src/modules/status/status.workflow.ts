@@ -1,4 +1,4 @@
-import { automationsEnabled } from '../../core/security/automationPolicy.ts';
+import { automationsActiveInProduction } from '../../core/security/automationPolicy.ts';
 import {
   workflowResult,
   raiseWorkflowError,
@@ -99,7 +99,7 @@ export function createStatusWorkflow({
               'Publique stories no seu WhatsApp pra promoções, avisos e novidades.',
             historico,
             temWhatsapp: Boolean(sessao),
-            agendamentoAtivo: automationsEnabled(env),
+            agendamentoAtivo: automationsActiveInProduction(env),
           });
         } catch (error) {
           raiseWorkflowError(error);
