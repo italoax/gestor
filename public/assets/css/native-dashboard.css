@@ -123,16 +123,6 @@
   line-height: 1.6;
   text-wrap: pretty;
 }
-.dash-attention-refresh {
-  display: grid;
-  justify-items: end;
-  gap: 8px;
-  min-width: 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-.dash-attention-refresh span { line-height: 1.5; text-wrap: pretty; }
-.dash-attention-refresh button:disabled { cursor: wait; opacity: .65; }
 .dash-attention-status p {
   margin: 0 0 16px;
   padding: 12px 0;
@@ -142,7 +132,6 @@
   line-height: 1.6;
   text-wrap: pretty;
 }
-.dash-status-confirmation { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .dash-upcoming { margin-bottom: 24px; }
 .dash-upcoming-scope { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
 .dash-upcoming-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
@@ -206,8 +195,6 @@
     flex-direction: column;
     gap: 12px;
   }
-  .dash-attention-refresh { justify-items: start; width: 100%; }
-  .dash-attention-refresh button { width: 100%; }
   .dash-attention-heading h2 {
     font-size: 19px;
   }

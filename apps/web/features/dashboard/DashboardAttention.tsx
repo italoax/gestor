@@ -1,13 +1,9 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { DashboardIcon as Icon } from './DashboardMotion.tsx';
 import { formatMoney } from '../../../../shared/format.ts';
 import type { DashboardAttention as AttentionData } from '../../../../shared/dashboard.ts';
-
-const formatTime = (date: Date) => date.toLocaleTimeString('pt-BR', {
-  hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'America/Sao_Paulo',
-});
 
 export function DashboardAttention({
   data: initialData,
@@ -16,14 +12,11 @@ export function DashboardAttention({
 }) {
   const [data, setAttention] = useState(initialData);
   const [refreshing, setRefreshing] = useState(false);
-  const [confirmedAt, setConfirmedAt] = useState<Date | null>(null);
   const [refreshError, setRefreshError] = useState('');
   const [sessionExpired, setSessionExpired] = useState(false);
-  const retry = useRef<(() => void) | null>(null);
   const available = Boolean(initialData);
   useEffect(() => {
     setAttention(initialData);
-    setConfirmedAt(initialData ? new Date() : null);
     setRefreshError('');
     setSessionExpired(false);
     setRefreshing(false);
@@ -32,7 +25,7 @@ export function DashboardAttention({
     let inFlight = false,
       lastAttempt = 0,
       nextAllowed = 0;
-    const load = async (manual = false) => {
+    const load = async () => {
       if (
         controller.signal.aborted ||
         document.hidden ||
@@ -43,11 +36,7 @@ export function DashboardAttention({
         setRefreshError('Sem conexão. Os últimos dados recebidos foram mantidos.');
         return;
       }
-      if (Date.now() < nextAllowed) {
-        if (manual)
-          setRefreshError(`Muitas tentativas. Tente atualizar após ${formatTime(new Date(nextAllowed))}. Os últimos dados recebidos foram mantidos.`);
-        return;
-      }
+      if (Date.now() < nextAllowed) return;
       inFlight = true;
       lastAttempt = Date.now();
       setRefreshing(true);
@@ -68,7 +57,7 @@ export function DashboardAttention({
               Math.min(300, Number(response.headers.get('retry-after')) || 60),
             ) *
               1000;
-          throw new Error(`Muitas tentativas. Tente atualizar após ${formatTime(new Date(nextAllowed))}. Os últimos dados recebidos foram mantidos.`);
+          throw new Error('O servidor limitou as atualizações temporariamente. As pendências continuarão sendo atualizadas automaticamente.');
         }
         if (response.redirected || response.status === 401 || response.status === 403) {
           setSessionExpired(true);
@@ -94,7 +83,6 @@ export function DashboardAttention({
         ) {
           setAttention(value);
           nextAllowed = 0;
-          setConfirmedAt(new Date());
           setRefreshError('');
           setSessionExpired(false);
         } else if (!controller.signal.aborted) {
@@ -114,7 +102,6 @@ export function DashboardAttention({
       if (Date.now() - lastAttempt >= 5000) void load();
     };
     const offline = () => setRefreshError('Sem conexão. Os últimos dados recebidos foram mantidos.');
-    retry.current = () => void load(true);
     if (navigator.onLine === false) offline();
     const timer = setInterval(() => void load(), 60_000);
     document.addEventListener('visibilitychange', resume);
@@ -128,7 +115,6 @@ export function DashboardAttention({
       window.removeEventListener('focus', resume);
       window.removeEventListener('online', resume);
       window.removeEventListener('offline', offline);
-      retry.current = null;
     };
   }, [available, initialData]);
   if (!data) return null;
@@ -179,7 +165,6 @@ export function DashboardAttention({
       action: 'Ver clientes',
     },
   ].filter((group) => group.count > 0);
-  const [year, month, day] = data.date.split('-');
   return (
     <section
       className="dash-attention"
@@ -191,18 +176,9 @@ export function DashboardAttention({
           <h2 id="dash-attention-title">O que precisa de atenção hoje</h2>
           <p>Comece pelos pagamentos recebidos e siga com as próximas ações.</p>
         </div>
-        <div className="dash-attention-refresh">
-          <span>
-            <time dateTime={data.date}>{day}/{month}/{year}</time>
-            {confirmedAt && <> · Dados recebidos às <time dateTime={confirmedAt.toISOString()}>{formatTime(confirmedAt)}</time></>}
-          </span>
-          <button type="button" className="dash-attention-action" disabled={refreshing} onClick={() => retry.current?.()}>
-            {refreshing ? 'Atualizando pendências…' : refreshError ? 'Tentar atualizar' : 'Atualizar pendências'}
-          </button>
-        </div>
       </header>
       <div className="dash-attention-status" role="status" aria-live="polite" aria-atomic="true">
-        {refreshError ? <p>{refreshError} {sessionExpired && <Link href="/login">Entrar novamente</Link>}</p> : refreshing ? <p>Atualizando pendências. Aguarde.</p> : confirmedAt ? <span className="dash-status-confirmation">Dados recebidos às {formatTime(confirmedAt)}.</span> : null}
+        {refreshError ? <p>{refreshError} {sessionExpired && <Link href="/login">Entrar novamente</Link>}</p> : refreshing ? <p>Atualizando pendências. Aguarde.</p> : null}
       </div>
       {groups.length ? (
         <ul className="dash-attention-list">
