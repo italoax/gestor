@@ -15,6 +15,12 @@ export default {
   // A hospedagem compartilha CPUs; evite criar 27 processos de compilação.
   experimental: { cpus: 2, proxyClientMaxBodySize: '110mb' },
   turbopack: { root: fileURLToPath(new URL('../../', import.meta.url)) },
+  // Cada deploy compila numa pasta nova, então o cache em disco (~160 MB em
+  // .next/cache) nunca é reaproveitado. Em produção ele fica só na memória.
+  webpack(config, { dev }) {
+    if (config.cache && !dev) config.cache = Object.freeze({ type: 'memory' });
+    return config;
+  },
   // O proxy já separou APIs, arquivos e páginas desconhecidas. As páginas
   // públicas são resolvidas primeiro; as do painel mantêm a URL sem /panel.
   async rewrites() {

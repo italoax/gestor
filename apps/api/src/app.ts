@@ -1,20 +1,20 @@
 import express from 'express';
 import flash from 'connect-flash';
-import { env } from './config/env.ts';
-import { configureHttp } from './config/http.ts';
+import { env } from './core/config/env.ts';
+import { configureHttp } from './core/config/http.ts';
 import { publicRoot } from '../../../shared/server/paths.ts';
-import { exposeLocals } from './middleware/auth.ts';
-import { installAssets } from './middleware/assets.ts';
-import { csrfMiddleware } from './middleware/csrf.ts';
-import { createErrorHandler } from './middleware/errorHandler.ts';
-import { createSessionMiddleware } from './middleware/sessions.ts';
-import { prepareFrontendSession } from './middleware/frontendPages.ts';
-import { installNativeRouteMiddleware } from './middleware/nativeRoutes.ts';
-import { exposeFrontendAction } from './middleware/frontendActions.ts';
-import { createSessionSecurity } from './middleware/sessionSecurity.ts';
-import { queryOne } from './db/mysql.ts';
-import { recordSecurityEvent } from './security/runtimeSecurity.ts';
-import { runtimeStorage } from './services/runtime/runtimeStorage.ts';
+import { exposeLocals } from './core/middleware/auth.ts';
+import { installAssets } from './core/middleware/assets.ts';
+import { csrfMiddleware } from './core/middleware/csrf.ts';
+import { createErrorHandler } from './core/middleware/errorHandler.ts';
+import { createSessionMiddleware } from './core/middleware/sessions.ts';
+import { prepareFrontendSession } from './core/middleware/frontendPages.ts';
+import { installNativeRouteMiddleware } from './core/middleware/nativeRoutes.ts';
+import { exposeFrontendAction } from './core/middleware/frontendActions.ts';
+import { createSessionSecurity } from './core/middleware/sessionSecurity.ts';
+import { queryOne } from './core/db/mysql.ts';
+import { recordSecurityEvent } from './core/security/runtimeSecurity.ts';
+import { runtimeStorage } from './core/runtime/runtimeStorage.ts';
 import { isApkDownloadPath } from '../../../shared/apkDownloads.ts';
 
 // Monta o aplicativo sem abrir a porta HTTP nem iniciar automações.

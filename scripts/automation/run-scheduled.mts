@@ -1,13 +1,13 @@
-import { db } from '../../apps/api/src/db/mysql.ts';
-import { env } from '../../apps/api/src/config/env.ts';
-import { automationsEnabled } from '../../apps/api/src/security/automationPolicy.ts';
-import { safeError } from '../../apps/api/src/security/safeError.ts';
-import { executarCobrancasAutomaticasUmaVez } from '../../apps/api/src/services/automation/cobrancasScheduler.ts';
-import { executarAgendados } from '../../apps/api/src/services/status/statusScheduler.ts';
-import { ensureDeliveryMonitoringSchema } from '../../apps/api/src/db/deliveryMonitoringSchema.ts';
-import { ensureWhatsappDeliverySchema } from '../../apps/api/src/services/whatsapp/messageDeliveryStatus.ts';
-import { defaultDeliveryTracker } from '../../apps/api/src/services/monitoring/deliveryMonitoringDefaults.ts';
-import { createDefaultSchedulerHeartbeat } from '../../apps/api/src/services/monitoring/schedulerHealthDefaults.ts';
+import { db } from '../../apps/api/src/core/db/mysql.ts';
+import { env } from '../../apps/api/src/core/config/env.ts';
+import { automationsEnabled } from '../../apps/api/src/core/security/automationPolicy.ts';
+import { safeError } from '../../apps/api/src/core/security/safeError.ts';
+import { executarCobrancasAutomaticasUmaVez } from '../../apps/api/src/modules/automation/cobrancasScheduler.ts';
+import { executarAgendados } from '../../apps/api/src/modules/status/statusScheduler.ts';
+import { ensureDeliveryMonitoringSchema } from '../../apps/api/src/modules/monitoring/deliveryMonitoringSchema.ts';
+import { ensureWhatsappDeliverySchema } from '../../apps/api/src/modules/whatsapp/messageDeliveryStatus.ts';
+import { defaultDeliveryTracker } from '../../apps/api/src/modules/monitoring/deliveryMonitoringDefaults.ts';
+import { createDefaultSchedulerHeartbeat } from '../../apps/api/src/modules/monitoring/schedulerHealthDefaults.ts';
 import { appNowSql } from '../../shared/dates.ts';
 
 const heartbeat = createDefaultSchedulerHeartbeat();
@@ -18,6 +18,14 @@ try {
   } else {
     const startedAt = appNowSql();
     console.log(`[Cron automações] Início ${startedAt}.`);
+    // A hospedagem encerra a API do WhatsApp quando ela fica ociosa. Este
+    // acesso a cada rodada a mantém ativa e com a sessão conectada.
+    if (env.whatsapp.sessionApiUrl)
+      await fetch(`${env.whatsapp.sessionApiUrl}/health`, {
+        signal: AbortSignal.timeout(30000),
+      }).catch((error) =>
+        console.warn('[Cron automações] API do WhatsApp sem resposta.', safeError(error)),
+      );
     heartbeat.start();
     heartbeat.checking();
     await ensureDeliveryMonitoringSchema();

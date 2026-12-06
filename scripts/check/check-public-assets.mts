@@ -3,7 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import dotenv from 'dotenv';
 import { projectRoot } from '../../shared/server/paths.ts';
-import { assertPublicBuildSafe } from '../../apps/api/src/security/publicBuild.ts';
+import { assertPublicBuildSafe } from '../../apps/api/src/core/security/publicBuild.ts';
 
 export function verifyPublicAssets({ includeNext = true } = {}) {
   const configurations: Record<string, string | undefined>[] = [process.env];

@@ -1,0 +1,16 @@
+{
+  // Compila para dist/runtime somente o que roda em produção: os pontos de
+  // entrada abaixo e tudo o que eles importam. A checagem de tipos completa
+  // (incluindo os demais scripts) continua em npm run typecheck.
+  "extends": "./tsconfig.json",
+  "include": [],
+  "files": [
+    "apps/api/src/types/session.d.ts",
+    "apps/api/src/main.ts",
+    "apps/api/src/worker.ts",
+    "apps/api/src/core/http/publicServer.ts",
+    "apps/api/src/core/config/processResources.ts",
+    "scripts/runtime/run-stack.mts",
+    "scripts/automation/run-scheduled.mts"
+  ]
+}

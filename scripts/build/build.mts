@@ -2,10 +2,9 @@ await import('./prepare-next.mts');
 await import('../check/check-types.mts');
 await import('./build-assets.mts');
 await import('./build-backend.mts');
-await import('../check/check-js.mts');
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { createAssetVersions } from '../../apps/api/src/services/web/assetVersions.ts';
+import { createAssetVersions } from '../../apps/api/src/core/web/assetVersions.ts';
 import { execFileSync } from 'node:child_process';
 import { hostingEntrySource } from '../deploy/hosting-entry.mts';
 import { verifyPublicAssets } from '../check/check-public-assets.mts';
@@ -34,5 +33,11 @@ execFileSync(
   { stdio: 'inherit' },
 );
 verifyPublicAssets();
+// Rastreamento e diagnósticos servem só para depurar o próprio build do Next.
+for (const file of ['trace', 'trace-build', 'diagnostics'])
+  rmSync(new URL(`../../apps/web/.next/${file}`, import.meta.url), {
+    recursive: true,
+    force: true,
+  });
 writeFileSync(new URL('server.js', output), hostingEntrySource());
 console.log('Entrada de compatibilidade criada: dist/server.js');

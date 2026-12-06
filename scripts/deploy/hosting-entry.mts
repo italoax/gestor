@@ -2,8 +2,8 @@
 // síncrono para o carregador, mesmo quando a inicialização usa top-level await.
 export function hostingEntrySource(): string {
   return `import dotenv from 'dotenv';
-import { openPublicServer } from './runtime/apps/api/src/http/publicServer.js';
-import { childProcessResources } from './runtime/apps/api/src/config/processResources.js';
+import { openPublicServer } from './runtime/apps/api/src/core/http/publicServer.js';
+import { childProcessResources } from './runtime/apps/api/src/core/config/processResources.js';
 const configuration = dotenv.config({ quiet: true, path: process.env.GESTOR_ENV_FILE || '.env' });
 if (process.env.GESTOR_ENV_FILE && configuration.error) throw new Error('Não foi possível carregar a configuração explícita do ambiente.');
 // Antes do import assíncrono: ele próprio pode inicializar o pool libuv.

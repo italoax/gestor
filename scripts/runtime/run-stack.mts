@@ -5,17 +5,17 @@ import { pathToFileURL } from 'node:url';
 import {
   openPublicServer,
   type PublicListener,
-} from '../../apps/api/src/http/publicServer.ts';
+} from '../../apps/api/src/core/http/publicServer.ts';
 import { projectRoot } from '../../shared/server/paths.ts';
-import { startNextFrontend } from '../../apps/api/src/http/serveNext.ts';
-import { createInternalSockets } from '../../apps/api/src/http/internalSockets.ts';
+import { startNextFrontend } from '../../apps/api/src/core/http/serveNext.ts';
+import { createInternalSockets } from '../../apps/api/src/core/http/internalSockets.ts';
 import { requestInternal } from '../../shared/server/backendTransport.ts';
-import { safeError } from '../../apps/api/src/security/safeError.ts';
+import { safeError } from '../../apps/api/src/core/security/safeError.ts';
 import {
   childProcessResources,
   currentThreadCount,
   accountProcessResources,
-} from '../../apps/api/src/config/processResources.ts';
+} from '../../apps/api/src/core/config/processResources.ts';
 
 export async function runStack(listener?: PublicListener) {
   const configuration = dotenv.config({
@@ -252,7 +252,7 @@ export async function runStack(listener?: PublicListener) {
               'apps/api/tsconfig.json',
               'apps/api/src/worker.ts',
             ]
-          : ['dist/runtime/apps/api/src/worker.js'],
+          : ['--enable-source-maps', 'dist/runtime/apps/api/src/worker.js'],
         {},
         { critical: false, onFailure: scheduleWorkerRetry },
       );
@@ -310,7 +310,7 @@ export async function runStack(listener?: PublicListener) {
             'apps/api/tsconfig.json',
             'apps/api/src/main.ts',
           ]
-        : ['dist/runtime/apps/api/src/main.js'],
+        : ['--enable-source-maps', 'dist/runtime/apps/api/src/main.js'],
       { PORT: String(backendPort), HOST: '127.0.0.1' },
     );
     if (!development) {

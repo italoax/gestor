@@ -156,10 +156,6 @@ export function statusUrgency(status, vencimento, now = new Date()) {
   const days = Math.round((vencMs - todayMs) / 86400000);
   return -days; // days < 0 (vencido) => valor positivo alto => mais urgente
 }
-export function badgeStatusByVencimento(status, vencimento) {
-  const current = statusByVencimento(status, vencimento);
-  return `<span class="badge badge-${current.color}">${current.label}</span>`;
-}
 export function toNumber(value, fallback = 0) {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : fallback;

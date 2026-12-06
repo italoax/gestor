@@ -1,8 +1,8 @@
-import { databaseConnection } from '../../apps/api/src/security/databaseTls.ts';
+import { databaseConnection } from '../../apps/api/src/core/security/databaseTls.ts';
 import { readFileSync } from 'node:fs';
 import mysql from 'mysql2/promise';
 import dotenv from 'dotenv';
-import { loadVault } from '../../apps/api/src/security/secretVault.ts';
+import { loadVault } from '../../apps/api/src/core/security/secretVault.ts';
 async function main() {
   const args = process.argv.slice(2);
   const arg = (name: string) => {

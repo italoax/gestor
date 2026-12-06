@@ -1,18 +1,18 @@
-import { safeError } from './security/safeError.ts';
-import { ensureDeliveryMonitoringSchema } from './db/deliveryMonitoringSchema.ts';
-import { ensureWhatsappDeliverySchema } from './services/whatsapp/messageDeliveryStatus.ts';
-import { stopWhenSupervisorExits } from './services/runtime/supervisorLifecycle.ts';
+import { safeError } from './core/security/safeError.ts';
+import { ensureDeliveryMonitoringSchema } from './modules/monitoring/deliveryMonitoringSchema.ts';
+import { ensureWhatsappDeliverySchema } from './modules/whatsapp/messageDeliveryStatus.ts';
+import { stopWhenSupervisorExits } from './core/runtime/supervisorLifecycle.ts';
 import express from 'express';
-import { createWorker } from './create-worker.ts';
-import { env } from './config/env.ts';
-import { db } from './db/mysql.ts';
+import { createWorker } from './bootstrap/create-worker.ts';
+import { env } from './core/config/env.ts';
+import { db } from './core/db/mysql.ts';
 import {
   databaseStartupMessage,
   waitForDatabase,
-} from './db/startup.ts';
-import { createErrorHandler } from './middleware/errorHandler.ts';
+} from './core/db/startup.ts';
+import { createErrorHandler } from './core/middleware/errorHandler.ts';
 
-import { createAutomationJobs } from './automation-jobs.ts';
+import { createAutomationJobs } from './bootstrap/automation-jobs.ts';
 
 const jobs = createAutomationJobs();
 
