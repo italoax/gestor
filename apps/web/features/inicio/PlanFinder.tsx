@@ -108,7 +108,7 @@ export function PlanFinder({
             </p>
           </div>
           <a
-            className="button button-purple"
+            className="lp-btn lp-btn-primary"
             href={planFinderContact(contacts, device, model)}
           >
             {contactReady ? 'Confirmar no WhatsApp' : 'Ver contato'}

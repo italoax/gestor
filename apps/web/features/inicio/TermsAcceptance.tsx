@@ -79,14 +79,14 @@ export function TermsAcceptance() {
       <div className="terms-acceptance-actions">
         <button
           type="button"
-          className="button button-outline"
+          className="lp-btn lp-btn-outline"
           data-terms-dismiss
         >
           Recusar
         </button>
         <button
           type="button"
-          className="button button-purple"
+          className="lp-btn lp-btn-primary"
           data-terms-accept
           aria-describedby="accept-terms-note accept-terms-status accept-terms-error"
         >

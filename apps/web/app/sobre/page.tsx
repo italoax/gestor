@@ -1,10 +1,12 @@
-import { publicAssetUrl } from '../../lib/publicAssets.ts';
-import { supportEmail, supplierIdentity } from '../../../../shared/consumerSupport.ts';
+import {
+  supportEmail,
+  supplierIdentity,
+} from '../../../../shared/consumerSupport.ts';
 import {
   publicSiteUrl,
   publicWhatsAppPhone,
 } from '../../../../shared/publicBusiness.ts';
-import { SiteFooter } from '../../features/inicio/SiteFooter.tsx';
+import { PublicPage } from '../../features/inicio/PublicPage.tsx';
 
 export const metadata = {
   title: 'Sobre a IX Streaming',
@@ -27,71 +29,57 @@ export default function AboutPage() {
   };
 
   return (
-    <>
-      <link rel="stylesheet" href={publicAssetUrl('/assets/css/ix-streaming.css')} />
-      <header className="site-header wrap">
-        <a className="brand" href="/" aria-label="IX Streaming, início">
-          IX STREAMING
-        </a>
-        <nav aria-label="Menu principal">
-          <a href="/">Início</a>
-          <a href="/contato">Contato</a>
-          <a href="/termos-de-uso">Termos de Uso</a>
-        </nav>
-      </header>
-      <a className="skip-link" href="#conteudo">
-        Pular para o conteúdo
-      </a>
-      <main id="conteudo" className="wrap legal-document">
-        <article>
-          <p className="eyebrow">SOBRE A EMPRESA</p>
-          <h1>IX Streaming</h1>
+    <PublicPage kicker="Sobre a empresa" title="IX Streaming">
+      <article className="lp-doc-card">
+        <p>
+          A IX Streaming oferece planos mensais de TV online. Os planos têm
+          opções para aparelhos Android e Android TV compatíveis e para
+          diferentes dispositivos, conforme o modelo, o sistema e o aplicativo
+          disponível.
+        </p>
+        <p>
+          Antes de contratar, consulte a programação, confirme a compatibilidade
+          do aparelho e combine as condições de pagamento e ativação com o
+          atendimento.
+        </p>
+        <p>
+          A IX Streaming atende online e não tem endereço comercial para
+          atendimento presencial.
+        </p>
+        {supplier.name && (
           <p>
-            A IX Streaming oferece planos mensais de TV online. Os planos têm
-            opções para aparelhos Android e Android TV compatíveis e para
-            diferentes dispositivos, conforme o modelo, o sistema e o
-            aplicativo disponível.
+            <strong>Razão social:</strong> {supplier.name}
           </p>
+        )}
+        {supplier.cnpj && (
           <p>
-            Antes de contratar, consulte a programação, confirme a
-            compatibilidade do aparelho e combine as condições de pagamento e
-            ativação com o atendimento.
+            <strong>CNPJ:</strong>{' '}
+            <data value={supplier.cnpj}>{supplier.cnpj}</data>
           </p>
-          <p>A IX Streaming atende online e não tem endereço comercial para atendimento presencial.</p>
-          {supplier.name && (
-            <p>
-              <strong>Razão social:</strong> {supplier.name}
-            </p>
-          )}
-          {supplier.cnpj && (
-            <p>
-              <strong>CNPJ:</strong> <data value={supplier.cnpj}>{supplier.cnpj}</data>
-            </p>
-          )}
-          {supplier.address && <address>{supplier.address}</address>}
+        )}
+        {supplier.address && <address>{supplier.address}</address>}
+        <p>
+          <strong>E-mail:</strong>{' '}
+          <a href={`mailto:${supportEmail}`}>{supportEmail}</a>
+        </p>
+        {phone && (
           <p>
-            <strong>E-mail:</strong> <a href={`mailto:${supportEmail}`}>{supportEmail}</a>
+            <strong>WhatsApp:</strong>{' '}
+            <a href={`https://wa.me/${phone}`}>Atendimento da IX Streaming</a>
           </p>
-          {phone && (
-            <p>
-              <strong>WhatsApp:</strong>{' '}
-              <a href={`https://wa.me/${phone}`}>Atendimento da IX Streaming</a>
-            </p>
-          )}
-          <p>
-            Veja os <a href="/termos-de-uso">Termos de Uso</a>, a{' '}
-            <a href="/politica-de-privacidade">Política de Privacidade</a> ou{' '}
-            <a href="/contato">entre em contato</a>.
-          </p>
-        </article>
-      </main>
-      <SiteFooter year={new Date().getFullYear()} />
+        )}
+        <p>
+          Veja os <a href="/termos-de-uso">Termos de Uso</a>, a{' '}
+          <a href="/politica-de-privacidade">Política de Privacidade</a> ou{' '}
+          <a href="/contato">entre em contato</a>.
+        </p>
+      </article>
       <div
         hidden
         dangerouslySetInnerHTML={{
           __html: `<script type="application/ld+json">${JSON.stringify(aboutStructuredData).replace(/</g, '\\u003c')}</script>`,
         }}
       />
-    </>
+    </PublicPage>
   );
 }

@@ -43,9 +43,9 @@ export function initVisualEffects() {
   });
 
   const cards =
-    '.hero-offer, .plan, .steps > article, .ui-summary > div, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card';
+    '.ui-summary > div, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card';
   const reveal = landing
-    ? '.hero-copy, .hero-offer, .experience > div, .section-heading, .steps > article, .plan, .faq-section > div, .contact-card'
+    ? '.lp-hero-copy, .lp-hero-art, .lp-step, .plan-finder, .lp-plan, .lp-checklist, .lp-table-card, .lp-faq-list details'
     : '.app-content > .container > .ui-summary > div, .ui-toolbar, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card, .wa-device, .auto-rule';
   const seen = new WeakSet();
   if ('IntersectionObserver' in window) {

@@ -1,11 +1,13 @@
-import { publicAssetUrl } from '../../lib/publicAssets.ts';
-import { supportEmail, supplierIdentity } from '../../../../shared/consumerSupport.ts';
+import {
+  supportEmail,
+  supplierIdentity,
+} from '../../../../shared/consumerSupport.ts';
 import {
   publicOrganizationSchema,
   publicSiteUrl,
   publicWhatsAppPhone,
 } from '../../../../shared/publicBusiness.ts';
-import { SiteFooter } from '../../features/inicio/SiteFooter.tsx';
+import { PublicPage } from '../../features/inicio/PublicPage.tsx';
 
 export const metadata = {
   title: 'Contato | IX Streaming',
@@ -27,42 +29,50 @@ export default function ContactPage() {
   };
 
   return (
-    <>
-      <link rel="stylesheet" href={publicAssetUrl('/assets/css/ix-streaming.css')} />
-      <header className="site-header wrap">
-        <a className="brand" href="/" aria-label="IX Streaming, início">
-          IX STREAMING
-        </a>
-        <nav aria-label="Menu principal">
-          <a href="/">Voltar ao site</a>
-          <a href="/politica-de-privacidade">Privacidade</a>
-          <a href="/termos-de-uso">Termos de Uso</a>
-        </nav>
-      </header>
-      <main id="conteudo" className="wrap legal-document">
-        <article>
-          <p className="eyebrow">ATENDIMENTO</p>
-          <h1>Fale com a IX Streaming</h1>
+    <PublicPage kicker="Atendimento" title="Fale com a IX Streaming">
+      <article className="lp-doc-card">
+        <p>
+          Para dúvidas sobre planos, suporte, cancelamento ou privacidade, fale
+          com a nossa equipe pelos canais abaixo.
+        </p>
+        <p>
+          O atendimento é online; a empresa não tem endereço comercial para
+          atendimento presencial.
+        </p>
+        <div className="lp-contact-grid">
+          <a className="lp-contact-option" href={whatsappUrl}>
+            <strong>WhatsApp</strong>
+            <span>Atendimento pelo WhatsApp</span>
+          </a>
+          <a className="lp-contact-option" href={`mailto:${supportEmail}`}>
+            <strong>E-mail</strong>
+            <span>{supportEmail}</span>
+          </a>
+        </div>
+        {supplier.name && (
           <p>
-            Para dúvidas sobre planos, suporte, cancelamento ou privacidade,
-            fale com a nossa equipe pelos canais abaixo.
+            <strong>Razão social:</strong> {supplier.name}
           </p>
-          <p>O atendimento é online; a empresa não tem endereço comercial para atendimento presencial.</p>
+        )}
+        {supplier.cnpj && (
           <p>
-            <strong>E-mail:</strong> <a href={`mailto:${supportEmail}`}>{supportEmail}</a>
+            <strong>CNPJ:</strong>{' '}
+            <data value={supplier.cnpj}>{supplier.cnpj}</data>
           </p>
-          <p><strong>WhatsApp:</strong> <a href={whatsappUrl}>Atendimento pelo WhatsApp</a></p>
-          {supplier.name && <p><strong>Razão social:</strong> {supplier.name}</p>}
-          {supplier.cnpj && <p><strong>CNPJ:</strong> <data value={supplier.cnpj}>{supplier.cnpj}</data></p>}
-          {supplier.address && <address>{supplier.address}</address>}
-          <p>
-            Consulte também a <a href="/politica-de-privacidade">Política de Privacidade</a>{' '}
-            e os <a href="/termos-de-uso">Termos de Uso</a>.
-          </p>
-        </article>
-      </main>
-      <SiteFooter year={new Date().getFullYear()} />
-      <div hidden dangerouslySetInnerHTML={{ __html: `<script type="application/ld+json">${JSON.stringify(contactStructuredData).replace(/</g, '\\u003c')}</script>` }} />
-    </>
+        )}
+        {supplier.address && <address>{supplier.address}</address>}
+        <p>
+          Consulte também a{' '}
+          <a href="/politica-de-privacidade">Política de Privacidade</a> e os{' '}
+          <a href="/termos-de-uso">Termos de Uso</a>.
+        </p>
+      </article>
+      <div
+        hidden
+        dangerouslySetInnerHTML={{
+          __html: `<script type="application/ld+json">${JSON.stringify(contactStructuredData).replace(/</g, '\\u003c')}</script>`,
+        }}
+      />
+    </PublicPage>
   );
 }

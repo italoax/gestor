@@ -36,7 +36,7 @@ export const metadata = {
   },
   twitter: { card: 'summary' },
 };
-export const viewport = { themeColor: '#100d14' };
+export const viewport = { themeColor: '#4a1673' };
 const organization = publicOrganizationSchema();
 const structuredData = {
   '@context': 'https://schema.org',
@@ -99,6 +99,7 @@ export default async function Page() {
         rel="stylesheet"
         href={publicAssetUrl('/assets/css/visual-effects.css')}
       />
+      <link rel="stylesheet" href={publicAssetUrl('/assets/css/landing.css')} />
       <div
         hidden
         dangerouslySetInnerHTML={{

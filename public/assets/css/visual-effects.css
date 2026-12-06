@@ -91,193 +91,6 @@ body.page-app .app-content .fx-spotlight {
   );
 }
 
-/* Landing: a luminous hero, dimensional offers and a more expressive CTA. */
-.site-effects .site-header {
-  border-bottom-color: #b879dc30;
-}
-.site-effects .brand-image {
-  transition: filter 0.3s ease;
-}
-.site-effects .brand:hover .brand-image {
-  filter: drop-shadow(0 0 14px #b879dc55);
-}
-.site-effects .hero {
-  position: relative;
-}
-.site-effects .hero h1 em {
-  color: #d4a3ee;
-  background: linear-gradient(
-    110deg,
-    #a85fcb 5%,
-    #eed5ff 40%,
-    #a7b6ff 70%,
-    #c58ce0
-  );
-  background-size: 180% auto;
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: fx-text-glow 9s ease-in-out infinite alternate;
-}
-.site-effects .hero .eyebrow {
-  width: fit-content;
-  padding: 8px 12px;
-  border: 1px solid #b879dc35;
-  border-radius: 100px;
-  background: #b879dc0c;
-}
-.site-effects .live-dot {
-  box-shadow:
-    0 0 0 5px #a85fcb17,
-    0 0 16px #c58ce077;
-}
-.site-effects .hero-offer {
-  border-color: #b879dc66;
-  box-shadow:
-    0 24px 80px #0005,
-    0 0 65px #a85fcb12,
-    inset 0 1px 0 #efd5ff18;
-  transition:
-    border-color 0.3s ease,
-    box-shadow 0.3s ease;
-}
-.site-effects .offer-option {
-  transition:
-    translate 0.3s var(--fx-ease),
-    border-color 0.3s ease,
-    box-shadow 0.3s ease,
-    background 0.3s ease;
-}
-.site-effects .offer-device {
-  transition:
-    rotate 0.3s var(--fx-ease),
-    background 0.3s ease;
-}
-.site-effects .button {
-  position: relative;
-  overflow: hidden;
-  transition:
-    translate 0.3s var(--fx-ease),
-    box-shadow 0.3s ease,
-    background 0.25s ease;
-}
-.site-effects .button-purple {
-  background: linear-gradient(110deg, #a85fcb, #c28adf);
-  box-shadow:
-    0 6px 24px #a85fcb26,
-    inset 0 1px 0 #ffffff30;
-}
-.site-effects .button::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    110deg,
-    transparent 25%,
-    #ffffff25 50%,
-    transparent 75%
-  );
-  translate: -120% 0;
-}
-.site-effects .button:focus-visible::after {
-  animation: fx-sheen 0.7s ease;
-}
-.site-effects .site-header nav a {
-  position: relative;
-  padding-block: 8px;
-}
-.site-effects .site-header nav a::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--fx-accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.25s ease;
-}
-.site-effects .site-header nav a:hover::after,
-.site-effects .site-header nav a:focus-visible::after {
-  transform: scaleX(1);
-}
-.site-effects .steps > article {
-  padding: 24px;
-  border: 1px solid #b879dc25;
-  border-radius: 16px;
-  background-color: #1b1521;
-  transition:
-    translate 0.3s var(--fx-ease),
-    border-color 0.3s ease;
-}
-.site-effects .step-number {
-  color: #d0a0eb;
-  text-shadow: 0 0 24px #b879dc45;
-}
-.site-effects .plan {
-  transition:
-    translate 0.35s var(--fx-ease),
-    border-color 0.3s ease,
-    box-shadow 0.3s ease;
-}
-.site-effects .plan-highlight {
-  border-color: #b879dc99;
-  box-shadow:
-    0 0 40px #a85fcb16,
-    inset 0 1px 0 #e3bcff20;
-}
-.site-effects .plan-highlight .plan-label {
-  color: #dfb9f5;
-}
-.site-effects .contact-card {
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 20px 70px #a85fcb20;
-}
-.site-effects .contact-card::after {
-  content: '';
-  position: absolute;
-  width: 440px;
-  height: 440px;
-  right: -240px;
-  top: -240px;
-  border: 1px solid #ffffff35;
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 50px #ffffff08,
-    0 0 0 100px #ffffff05;
-  pointer-events: none;
-}
-.site-effects .faq-list details {
-  transition:
-    border-color 0.25s ease,
-    background 0.25s ease;
-}
-.site-effects .faq-list details[open] {
-  border-color: #a85fcb80;
-  background: #a85fcb08;
-}
-.site-effects .faq-list details[open] p {
-  animation: fx-enter 0.35s var(--fx-ease);
-}
-.site-effects .faq-list summary > span {
-  transition: rotate 0.25s ease;
-}
-.site-effects .faq-list details[open] summary > span {
-  rotate: 45deg;
-}
-.site-effects .whatsapp-float {
-  box-shadow:
-    0 6px 28px #a85fcb45,
-    0 0 0 6px #a85fcb10;
-  transition:
-    translate 0.25s ease,
-    box-shadow 0.25s ease;
-}
-
 /* Panel effects stay on surfaces; data, menus and table geometry remain stable. */
 .page-app .ui-summary > div {
   transition:
@@ -378,38 +191,6 @@ body.page-app .app-content .fx-spotlight {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .site-effects .offer-option:hover {
-    translate: 0 -3px;
-    box-shadow: 0 10px 28px #0003;
-  }
-  .site-effects .offer-option:hover .offer-device {
-    rotate: -7deg;
-    background: #a85fcb30;
-  }
-  .site-effects .hero-offer:hover {
-    border-color: #d3a2ed;
-    box-shadow:
-      0 24px 80px #0005,
-      0 0 65px #a85fcb25;
-  }
-  .site-effects :is(.plan, .steps > article):hover {
-    translate: 0 -6px;
-    border-color: #b879dc99;
-    box-shadow: 0 16px 40px #0003;
-  }
-  .site-effects .button:hover {
-    translate: 0 -3px;
-    box-shadow: 0 12px 30px #a85fcb35;
-  }
-  .site-effects .button:hover::after {
-    animation: fx-sheen 0.7s ease;
-  }
-  .site-effects .whatsapp-float:hover {
-    translate: 0 -4px;
-    box-shadow:
-      0 10px 36px #a85fcb60,
-      0 0 0 8px #a85fcb15;
-  }
   .page-app .ui-summary > div:hover {
     translate: 0 -3px;
     border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
@@ -469,43 +250,22 @@ body.page-app .app-content .fx-spotlight {
     scale: 1;
   }
 }
-@keyframes fx-text-glow {
-  from {
-    background-position: 0% center;
-  }
-  to {
-    background-position: 100% center;
-  }
-}
-@keyframes fx-sheen {
-  to {
-    translate: 120% 0;
-  }
-}
 @media (max-width: 600px) {
   .fx-backdrop span {
     width: 110vw;
-  }
-  .site-effects .steps > article {
-    padding: 20px;
   }
 }
 /* A manual pause and the OS preference stop decorative motion immediately. */
 html.fx-paused {
   scroll-behavior: auto !important;
 }
-.fx-paused
-  :is(.fx-backdrop span, .fx-enter, .hero h1 em, .faq-list details p, .modal),
-.fx-paused .button::after {
+.fx-paused :is(.fx-backdrop span, .fx-enter, .modal) {
   animation: none !important;
 }
 .fx-paused
   :is(
     .fx-spotlight,
-    .button,
     .btn,
-    .offer-device,
-    .whatsapp-float,
     .sidebar-link,
     .sidebar-link .ui-icon,
     .ui-summary > div,
@@ -516,11 +276,10 @@ html.fx-paused {
 .fx-paused .fx-pending {
   opacity: 1;
 }
-.fx-paused
-  :is(.plan, .offer-option, .button, .ui-summary > div, .whatsapp-float) {
+.fx-paused .ui-summary > div {
   translate: none !important;
 }
-.fx-paused :is(.offer-device, .stat-icon) {
+.fx-paused .stat-icon {
   rotate: none !important;
   scale: none !important;
 }
@@ -535,9 +294,7 @@ html.fx-paused {
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
-  :is(.site-effects, .page-app)
-    :is(.fx-backdrop span, .fx-enter, .hero h1 em, .faq-list details p),
-  .site-effects .button::after,
+  :is(.site-effects, .page-app) :is(.fx-backdrop span, .fx-enter),
   .page-app .topbar-chip.is-on .wa-dot,
   .page-app .topbar-chip.is-on .wa-dot::after {
     animation: none !important;
@@ -548,11 +305,10 @@ html.fx-paused {
   .fx-pending {
     opacity: 1;
   }
-  :is(.site-effects, .page-app)
-    :is(.plan, .offer-option, .button, .ui-summary > div, .whatsapp-float) {
+  .page-app .ui-summary > div {
     translate: none !important;
   }
-  :is(.site-effects, .page-app) :is(.offer-device, .stat-icon) {
+  .page-app .stat-icon {
     rotate: none !important;
     scale: none !important;
   }

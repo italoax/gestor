@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { publicAssetUrl } from '../../lib/publicAssets.ts';
-import { SiteFooter } from '../inicio/SiteFooter.tsx';
+import { PublicPage } from '../inicio/PublicPage.tsx';
 import { legalDocuments } from '../../../../shared/legalDocuments.ts';
 import { supportEmail } from '../../../../shared/consumerSupport.ts';
 import { DocumentActions } from './DocumentActions.tsx';
@@ -35,39 +34,24 @@ export function LegalDocument({
   children: ReactNode;
 }) {
   return (
-    <>
-      <link
-        rel="stylesheet"
-        href={publicAssetUrl('/assets/css/ix-streaming.css')}
-      />
-      <a className="skip-link" href="#conteudo">
-        Pular para o conteúdo
-      </a>
-      <header className="site-header wrap">
-        <a className="brand" href="/" aria-label="IX Streaming, início">
-          IX STREAMING
-        </a>
-        <nav aria-label="Menu principal">
-          <a href="/">Voltar ao site</a>
-          <a href="/#atendimento">Atendimento</a>
-        </nav>
-      </header>
-      <main id="conteudo" className="wrap legal-document">
-        <article aria-labelledby="legal-title">
-          <p className="eyebrow">INFORMAÇÕES LEGAIS</p>
-          <h1 id="legal-title">{title}</h1>
-          <p className="legal-updated">
-            Versão {version} · Última atualização:{' '}
-            <time dateTime={legalDocuments.updatedAt}>
-              {legalDocuments.updatedAtLabel}
-            </time>
-          </p>
-          <p className="legal-introduction">{introduction}</p>
-          <DocumentActions />
-          {children}
-        </article>
-      </main>
-      <SiteFooter year={new Date().getFullYear()} />
-    </>
+    <PublicPage
+      kicker="Informações legais"
+      title={title}
+      titleId="legal-title"
+      lead={
+        <p>
+          Versão {version} · Última atualização:{' '}
+          <time dateTime={legalDocuments.updatedAt}>
+            {legalDocuments.updatedAtLabel}
+          </time>
+        </p>
+      }
+    >
+      <article className="lp-doc-card" aria-labelledby="legal-title">
+        <p className="lp-doc-intro">{introduction}</p>
+        <DocumentActions />
+        {children}
+      </article>
+    </PublicPage>
   );
 }

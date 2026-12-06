@@ -2,10 +2,10 @@
 
 export function DocumentActions() {
   return (
-    <div className="legal-document-actions">
+    <div className="lp-doc-actions">
       <button
         type="button"
-        className="button button-outline"
+        className="lp-btn lp-btn-outline"
         onClick={() => window.print()}
       >
         Imprimir ou salvar em PDF
