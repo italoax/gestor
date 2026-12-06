@@ -33,6 +33,9 @@ export function ClientFiltersBar({
         ].filter(Boolean),
       ),
     ).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const fieldActive = Boolean(
+    filters.servidor || filters.plano || filters.situacao || filters.vencimento,
+  );
   const invalidRange =
     filters.vencimento === 'periodo' &&
     filters.de &&
@@ -111,32 +114,34 @@ export function ClientFiltersBar({
           A data final deve ser igual ou posterior à inicial.
         </p>
       )}
-      <div className="client-filter-actions">
-        <small className="muted">
-          Plano e servidor incluem o segundo acesso. Situação e vencimento
-          consideram o principal.
-        </small>
-        {control.active && (
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={control.clear}
-          >
-            Limpar filtros
-          </button>
-        )}
-        {control.canSave && control.active && (
-          <button
-            type="button"
-            className="btn btn-ghost"
-            aria-expanded={saving}
-            aria-controls="client-save-query"
-            onClick={() => setSaving(!saving)}
-          >
-            Salvar consulta
-          </button>
-        )}
-      </div>
+      {fieldActive && (
+        <div className="client-filter-actions">
+          <small className="muted">
+            Plano e servidor incluem o segundo acesso. Situação e vencimento
+            consideram o principal.
+          </small>
+          {control.active && (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={control.clear}
+            >
+              Limpar filtros
+            </button>
+          )}
+          {control.canSave && control.active && (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              aria-expanded={saving}
+              aria-controls="client-save-query"
+              onClick={() => setSaving(!saving)}
+            >
+              Salvar consulta
+            </button>
+          )}
+        </div>
+      )}
       {saving && (
         <form
           id="client-save-query"

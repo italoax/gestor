@@ -67,64 +67,71 @@ export function ClientBulkActions({
   const close = () => setAction(null);
   return (
     <>
-      <section className="client-bulk-bar" aria-label="Ações em lote">
-        <div className="client-bulk-summary" role="status" aria-live="polite">
-          <strong>
-            {clients.length
-              ? `${clients.length} ${clients.length === 1 ? 'cliente selecionado' : 'clientes selecionados'}`
-              : 'Ações em lote'}
-          </strong>
-          <span>
-            {hidden
-              ? `${hidden} ${hidden === 1 ? 'selecionado fora' : 'selecionados fora'} dos filtros atuais.`
-              : clients.length
-                ? 'Confira os selecionados antes de exportar ou agendar o aviso.'
-                : 'Selecione clientes para exportar ou agendar um aviso.'}
-          </span>
-        </div>
-        <div className="client-bulk-buttons">
-          <button
-            type="button"
-            className="btn btn-muted"
-            disabled={!totalVisible}
-            onClick={onSelectVisible}
-          >
-            Selecionar visíveis ({totalVisible})
-          </button>
-          <button
-            type="button"
-            className="btn btn-muted"
-            data-bulk-action="export"
-            disabled={!clients.length}
-            onClick={() => setAction('export')}
-          >
-            <Icon name="download" /> Exportar CSV
-          </button>
-          <button
-            type="button"
-            className="btn btn-primary"
-            data-bulk-action="message"
-            disabled={!clients.length}
-            onClick={() => setAction('message')}
-          >
-            <Icon name="message" /> Agendar aviso
-          </button>
-          {clients.length > 0 && (
-            <button type="button" className="btn btn-ghost" onClick={onClear}>
-              Limpar seleção
-            </button>
-          )}
-          {hidden > 0 && (
+      {clients.length > 0 && (
+        <section className="client-bulk-bar" aria-label="Ações em lote">
+          <div className="client-bulk-summary" role="status" aria-live="polite">
+            <span className="client-bulk-count">{clients.length}</span>
+            <div>
+              <strong>
+                {clients.length === 1
+                  ? 'cliente selecionado'
+                  : 'clientes selecionados'}
+              </strong>
+              {hidden > 0 && (
+                <span>
+                  {hidden} {hidden === 1 ? 'está' : 'estão'} fora dos filtros
+                  atuais.
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="client-bulk-buttons">
+            {clients.length - hidden < totalVisible && (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={onSelectVisible}
+              >
+                Selecionar visíveis ({totalVisible})
+              </button>
+            )}
+            {hidden > 0 && (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={onKeepVisible}
+              >
+                Manter só os visíveis
+              </button>
+            )}
             <button
               type="button"
-              className="btn btn-ghost"
-              onClick={onKeepVisible}
+              className="btn btn-muted"
+              data-bulk-action="export"
+              onClick={() => setAction('export')}
             >
-              Manter só os visíveis
+              <Icon name="download" /> Exportar CSV
             </button>
-          )}
-        </div>
-      </section>
+            <button
+              type="button"
+              className="btn btn-primary"
+              data-bulk-action="message"
+              onClick={() => setAction('message')}
+            >
+              <Icon name="message" /> Agendar aviso
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost client-bulk-clear"
+              aria-label="Limpar seleção"
+              title="Limpar seleção"
+              onClick={onClear}
+            >
+              ×
+            </button>
+          </div>
+        </section>
+      )}
       {notice && (
         <p className="client-bulk-notice" role="status">
           {notice}

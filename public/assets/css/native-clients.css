@@ -715,18 +715,6 @@
     flex-wrap: nowrap;
   }
 }
-.trial-clients-intro {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 20px;
-  padding: 20px;
-}
-.trial-clients-intro > div { flex: 1 1 280px; }
-.trial-clients-intro h2 { margin: 0 0 8px; }
-.trial-clients-intro p { margin: 0; }
 .trial-create-form { display: grid; gap: 20px; }
 .trial-create-intro { margin: 0; font-size: 14px; line-height: 1.6; }
 .trial-create-section { display: grid; gap: 16px; min-width: 0; margin: 0; padding: 18px; border: 1px solid var(--border); border-radius: 14px; }
@@ -750,4 +738,144 @@
 @media (max-width: 560px) {
   .trial-create-grid { grid-template-columns: minmax(0, 1fr); }
   .trial-create-section { padding: 14px; }
+}
+
+/* Filtros: sem caixa em volta; o rótulo fica dentro do próprio campo. */
+:root .page-app .client-filter-panel {
+  margin: 12px 0 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.page-app .client-filter-grid {
+  gap: 10px;
+}
+.page-app .client-filter-field {
+  position: relative;
+  display: block;
+}
+.page-app .client-filter-field > span {
+  position: absolute;
+  top: 8px;
+  left: 18px;
+  z-index: 1;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.page-app .client-filter-field .input {
+  min-height: 54px;
+  padding: 22px 36px 6px 14px;
+  border-radius: 12px;
+  background-color: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.page-app .client-filter-field input.input {
+  cursor: text;
+}
+.page-app .client-filter-field.is-active > span {
+  color: var(--primary);
+}
+.page-app .client-filter-field.is-active .input {
+  background-color: color-mix(in srgb, var(--primary) 8%, var(--surface));
+}
+.page-app .client-filter-actions {
+  margin-top: 10px;
+}
+.page-app .client-filter-actions .btn {
+  min-height: 36px;
+  font-size: 13px;
+}
+
+/* Ações em lote: só aparecem com clientes selecionados, presas ao rodapé. */
+.page-app .client-bulk-bar {
+  position: sticky;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin: 16px 0 0;
+  padding: 12px 12px 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--border));
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+  animation: client-bulk-in 0.2s ease-out;
+}
+.page-app .client-bulk-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.client-bulk-summary > div {
+  display: grid;
+  gap: 2px;
+}
+.client-bulk-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+  color: var(--primary);
+  font-size: 15px;
+  font-weight: 800;
+}
+.page-app .client-bulk-buttons {
+  align-items: center;
+}
+.page-app .client-bulk-buttons .btn {
+  min-height: 40px;
+  font-size: 13px;
+}
+.page-app .client-bulk-clear {
+  min-width: 40px;
+  padding: 0;
+  justify-content: center;
+  font-size: 20px;
+  line-height: 1;
+}
+@keyframes client-bulk-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-app .client-bulk-bar {
+    animation: none;
+  }
+}
+@media (max-width: 600px) {
+  .page-app .client-bulk-bar {
+    padding: 12px;
+  }
+  .page-app .client-bulk-buttons {
+    display: flex;
+    width: 100%;
+  }
+  .page-app .client-bulk-buttons .btn {
+    flex: 1 1 auto;
+    width: auto;
+  }
+  .page-app .client-bulk-summary {
+    padding-right: 48px;
+  }
+  .page-app .client-bulk-clear {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+  }
 }

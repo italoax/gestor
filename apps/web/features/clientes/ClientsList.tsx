@@ -146,13 +146,6 @@ export function ClientsList({
   };
   return (
     <div className="container page-clientes" data-search-scope="">
-      {verTestes && <section className="card trial-clients-intro">
-        <div>
-          <h2>Teste</h2>
-          <p className="muted">Cadastre a data e o horário de término. Em Automação, crie uma regra com o gatilho “Teste acabando” para escolher a mensagem e quantos minutos antes enviar o lembrete. O cadastro não registra pagamento nem baixa créditos.</p>
-        </div>
-        <a className="btn btn-muted" href="/automacao">Configurar lembrete</a>
-      </section>}
       {renovacoesPendentes && renovacoesPendentes.length ? (
         <>
           <section
@@ -238,28 +231,6 @@ export function ClientsList({
           clientes={clientes}
           planos={planos}
           servidores={servidores}
-        />
-      )}
-      {(clientes.length > 0 || selected.size > 0) && (
-        <ClientBulkActions
-          clients={selectedClients}
-          visibleIds={visibleIds}
-          totalVisible={visible.length}
-          onSelectVisible={() => selectAll(true)}
-          onClear={() => setSelected(new Map())}
-          onKeepVisible={() =>
-            setSelected(
-              new Map(
-                selectedClients
-                  .filter((client) => visibleIds.has(client.id))
-                  .map((client) => [client.id, client]),
-              ),
-            )
-          }
-          mensagens={mensagens}
-          csrfToken={csrfToken}
-          now={sortNow}
-          archived={Boolean(verArquivados)}
         />
       )}
       {!clientes.length && !filterControl.active && !selectedClientId ? (
@@ -419,6 +390,28 @@ export function ClientsList({
             </div>
           </div>
         </>
+      )}
+      {selected.size > 0 && (
+        <ClientBulkActions
+          clients={selectedClients}
+          visibleIds={visibleIds}
+          totalVisible={visible.length}
+          onSelectVisible={() => selectAll(true)}
+          onClear={() => setSelected(new Map())}
+          onKeepVisible={() =>
+            setSelected(
+              new Map(
+                selectedClients
+                  .filter((client) => visibleIds.has(client.id))
+                  .map((client) => [client.id, client]),
+              ),
+            )
+          }
+          mensagens={mensagens}
+          csrfToken={csrfToken}
+          now={sortNow}
+          archived={Boolean(verArquivados)}
+        />
       )}
     </div>
   );
