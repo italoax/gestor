@@ -60,6 +60,38 @@ export function createApkLibrary({ execute, queryRows, queryOne, directory }: {
     },
   }).single('apk_file');
 
+  // Recebe e valida o APK enviado; save grava no banco o arquivo já publicado.
+  async function receive<T>(request: Request, response: Response, save: (file: {
+    key: string; name: string; version: string; fileName: string; size: number;
+  }) => Promise<T>) {
+    let published: string | undefined;
+    let saved = false;
+    try {
+      await new Promise<void>((resolve, reject) => upload(request, response, (error) => error ? reject(error) : resolve()));
+      const file = request.file;
+      if (!file) throw new ApkError('Selecione o APK que deseja hospedar.');
+      const fileName = apkFileName(file.originalname);
+      await validateApk(file.path);
+      const name = String(request.body.name || '').trim() || fileName.replace(/\.apk$/i, '');
+      const version = String(request.body.version || '').trim();
+      if (name.length > 120 || version.length > 60) throw new ApkError('Use até 120 caracteres no nome e 60 na versão.');
+      await ensureSchema();
+      const key = randomUUID();
+      published = storedPath(key);
+      await rename(file.path, published);
+      const result = await save({ key, name, version, fileName, size: file.size });
+      saved = true;
+      return result;
+    } catch (error) {
+      if (error instanceof multer.MulterError)
+        throw new ApkError(error.code === 'LIMIT_FILE_SIZE' ? 'O APK deve ter até 100 MB.' : 'Envie um APK por vez, com nome e versão.');
+      throw error;
+    } finally {
+      if (request.file?.path) await unlink(request.file.path).catch((error) => { if (error.code !== 'ENOENT') throw error; });
+      if (published && !saved) await unlink(published).catch((error) => { if (error.code !== 'ENOENT') throw error; });
+    }
+  }
+
   return {
     async list(userId: number) {
       await ensureSchema();
@@ -82,35 +114,34 @@ export function createApkLibrary({ execute, queryRows, queryOne, directory }: {
       return files;
     },
     async upload(userId: number, request: Request, response: Response) {
-      let published: string | undefined;
-      let saved = false;
-      try {
-        await new Promise<void>((resolve, reject) => upload(request, response, (error) => error ? reject(error) : resolve()));
-        const file = request.file;
-        if (!file) throw new ApkError('Selecione o APK que deseja hospedar.');
-        const fileName = apkFileName(file.originalname);
-        await validateApk(file.path);
-        const name = String(request.body.name || '').trim() || fileName.replace(/\.apk$/i, '');
-        const version = String(request.body.version || '').trim();
-        if (name.length > 120 || version.length > 60) throw new ApkError('Use até 120 caracteres no nome e 60 na versão.');
-        await ensureSchema();
-        const key = randomUUID();
-        published = storedPath(key);
-        await rename(file.path, published);
+      return receive(request, response, async (file) => {
         const { token, result } = await withShortToken((token) => execute(`INSERT INTO apk_downloads
           (user_id, token, storage_key, name, version, original_name, size_bytes)
           VALUES (:userId, :token, :key, :name, :version, :fileName, :size)`,
-          { userId, token, key, name, version, fileName, size: file.size }));
-        saved = true;
-        return model({ id: result.insertId, name, version, fileName, size: file.size, createdAt: new Date().toISOString(), token });
-      } catch (error) {
-        if (error instanceof multer.MulterError)
-          throw new ApkError(error.code === 'LIMIT_FILE_SIZE' ? 'O APK deve ter até 100 MB.' : 'Envie um APK por vez, com nome e versão.');
-        throw error;
-      } finally {
-        if (request.file?.path) await unlink(request.file.path).catch((error) => { if (error.code !== 'ENOENT') throw error; });
-        if (published && !saved) await unlink(published).catch((error) => { if (error.code !== 'ENOENT') throw error; });
-      }
+          { userId, token, ...file }));
+        return model({ id: result.insertId, ...file, createdAt: new Date().toISOString(), token });
+      });
+    },
+    // Troca o arquivo e mantém o mesmo link: quem já recebeu o link baixa a versão nova.
+    async replace(userId: number, rawId: unknown, request: Request, response: Response) {
+      const id = Number(rawId);
+      if (!Number.isSafeInteger(id) || id < 1) throw new ApkError('APK não encontrado.', 404);
+      await ensureSchema();
+      const current = await queryOne(`SELECT ${columns}, storage_key AS storageKey FROM apk_downloads WHERE id = :id AND user_id = :userId`, { id, userId });
+      if (!current) throw new ApkError('APK não encontrado.', 404);
+      let replaced = false;
+      const file = await receive(request, response, async (file) => {
+        const name = String(request.body.name || '').trim() ? file.name : current.name;
+        const version = String(request.body.version || '').trim() ? file.version : current.version;
+        const result = await execute(`UPDATE apk_downloads SET storage_key = :key, name = :name, version = :version,
+          original_name = :fileName, size_bytes = :size WHERE id = :id AND user_id = :userId AND storage_key = :previousKey`,
+          { ...file, name, version, id, userId, previousKey: current.storageKey });
+        if (!result.affectedRows) throw new ApkError('Este APK foi alterado ou removido. Atualize a página e tente novamente.', 409);
+        replaced = true;
+        return model({ ...current, ...file, name, version });
+      });
+      if (replaced) await unlink(storedPath(current.storageKey)).catch((error) => { if (error.code !== 'ENOENT') throw error; });
+      return file;
     },
     async remove(userId: number, rawId: unknown) {
       const id = Number(rawId);

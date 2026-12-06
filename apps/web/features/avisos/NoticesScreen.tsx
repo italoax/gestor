@@ -26,6 +26,7 @@ function ApkDownloads({ initialFiles = emptyFiles, csrfToken }: {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [removing, setRemoving] = useState<ApkDownload | null>(null);
+  const [replacing, setReplacing] = useState<ApkDownload | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -86,8 +87,8 @@ function ApkDownloads({ initialFiles = emptyFiles, csrfToken }: {
           <Icon name="plus" /> Hospedar APK
         </button>
       </div>
-      {!open && !removing && error && <p className="apk-feedback apk-feedback-error" role="alert">{error}</p>}
-      {!open && !removing && notice && <p className="apk-feedback" role="status">{notice}</p>}
+      {!open && !removing && !replacing && error && <p className="apk-feedback apk-feedback-error" role="alert">{error}</p>}
+      {!open && !removing && !replacing && notice && <p className="apk-feedback" role="status">{notice}</p>}
       {files.length > 0 && <section className="avisos-paineis apk-library" aria-labelledby="hosted-apks-heading">
         <div className="ui-catalog-heading">
           <h2 id="hosted-apks-heading">APKs hospedados <span>{files.length}</span></h2>
@@ -97,6 +98,7 @@ function ApkDownloads({ initialFiles = emptyFiles, csrfToken }: {
           {files.map((file) => <ApkDownloadCard key={file.id}
             file={file} origin={origin} copied={copiedId === file.id}
             onCopy={() => void copy(file)}
+            onReplace={() => { setError(''); setNotice(''); setReplacing(file); }}
             onRemove={() => { setError(''); setRemoving(file); }} />)}
         </ul>
       </section>}
@@ -106,6 +108,13 @@ function ApkDownloads({ initialFiles = emptyFiles, csrfToken }: {
           setFiles((previous) => [file, ...previous]);
           setNotice('APK hospedado. Copie o link abaixo para enviar ao cliente.');
           setOpen(false);
+        }} />}
+      {replacing && <ApkUploadDialog csrfToken={csrfToken} replacing={replacing}
+        onClose={() => setReplacing(null)}
+        onUploaded={(file) => {
+          setFiles((previous) => previous.map((item) => item.id === file.id ? file : item));
+          setNotice(`${file.name} atualizado. O link continua o mesmo.`);
+          setReplacing(null);
         }} />}
       {removing && <NativeDialog title="Remover APK" width={460} onClose={() => { if (!deleting) setRemoving(null); }}
         footer={<>

@@ -27,6 +27,17 @@ export class ApkManagementController {
     }
   }
 
+  @Post('/:id/substituir')
+  async replace(@Req() request: Request, @Res() response: Response) {
+    try {
+      const file = await this.service.apks.replace(request.session.user.id, request.params.id, request, response);
+      return response.status(200).json({ ok: true, file });
+    } catch (error) {
+      if (error instanceof ApkError) return response.status(error.status).json({ ok: false, error: error.message });
+      throw error;
+    }
+  }
+
   @Post('/:id/excluir')
   async remove(@Req() request: Request, @Res() response: Response) {
     try {

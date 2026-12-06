@@ -7,12 +7,14 @@ export function ApkDownloadCard({
   origin,
   copied,
   onCopy,
+  onReplace,
   onRemove,
 }: {
   file: ApkDownload;
   origin: string;
   copied: boolean;
   onCopy: () => void;
+  onReplace: () => void;
   onRemove: () => void;
 }) {
   return (
@@ -65,6 +67,15 @@ export function ApkDownloadCard({
         >
           <Icon name="download" /><span className="apk-action-label">Baixar</span>
         </a>
+        <button
+          className="apk-secondary-action"
+          type="button"
+          title={`Enviar nova versão de ${file.name} mantendo o link`}
+          aria-label={`Atualizar ${file.name} mantendo o link`}
+          onClick={onReplace}
+        >
+          <Icon name="renew" /><span className="apk-action-label">Atualizar</span>
+        </button>
         <button
           className="apk-secondary-action apk-delete-action"
           type="button"

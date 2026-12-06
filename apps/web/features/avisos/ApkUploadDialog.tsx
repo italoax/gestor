@@ -4,8 +4,10 @@ import { MAX_APK_BYTES, type ApkDownload } from '../../../../shared/apkDownloads
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import { formatApkSize } from './apkFormat.ts';
 
-export function ApkUploadDialog({ csrfToken, onClose, onUploaded }: {
+export function ApkUploadDialog({ csrfToken, replacing, onClose, onUploaded }: {
   csrfToken: string;
+  /** APK já hospedado: o arquivo é trocado e o link continua o mesmo. */
+  replacing?: ApkDownload;
   onClose: () => void;
   onUploaded: (file: ApkDownload) => void;
 }) {
@@ -66,7 +68,7 @@ export function ApkUploadDialog({ csrfToken, onClose, onUploaded }: {
     currentUpload.current = request;
     setUploading(true);
     setProgress(0);
-    request.open('POST', '/api/avisos/apks');
+    request.open('POST', replacing ? `/api/avisos/apks/${replacing.id}/substituir` : '/api/avisos/apks');
     request.setRequestHeader('x-csrf-token', csrfToken);
     request.setRequestHeader('Accept', 'application/json');
     request.upload.onprogress = (event) => {
@@ -81,6 +83,8 @@ export function ApkUploadDialog({ csrfToken, onClose, onUploaded }: {
         onUploaded(result.file);
       } else setError(result?.error || (request.status === 403
         ? 'Sua sessão expirou. Recarregue a página para enviar o APK.'
+        : request.status === 404 || request.status === 409
+        ? result?.error || 'Este APK foi alterado ou removido. Atualize a página.'
         : 'Não foi possível hospedar o APK. Confira a conexão e tente novamente.'));
     };
     request.onerror = () => setError('A conexão foi interrompida. Confira a lista antes de tentar novamente.');
@@ -90,16 +94,18 @@ export function ApkUploadDialog({ csrfToken, onClose, onUploaded }: {
 
   return (
     <NativeDialog width={640} className="apk-upload-dialog"
-      title={<span className="apk-dialog-title"><span className="apk-dialog-icon"><Icon name="package" /></span>Hospedar APK</span>}
+      title={<span className="apk-dialog-title"><span className="apk-dialog-icon"><Icon name={replacing ? 'renew' : 'package'} /></span>{replacing ? `Atualizar ${replacing.name}` : 'Hospedar APK'}</span>}
       onClose={closeUpload}
       footer={<>
         <button className="btn btn-muted" type="button" disabled={uploading} onClick={closeUpload}>Cancelar</button>
         <button className="btn btn-primary" type="submit" form={uploadFormId} disabled={uploading || !selectedFile}>
-          {uploading ? <><span className="apk-upload-spinner" aria-hidden="true" />{progress === 100 ? 'Finalizando…' : 'Enviando…'}</> : <><Icon name="plus" /> Hospedar APK</>}
+          {uploading ? <><span className="apk-upload-spinner" aria-hidden="true" />{progress === 100 ? 'Finalizando…' : 'Enviando…'}</> : replacing ? <><Icon name="renew" /> Atualizar APK</> : <><Icon name="plus" /> Hospedar APK</>}
         </button>
       </>}>
       <div className="modal-body apk-upload-body">
-        <p className="apk-upload-intro muted">Envie o aplicativo para gerar um link de download para seus clientes.</p>
+        <p className="apk-upload-intro muted">{replacing
+          ? <>Envie a nova versão. <strong>O link continua o mesmo</strong>: quem já recebeu passa a baixar o arquivo novo.</>
+          : 'Envie o aplicativo para gerar um link de download para seus clientes.'}</p>
         <form id={uploadFormId} className="apk-upload-form" onSubmit={upload} encType="multipart/form-data">
           <fieldset disabled={uploading}>
             <div className={`apk-dropzone${selectedFile ? ' has-file' : ''}${dragging ? ' is-dragging' : ''}`}
@@ -130,12 +136,13 @@ export function ApkUploadDialog({ csrfToken, onClose, onUploaded }: {
             <label className="field">
               <span>Nome do aplicativo <small className="muted">(opcional)</small></span>
               <input className="input" name="name" maxLength={120}
+                defaultValue={replacing?.name}
                 placeholder={selectedFile ? selectedFile.name.replace(/\.apk$/i, '').slice(0, 120) : 'Ex.: UniTV'} />
-              <small className="muted">Se deixar em branco, usaremos o nome do arquivo.</small>
+              <small className="muted">{replacing ? 'Se deixar em branco, mantemos o nome atual.' : 'Se deixar em branco, usaremos o nome do arquivo.'}</small>
             </label>
             <label className="field">
               <span>Versão <small className="muted">(opcional)</small></span>
-              <input className="input" name="version" maxLength={60} placeholder="Ex.: 4.22" />
+              <input className="input" name="version" maxLength={60} placeholder={replacing?.version ? `Atual: ${replacing.version}` : 'Ex.: 4.22'} />
             </label>
           </fieldset>
         </form>
@@ -144,7 +151,7 @@ export function ApkUploadDialog({ csrfToken, onClose, onUploaded }: {
           <progress max={100} value={progress} aria-label="Progresso do envio do APK" />
         </div>}
         {error && <p className="apk-feedback apk-feedback-error" role="alert">{error}</p>}
-        <div className="apk-upload-tip"><Icon name="download" /><p>Após o envio, o link para copiar aparecerá em <strong>Avisos</strong>.</p></div>
+        <div className="apk-upload-tip"><Icon name="download" /><p>{replacing ? 'O arquivo antigo é apagado assim que o novo terminar de enviar.' : <>Após o envio, o link para copiar aparecerá em <strong>Avisos</strong>.</>}</p></div>
       </div>
     </NativeDialog>
   );
