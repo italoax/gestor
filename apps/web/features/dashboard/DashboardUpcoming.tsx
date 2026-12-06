@@ -10,11 +10,11 @@ export function DashboardUpcoming({ items = [] }: { items?: any[] }) {
       className="dist-row link"
       href={`/clientes?cliente=${encodeURIComponent(item.id)}`}
       prefetch={false}
-      aria-label={`${item.nome}, cadastro ${item.id}, ${situation(item).toLowerCase()}. Ver cliente.`}
+      aria-label={`${item.nome}, ${item.plano ? `plano ${item.plano}, ` : ''}${situation(item).toLowerCase()}. Ver cliente.`}
     >
       <span className="dash-upcoming-client">
         <strong>{item.nome}</strong>
-        <small>Cadastro #{item.id}{item.plano ? ` · ${item.plano}` : ''}</small>
+        {item.plano && <small>Plano {item.plano}</small>}
         <small>{situation(item)}</small>
       </span>
       <span className={`dash-pill ${Number(item.dias) <= 1 ? 'today' : ''}`}>

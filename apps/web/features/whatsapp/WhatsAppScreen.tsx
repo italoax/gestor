@@ -6,7 +6,6 @@ import { CsrfInput, Icon } from '../../components/ui/primitives.tsx';
 import { NativePanel } from '../../components/layout/NativePanel.tsx';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
-import { SchedulerStatus } from '../../components/layout/SchedulerStatus.tsx';
 import { publishWhatsappState } from '../../lib/browser/whatsapp-indicator.ts';
 
 const connected = (state) => state?.connected || state?.status === 'conectado';
@@ -450,18 +449,6 @@ export function WhatsAppScreen({ data }: { data?: any }) {
             ))}
           </div>
         )}
-        <section
-          className="wa-scheduler-section"
-          aria-labelledby="wa-scheduler-title"
-        >
-          <header className="wa-scheduler-heading">
-            <h2 id="wa-scheduler-title">
-              <Icon name="bolt" /> Envios automáticos
-            </h2>
-            <p>Acompanhe o agendador das suas mensagens.</p>
-          </header>
-          <SchedulerStatus />
-        </section>
       </div>
     </NativePanel>
   );
