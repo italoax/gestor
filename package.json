@@ -10,7 +10,7 @@
   },
   "scripts": {
     "postinstall": "node --import tsx scripts/build/prepare-next.mts && node --import tsx scripts/build/prepare-flash.mts",
-    "dev": "node --import tsx scripts/runtime/run-local-stack.mts",
+    "dev": "node --import tsx scripts/runtime/run-stack.mts --dev",
     "check": "npm run typecheck && npm run build:backend && npm run build:assets",
     "build": "node --import tsx scripts/build/build.mts",
     "deploy:check": "node --import tsx scripts/deploy/check.mts",

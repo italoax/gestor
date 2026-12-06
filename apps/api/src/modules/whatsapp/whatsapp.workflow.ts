@@ -169,6 +169,14 @@ export function createWhatsappWorkflow({
       }
       if (!response.ok) {
         const j = typeof data === 'object' && data !== null ? data : {};
+        // A API responde com uma página 404 genérica quando o token não confere.
+        if ([401, 403, 404].includes(response.status) && typeof data === 'string')
+          return {
+            session,
+            status: 'erro',
+            lastError:
+              'A API do WhatsApp recusou o acesso. Confira se WA_SESSION_API_TOKEN é o mesmo API_TOKEN da API.',
+          };
         return {
           session,
           status: 'erro',
@@ -296,6 +304,26 @@ export function createWhatsappWorkflow({
               { userId, today },
             ),
           ]);
+          // Estado já vem com a página: o card abre pronto, sem esperar a API.
+          // QR Code e código de pareamento continuam só na consulta do cartão.
+          await Promise.all(
+            devices.map(async (device) => {
+              const state = await requestSessionApi(
+                env.whatsapp.sessionStatusPath,
+                'GET',
+                device.sessao,
+                undefined,
+                2500,
+              );
+              device.initialState = {
+                status: state.status,
+                connected: state.connected === true,
+                number: state.number,
+                pushName: state.pushName,
+                lastError: state.lastError || undefined,
+              };
+            }),
+          );
           const enviados = Number(envios[0]?.enviados ?? 0);
           const erros = Number(envios[0]?.erros ?? 0);
           const stats = {
@@ -409,6 +437,35 @@ export function createWhatsappWorkflow({
               });
             }
             return reply.json(await getDeviceState(device.sessao));
+          }
+          if (op === 'pair') {
+            // Conexão por código de 8 dígitos, digitado no próprio celular.
+            const number = String(input.body?.number ?? '').replace(/\D/g, '');
+            if (number.length < 10 || number.length > 13)
+              return reply.status(400).json({
+                status: 'erro',
+                lastError: 'Informe o número do WhatsApp com DDD.',
+              });
+            const state = await requestSessionApi(
+              env.whatsapp.sessionPairPath,
+              'POST',
+              device.sessao,
+              { number },
+              30000,
+            );
+            if (state.status === 'erro')
+              return reply.status(502).json(state);
+            try {
+              await syncBloqueioChamadas(
+                device.sessao,
+                Boolean(device.bloqueioChamadas),
+              );
+            } catch {
+              /* O bloqueio é reaplicado na próxima conexão. */
+            }
+            return reply.json(
+              state.pairingCode ? state : await getDeviceState(device.sessao),
+            );
           }
           if (op === 'disconnect') {
             // Logout (não restart): manda o WhatsApp desvincular o aparelho da lista de

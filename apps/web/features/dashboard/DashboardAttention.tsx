@@ -14,6 +14,7 @@ export function DashboardAttention({
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState('');
   const [sessionExpired, setSessionExpired] = useState(false);
+  const [expanded, setExpanded] = useState('');
   const available = Boolean(initialData);
   useEffect(() => {
     setAttention(initialData);
@@ -26,14 +27,11 @@ export function DashboardAttention({
       lastAttempt = 0,
       nextAllowed = 0;
     const load = async () => {
-      if (
-        controller.signal.aborted ||
-        document.hidden ||
-        inFlight
-      )
-        return;
+      if (controller.signal.aborted || document.hidden || inFlight) return;
       if (navigator.onLine === false) {
-        setRefreshError('Sem conexão. Os últimos dados recebidos foram mantidos.');
+        setRefreshError(
+          'Sem conexão. Os últimos dados recebidos foram mantidos.',
+        );
         return;
       }
       if (Date.now() < nextAllowed) return;
@@ -57,13 +55,24 @@ export function DashboardAttention({
               Math.min(300, Number(response.headers.get('retry-after')) || 60),
             ) *
               1000;
-          throw new Error('O servidor limitou as atualizações temporariamente. As pendências continuarão sendo atualizadas automaticamente.');
+          throw new Error(
+            'O servidor limitou as atualizações temporariamente. As pendências continuarão sendo atualizadas automaticamente.',
+          );
         }
-        if (response.redirected || response.status === 401 || response.status === 403) {
+        if (
+          response.redirected ||
+          response.status === 401 ||
+          response.status === 403
+        ) {
           setSessionExpired(true);
-          throw new Error('Sua sessão não permite atualizar as pendências. Entre novamente.');
+          throw new Error(
+            'Sua sessão não permite atualizar as pendências. Entre novamente.',
+          );
         }
-        if (!response.ok) throw new Error('Não foi possível atualizar as pendências. Os últimos dados recebidos foram mantidos.');
+        if (!response.ok)
+          throw new Error(
+            'Não foi possível atualizar as pendências. Os últimos dados recebidos foram mantidos.',
+          );
         const result = await response.json();
         const value = result.attention;
         if (
@@ -86,13 +95,17 @@ export function DashboardAttention({
           setRefreshError('');
           setSessionExpired(false);
         } else if (!controller.signal.aborted) {
-          throw new Error('A atualização retornou dados incompletos. Os últimos dados recebidos foram mantidos.');
+          throw new Error(
+            'A atualização retornou dados incompletos. Os últimos dados recebidos foram mantidos.',
+          );
         }
       } catch (error) {
         if (!controller.signal.aborted)
-          setRefreshError(error instanceof Error && error.name === 'Error'
-            ? error.message
-            : 'Não foi possível atualizar as pendências. Confira sua conexão e tente novamente. Os últimos dados recebidos foram mantidos.');
+          setRefreshError(
+            error instanceof Error && error.name === 'Error'
+              ? error.message
+              : 'Não foi possível atualizar as pendências. Confira sua conexão e tente novamente. Os últimos dados recebidos foram mantidos.',
+          );
       } finally {
         inFlight = false;
         if (!controller.signal.aborted) setRefreshing(false);
@@ -101,7 +114,10 @@ export function DashboardAttention({
     const resume = () => {
       if (Date.now() - lastAttempt >= 5000) void load();
     };
-    const offline = () => setRefreshError('Sem conexão. Os últimos dados recebidos foram mantidos.');
+    const offline = () =>
+      setRefreshError(
+        'Sem conexão. Os últimos dados recebidos foram mantidos.',
+      );
     if (navigator.onLine === false) offline();
     const timer = setInterval(() => void load(), 60_000);
     document.addEventListener('visibilitychange', resume);
@@ -125,9 +141,9 @@ export function DashboardAttention({
       count: data.renewals.count,
       tone: 'urgent',
       icon: 'card',
-      title: 'Pagamentos aguardando renovação',
+      title: 'Pagos aguardando renovação',
       badge: 'Prioridade',
-      description: `${formatMoney(data.renewals.amount)} já recebidos. Renove os acessos e confirme no painel.`,
+      description: `${formatMoney(data.renewals.amount)} recebidos`,
       href: '/clientes#renovacoes-pendentes',
       action: 'Ver renovações',
     },
@@ -138,7 +154,13 @@ export function DashboardAttention({
       icon: 'message',
       title: 'Cobranças para revisar',
       badge: 'Revisar',
-      description: `${data.deliveries.failed} com falha e ${data.deliveries.uncertain} sem confirmação hoje. Confira antes de reenviar.`,
+      description: [
+        data.deliveries.failed && `${data.deliveries.failed} com falha`,
+        data.deliveries.uncertain &&
+          `${data.deliveries.uncertain} sem confirmação`,
+      ]
+        .filter(Boolean)
+        .join(' · '),
       href: '/automacao?aba=central',
       action: 'Revisar envios',
     },
@@ -147,22 +169,24 @@ export function DashboardAttention({
       count: data.dueToday.count,
       tone: 'warning',
       icon: 'calendar',
-      title: 'Clientes que vencem hoje',
+      title: 'Vencem hoje',
       badge: 'Hoje',
-      description: `${formatMoney(data.dueToday.amount)} em vencimentos. Confira os clientes ativos e acompanhe as renovações.`,
+      description: formatMoney(data.dueToday.amount),
       href: '/clientes?situacao=ativos&vencimento=hoje',
       action: 'Ver clientes',
+      clients: data.dueToday.clients,
     },
     {
       key: 'tomorrow',
       count: data.dueTomorrow.count,
       tone: 'info',
       icon: 'clock',
-      title: 'Clientes que vencem amanhã',
+      title: 'Vencem amanhã',
       badge: 'Amanhã',
-      description: `${formatMoney(data.dueTomorrow.amount)} em vencimentos. Antecipe o contato com os clientes ativos.`,
+      description: formatMoney(data.dueTomorrow.amount),
       href: '/clientes?situacao=ativos&vencimento=amanha',
       action: 'Ver clientes',
+      clients: data.dueTomorrow.clients,
     },
   ].filter((group) => group.count > 0);
   return (
@@ -172,13 +196,22 @@ export function DashboardAttention({
       aria-busy={refreshing}
     >
       <header className="dash-attention-heading">
-        <div>
-          <h2 id="dash-attention-title">O que precisa de atenção hoje</h2>
-          <p>Comece pelos pagamentos recebidos e siga com as próximas ações.</p>
-        </div>
+        <h2 id="dash-attention-title">Atenção hoje</h2>
       </header>
-      <div className="dash-attention-status" role="status" aria-live="polite" aria-atomic="true">
-        {refreshError ? <p>{refreshError} {sessionExpired && <Link href="/login">Entrar novamente</Link>}</p> : refreshing ? <p>Atualizando pendências. Aguarde.</p> : null}
+      <div
+        className="dash-attention-status"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {refreshError ? (
+          <p>
+            {refreshError}{' '}
+            {sessionExpired && <Link href="/login">Entrar novamente</Link>}
+          </p>
+        ) : refreshing ? (
+          <p>Atualizando pendências. Aguarde.</p>
+        ) : null}
       </div>
       {groups.length ? (
         <ul className="dash-attention-list">
@@ -207,30 +240,81 @@ export function DashboardAttention({
               >
                 {group.count}
               </strong>
-              <Link
-                className="dash-attention-action"
-                href={group.href}
-                prefetch={false}
-                aria-label={`${group.action}: ${group.title.toLowerCase()}`}
-              >
-                {group.action} <span aria-hidden="true">→</span>
-              </Link>
+              {group.clients?.length ? (
+                <button
+                  className="dash-attention-action"
+                  type="button"
+                  aria-expanded={expanded === group.key}
+                  aria-controls={`dash-due-${group.key}`}
+                  onClick={() =>
+                    setExpanded((value) =>
+                      value === group.key ? '' : group.key,
+                    )
+                  }
+                >
+                  {expanded === group.key ? 'Ocultar' : group.action}{' '}
+                  <span className="dash-attention-chevron" aria-hidden="true">
+                    ▾
+                  </span>
+                </button>
+              ) : (
+                <Link
+                  className="dash-attention-action"
+                  href={group.href}
+                  prefetch={false}
+                  aria-label={`${group.action}: ${group.title.toLowerCase()}`}
+                >
+                  {group.action} <span aria-hidden="true">→</span>
+                </Link>
+              )}
+              {group.clients?.length && expanded === group.key ? (
+                <div
+                  className="dash-attention-clients"
+                  id={`dash-due-${group.key}`}
+                >
+                  <ul>
+                    {group.clients.map((client) => (
+                      <li key={client.id}>
+                        <Link
+                          href={`/clientes?cliente=${encodeURIComponent(client.id)}`}
+                          prefetch={false}
+                        >
+                          <span
+                            className="dash-attention-avatar"
+                            aria-hidden="true"
+                          >
+                            {client.nome.trim().charAt(0).toUpperCase() || '?'}
+                          </span>
+                          <span className="dash-attention-client">
+                            <strong>{client.nome}</strong>
+                            {client.plano && <small>{client.plano}</small>}
+                          </span>
+                          <span className="dash-attention-value">
+                            {formatMoney(client.valor)}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  {group.clients.length < group.count && (
+                    <Link
+                      className="dash-attention-more"
+                      href={group.href}
+                      prefetch={false}
+                    >
+                      Ver todos os {group.count} na lista de clientes →
+                    </Link>
+                  )}
+                </div>
+              ) : null}
             </li>
           ))}
         </ul>
       ) : (
         <div className="dash-attention-empty" role="status">
-          <strong>Nenhuma pendência nesta lista</strong>
-          <p>
-            Sem renovações aguardando confirmação, falhas de cobrança hoje ou
-            clientes ativos vencendo hoje e amanhã.
-          </p>
+          <strong>Tudo em dia</strong>
         </div>
       )}
-      <p className="dash-attention-note">
-        Pagamentos pendentes incluem dias anteriores. Vencimentos consideram o
-        acesso principal de clientes ativos.
-      </p>
     </section>
   );
 }

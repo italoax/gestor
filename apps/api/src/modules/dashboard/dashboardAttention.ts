@@ -1,11 +1,14 @@
-import type { DashboardAttention } from '../../../../../shared/dashboard.ts';
+import type {
+  DashboardAttention,
+  DashboardDueClient,
+} from '../../../../../shared/dashboard.ts';
 
 export async function loadDashboardAttention(
   queryRows,
   userId: number,
   today: string,
 ): Promise<DashboardAttention> {
-  const [payments, deliveries, clients] = await Promise.all([
+  const [payments, deliveries, clients, dueRows] = await Promise.all([
     queryRows(
       `SELECT COUNT(*) AS total, COALESCE(SUM(p.valor), 0) AS amount
          FROM pagamentos p
@@ -36,7 +39,24 @@ export async function loadDashboardAttention(
           AND vencimento BETWEEN :today AND DATE_ADD(:today, INTERVAL 1 DAY)`,
       { userId, today },
     ),
+    // Lista curta para abrir no próprio dashboard, sem sair da tela.
+    queryRows(
+      `SELECT id, nome, plano, valor, vencimento = :today AS hoje
+         FROM clientes WHERE user_id = :userId AND arquivado = 0 AND status = 'Ativo'
+          AND vencimento BETWEEN :today AND DATE_ADD(:today, INTERVAL 1 DAY)
+        ORDER BY nome ASC LIMIT 100`,
+      { userId, today },
+    ),
   ]);
+  const dueClients = (isToday: boolean): DashboardDueClient[] =>
+    dueRows
+      .filter((row) => Boolean(Number(row.hoje)) === isToday)
+      .map((row) => ({
+        id: Number(row.id),
+        nome: String(row.nome || ''),
+        plano: row.plano ? String(row.plano) : null,
+        valor: Number(row.valor || 0),
+      }));
   const payment = payments[0] || {};
   const delivery = deliveries[0] || {};
   const client = clients[0] || {};
@@ -53,10 +73,12 @@ export async function loadDashboardAttention(
     dueToday: {
       count: Number(client.todayCount || 0),
       amount: Number(client.todayAmount || 0),
+      clients: dueClients(true),
     },
     dueTomorrow: {
       count: Number(client.tomorrowCount || 0),
       amount: Number(client.tomorrowAmount || 0),
+      clients: dueClients(false),
     },
   };
 }

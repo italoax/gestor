@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import express from 'express';
+import { projectRoot } from '../../../../../shared/server/paths.ts';
 import { createAssetVersions } from '../web/assetVersions.ts';
 import {
   noStoreHeaders,
@@ -11,7 +14,20 @@ export function installAssets(
   publicRoot,
   { development = false, uploadsRoot }: Record<string, any> = {},
 ) {
-  let assets = createAssetVersions(publicRoot, { minifyStyles: !development });
+  let release = '';
+  if (!development)
+    try {
+      release = readFileSync(
+        path.join(projectRoot, 'apps/web/.next/BUILD_ID'),
+        'utf8',
+      ).trim();
+    } catch {
+      /* Sem build do Next, o worker muda só com os arquivos públicos. */
+    }
+  let assets = createAssetVersions(publicRoot, {
+    minifyStyles: !development,
+    release,
+  });
   app.locals.assetUrl = (url) => assets.assetUrl(url);
   app.locals.serviceWorkerUrl = () => '/__pwa/worker?v=' + assets.cacheName;
   if (!development) {

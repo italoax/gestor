@@ -63,7 +63,6 @@ export function createDashboardWorkflow({
             return reply.render('pages/dashboard', {
               ...cached.payload,
               attention,
-              distributionExpanded: input.query.distribuicao === 'aberta',
             });
           }
           const year = Number(today.slice(0, 4));
@@ -506,7 +505,6 @@ export function createDashboardWorkflow({
           }
           reply.render('pages/dashboard', {
             ...payload,
-            distributionExpanded: input.query.distribuicao === 'aberta',
           });
         } catch (error) {
           raiseWorkflowError(error);

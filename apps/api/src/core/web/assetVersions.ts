@@ -8,7 +8,12 @@ const hash = (content) =>
 
 // Uma única fonte de versões para o HTML, o manifesto PWA e o service worker.
 // Uploads de clientes e páginas dinâmicas nunca entram no cache do aplicativo.
-export function createAssetVersions(publicRoot, { minifyStyles = false } = {}) {
+// release muda a cada build do Next, para o navegador detectar todo deploy,
+// mesmo quando só o código das páginas mudou.
+export function createAssetVersions(
+  publicRoot,
+  { minifyStyles = false, release = '' } = {},
+) {
   const versions: Record<string, any> = {};
   function collect(directory, prefix = '') {
     for (const entry of readdirSync(directory, { withFileTypes: true }).sort(
@@ -65,7 +70,7 @@ export function createAssetVersions(publicRoot, { minifyStyles = false } = {}) {
   const appShell = [...new Set(Object.keys(versions).map(assetUrl))];
   const workerSource =
     'self.__GESTOR_ASSETS__ = ' +
-    JSON.stringify({ cacheName, appShell }) +
+    JSON.stringify({ cacheName, appShell, release }) +
     ';\n' +
     worker;
   return {

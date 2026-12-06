@@ -13,7 +13,8 @@ export function NativeDialog({
 }: {
   title?: React.ReactNode;
   children?: React.ReactNode;
-  footer?: React.ReactNode;
+  /** false remove o rodapé; sem valor, mostra o botão Fechar. */
+  footer?: React.ReactNode | false;
   onClose?: (...args: any[]) => any;
   width?: number | string;
   className?: string;
@@ -73,13 +74,15 @@ export function NativeDialog({
         </button>
       </div>
       {children}
-      <div className="modal-footer">
-        {footer || (
-          <button type="button" className="btn btn-primary" onClick={onClose}>
-            Fechar
-          </button>
-        )}
-      </div>
+      {footer !== false && (
+        <div className="modal-footer">
+          {footer || (
+            <button type="button" className="btn btn-primary" onClick={onClose}>
+              Fechar
+            </button>
+          )}
+        </div>
+      )}
     </dialog>
   );
 }

@@ -160,9 +160,7 @@
     .cli-table-card,
     .account-card,
     .dash-access,
-    .dash-attention,
-    .client-filter-panel,
-    .client-bulk-bar
+    .dash-attention
   ) {
   background-color: var(--surface);
   background-image: none;
@@ -638,5 +636,83 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+/* Barra do topo: todos os botões com o mesmo tamanho, forma e borda.
+   O status do WhatsApp vira um ponto no canto do botão. */
+:root[data-theme] .page-app .topbar2-actions {
+  --topbar-btn: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:root[data-theme]
+  .page-app
+  .topbar2-actions
+  :is(.topbar-chip, .topbar-icon, .theme-toggle, .topbar-avatar) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--topbar-btn);
+  height: var(--topbar-btn);
+  min-width: var(--topbar-btn);
+  min-height: var(--topbar-btn);
+  padding: 0;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: none;
+  transform: none;
+}
+:root[data-theme]
+  .page-app
+  .topbar2-actions
+  :is(.topbar-chip, .topbar-icon, .theme-toggle):hover {
+  background: var(--surface-3, var(--surface-2));
+  border-color: color-mix(in srgb, var(--text) 18%, var(--border));
+}
+:root[data-theme] .page-app .topbar2-actions .topbar-chip :is(.wa-ico .ui-icon) {
+  width: 20px;
+  height: 20px;
+}
+:root[data-theme] .page-app .topbar2-actions .topbar-chip.is-on {
+  color: var(--success);
+}
+:root[data-theme] .page-app .topbar2-actions .topbar-chip.is-off {
+  color: var(--danger);
+}
+:root[data-theme] .page-app .topbar2-actions .topbar-chip .wa-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  margin: 0;
+  box-shadow: 0 0 0 2px var(--surface-2);
+}
+:root[data-theme] .page-app .topbar2-actions .topbar-avatar {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  background: color-mix(in srgb, var(--primary) 22%, var(--surface-2));
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+}
+:root[data-theme] .page-app .topbar2-actions .topbar-avatar:hover {
+  background: color-mix(in srgb, var(--primary) 32%, var(--surface-2));
+}
+@media (max-width: 600px) {
+  :root[data-theme] .page-app .topbar2-actions {
+    --topbar-btn: 44px;
+    gap: 6px;
+  }
+}
+@media (max-width: 480px) {
+  :root[data-theme] .page-app .topbar2-actions {
+    --topbar-btn: 40px;
+    gap: 4px;
   }
 }

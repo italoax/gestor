@@ -1,16 +1,11 @@
 'use client';
 import { PanelNotice } from '../ui/PanelNotice.tsx';
 import { useEffect, useRef, useState } from 'react';
-import { confirmPanelAction } from '../../lib/browser/panel-feedback.ts';
 
 export function PwaProvider({ children }: { children: React.ReactNode }) {
   const registration = useRef<ServiceWorkerRegistration | null>(null);
-  const reloadRequested = useRef(false);
   const dirtyForms = useRef(new Set<HTMLFormElement>());
   const [online, setOnline] = useState(true);
-  const [update, setUpdate] = useState(false);
-  const [updating, setUpdating] = useState(false);
-  const [message, setMessage] = useState('');
 
   useEffect(() => {
     const lifecycle = new AbortController();
@@ -34,10 +29,25 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     document.addEventListener('gestor:submit-success', saved, options);
 
     let timer: ReturnType<typeof setInterval> | undefined;
+    let waitTimer: ReturnType<typeof setInterval> | undefined;
     let lastCheck = Date.now();
     let controlled = Boolean(navigator.serviceWorker?.controller);
+    // Nunca recarrega no meio de um formulário, salvamento ou modal aberto.
+    const busy = () =>
+      Boolean(
+        document.querySelector(
+          'form[aria-busy="true"], dialog[open], .modal-overlay.open',
+        ),
+      ) || [...dirtyForms.current].some((form) => form.isConnected);
+    const reloadWhenIdle = () => {
+      if (!busy()) return location.reload();
+      if (waitTimer) return;
+      waitTimer = setInterval(() => {
+        if (!busy()) location.reload();
+      }, 2000);
+    };
     const checkUpdate = () => {
-      if (document.hidden || Date.now() - lastCheck < 300000) return;
+      if (document.hidden || Date.now() - lastCheck < 60000) return;
       lastCheck = Date.now();
       void registration.current?.update().catch(() => {});
     };
@@ -45,8 +55,8 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
       navigator.serviceWorker.addEventListener(
         'controllerchange',
         () => {
-          if (reloadRequested.current) return location.reload();
-          if (controlled) setUpdate(true);
+          // A primeira instalação só assume a página; versões novas recarregam.
+          if (controlled) reloadWhenIdle();
           controlled = true;
         },
         options,
@@ -56,14 +66,17 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
         .then((value) => {
           if (lifecycle.signal.aborted) return;
           registration.current = value;
-          if (value.waiting) setUpdate(true);
+          // Versão nova instalada assume na hora (inclui workers antigos que
+          // ainda esperavam o clique em "Atualizar").
+          const activate = () =>
+            value.waiting?.postMessage({ type: 'SKIP_WAITING' });
+          activate();
           const watch = () => {
             const worker = value.installing;
             worker?.addEventListener(
               'statechange',
               () => {
-                if (worker.state === 'installed' && value.waiting)
-                  setUpdate(true);
+                if (worker.state === 'installed') activate();
               },
               options,
             );
@@ -79,7 +92,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
             },
             options,
           );
-          timer = setInterval(checkUpdate, 300000);
+          timer = setInterval(checkUpdate, 60000);
         })
         .catch(() => {
           /* O site continua utilizavel se o navegador recusar o PWA. */
@@ -88,77 +101,19 @@ export function PwaProvider({ children }: { children: React.ReactNode }) {
     return () => {
       lifecycle.abort();
       clearInterval(timer);
+      clearInterval(waitTimer);
     };
   }, []);
 
-  useEffect(() => {
-    if (!updating) return;
-    const timer = setTimeout(() => {
-      reloadRequested.current = false;
-      setUpdating(false);
-      setMessage('Não foi possível atualizar agora. Tente novamente.');
-    }, 15000);
-    return () => clearTimeout(timer);
-  }, [updating]);
-
-  const applyUpdate = async () => {
-    if (document.querySelector('form[aria-busy="true"]')) {
-      setMessage('Aguarde o salvamento terminar antes de atualizar.');
-      return;
-    }
-    if (
-      [...dirtyForms.current].some((form) => form.isConnected) &&
-      !(await confirmPanelAction(
-        'Atualizar o aplicativo e descartar as alterações ainda não salvas?',
-      ))
-    )
-      return;
-    setUpdating(true);
-    reloadRequested.current = true;
-    if (registration.current?.waiting)
-      registration.current.waiting.postMessage({ type: 'SKIP_WAITING' });
-    else location.reload();
-  };
-  const compactUpdate = online && update && !message;
   return (
     <>
       {children}
-      {(!online || update || message) && (
+      {!online && (
         <PanelNotice
-          className={`pwa-app-notice${compactUpdate ? ' pwa-update-notice' : ''}`}
-          error={!online}
-          info={online}
-          pending={updating}
-          title={
-            !online
-              ? 'Sem conexão'
-              : message
-                ? 'Aviso do aplicativo'
-                : 'Atualização disponível'
-          }
-          text={
-            !online
-              ? 'Reconecte para carregar ou salvar seus dados.'
-              : message || undefined
-          }
-          onClose={
-            ((online && update) || message) && !updating
-              ? () => (message ? setMessage('') : setUpdate(false))
-              : undefined
-          }
-          actions={
-            online &&
-            update && (
-              <button
-                className="panel-notice-primary"
-                type="button"
-                onClick={applyUpdate}
-                disabled={updating}
-              >
-                {updating ? 'Atualizando…' : 'Atualizar'}
-              </button>
-            )
-          }
+          className="pwa-app-notice"
+          error
+          title="Sem conexão"
+          text="Reconecte para carregar ou salvar seus dados."
         />
       )}
     </>

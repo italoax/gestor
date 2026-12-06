@@ -1,6 +1,10 @@
 // Service worker: rede sem cache HTTP, aviso offline e notificações push.
 declare const self: ServiceWorkerGlobalScope & {
-  __GESTOR_ASSETS__?: { cacheName?: string; appShell?: string[] };
+  __GESTOR_ASSETS__?: {
+    cacheName?: string;
+    appShell?: string[];
+    release?: string;
+  };
 };
 export {};
 
@@ -29,8 +33,8 @@ self.addEventListener('install', (event) => {
           .filter((url): url is string => Boolean(url))
           .map((url) => cache.add(new Request(url, { cache: 'no-store' }))),
       );
-      // A primeira instalacao pode assumir; atualizacoes aguardam o usuario.
-      if (!self.registration?.active) await self.skipWaiting();
+      // Cada deploy assume na hora; a página recarrega sozinha quando é seguro.
+      await self.skipWaiting();
     })(),
   );
 });

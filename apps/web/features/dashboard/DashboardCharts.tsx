@@ -177,7 +177,7 @@ export function SeriesChart({
 function heat(ratio) {
   return `color-mix(in srgb, var(--chart-map-high) ${20 + Math.max(0, Math.min(1, ratio)) * 80}%, var(--chart-map-low))`;
 }
-export function GeographyMap({ data, kind, periodLabel }: { data?: any; kind?: any; periodLabel?: string }) {
+export function GeographyMap({ data, kind }: { data?: any; kind?: any }) {
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState(null),
     [failed, setFailed] = useState(false);
@@ -234,7 +234,7 @@ export function GeographyMap({ data, kind, periodLabel }: { data?: any; kind?: a
           Total: <strong>{data.total}</strong>
         </span>
       </div>
-      <p className="dash-period-context">{periodLabel && <>{periodLabel}. </>}Região estimada pelo telefone.</p>
+      <p className="dash-period-context">Estimado pelo telefone.</p>
       <div className="map-layout">
         <div className="map-legend">
           <span>{Math.max(0, ...Object.values(counts))}</span>

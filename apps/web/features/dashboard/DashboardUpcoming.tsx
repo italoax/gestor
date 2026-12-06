@@ -1,41 +1,69 @@
 import Link from 'next/link';
 import { DashboardIcon as Icon } from './DashboardMotion.tsx';
 
+// Agrupa por urgência: cada coluna mostra quem vence naquele período.
+const groups = [
+  { key: 'today', label: 'Hoje', match: (dias: number) => dias <= 0 },
+  { key: 'tomorrow', label: 'Amanhã', match: (dias: number) => dias === 1 },
+  { key: 'week', label: 'Esta semana', match: (dias: number) => dias >= 2 && dias <= 7 },
+  { key: 'later', label: 'Depois', match: (dias: number) => dias > 7 },
+];
+
 export function DashboardUpcoming({ items = [] }: { items?: any[] }) {
-  const situation = (item: any) => ['Ativo', 'Inativo'].includes(item.status)
-    ? item.status : 'Situação não informada';
-  const rows = (clients: any[]) => clients.map((item) => (
-    <Link
-      key={item.id}
-      className="dist-row link"
-      href={`/clientes?cliente=${encodeURIComponent(item.id)}`}
-      prefetch={false}
-      aria-label={`${item.nome}, ${item.plano ? `plano ${item.plano}, ` : ''}${situation(item).toLowerCase()}. Ver cliente.`}
-    >
-      <span className="dash-upcoming-client">
-        <strong>{item.nome}</strong>
-        {item.plano && <small>Plano {item.plano}</small>}
-        <small>{situation(item)}</small>
-      </span>
-      <span className={`dash-pill ${Number(item.dias) <= 1 ? 'today' : ''}`}>
-        {Number(item.dias) === 0 ? 'Hoje' : Number(item.dias) === 1 ? 'Amanhã' : `em ${item.dias} dias`}
-      </span>
-    </Link>
-  ));
+  const columns = groups
+    .map((group) => ({
+      ...group,
+      clients: items.filter((item) => group.match(Number(item.dias))),
+    }))
+    .filter((group) => group.clients.length);
   return (
-    <section className="dash-upcoming" aria-labelledby="dash-upcoming-title" aria-describedby="dash-upcoming-scope">
+    <section className="dash-upcoming" aria-labelledby="dash-upcoming-title">
       <div className="dash-upcoming-heading">
-        <h2 id="dash-upcoming-title"><Icon name="clock" /> Próximos vencimentos</h2>
-        <Link href="/clientes" prefetch={false}>Ver todos os clientes</Link>
+        <h2 id="dash-upcoming-title">
+          <Icon name="clock" /> Próximos vencimentos
+        </h2>
       </div>
-      <p className="dash-upcoming-scope" id="dash-upcoming-scope">Clientes ativos e inativos, pelo vencimento do acesso principal.</p>
-      {items.length ? <>
-        <div className="dist-list">{rows(items.slice(0, 4))}</div>
-        {items.length > 4 && <details className="dash-upcoming-more">
-          <summary>Ver mais {items.length - 4} vencimentos</summary>
-          <div className="dist-list">{rows(items.slice(4))}</div>
-        </details>}
-      </> : <p className="dist-empty">Nenhum vencimento futuro. <Link href="/clientes" prefetch={false}>Consultar clientes</Link></p>}
+      {columns.length ? (
+        <div className="dash-due-board">
+          {columns.map((group) => (
+            <div key={group.key} className="dash-due-col" data-due={group.key}>
+              <h3 className="dash-due-head">
+                <span>{group.label}</span>
+                <b>{group.clients.length}</b>
+              </h3>
+              <ul className="dash-due-list">
+                {group.clients.map((item) => (
+                  <li key={item.id}>
+                    <Link
+                      className="dash-due-item"
+                      href={`/clientes?cliente=${encodeURIComponent(item.id)}`}
+                      prefetch={false}
+                      aria-label={`${item.nome}${item.plano ? `, plano ${item.plano}` : ''}${item.status === 'Inativo' ? ', inativo' : ''}, vence ${Number(item.dias) <= 0 ? 'hoje' : Number(item.dias) === 1 ? 'amanhã' : `em ${item.dias} dias`}. Ver cliente.`}
+                    >
+                      <span className="dash-due-avatar" aria-hidden="true">
+                        {String(item.nome || '?').trim().charAt(0).toUpperCase()}
+                      </span>
+                      <span className="dash-due-name">
+                        <strong>{item.nome}</strong>
+                        <small>
+                          {[item.plano, item.status === 'Inativo' ? 'Inativo' : '']
+                            .filter(Boolean)
+                            .join(' · ') || 'Sem plano'}
+                        </small>
+                      </span>
+                      {Number(item.dias) > 1 && (
+                        <span className="dash-due-days">{item.dias} dias</span>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="dist-empty">Nenhum vencimento próximo.</p>
+      )}
     </section>
   );
 }

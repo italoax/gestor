@@ -248,9 +248,18 @@ export function nativePageData(
       return {
         ...base,
         stats: pick(data.stats, ['total', 'mensagensHoje', 'entrega']),
-        devices: (data.devices || []).map((item) =>
-          pick(item, ['id', 'nome', 'principal', 'bloqueioChamadas']),
-        ),
+        devices: (data.devices || []).map((item) => ({
+          ...pick(item, ['id', 'nome', 'principal', 'bloqueioChamadas']),
+          initialState: item.initialState
+            ? pick(item.initialState, [
+                'status',
+                'connected',
+                'number',
+                'pushName',
+                'lastError',
+              ])
+            : null,
+        })),
       };
     if (view === 'pages/dashboard') return dashboardPageData(base, data);
     if (view === 'pages/status')
@@ -437,8 +446,16 @@ function dashboardPageData(base, data) {
           date: data.attention.date,
           renewals: pick(data.attention.renewals, ['count', 'amount']),
           deliveries: pick(data.attention.deliveries, ['failed', 'uncertain']),
-          dueToday: pick(data.attention.dueToday, ['count', 'amount']),
-          dueTomorrow: pick(data.attention.dueTomorrow, ['count', 'amount']),
+          dueToday: pick(data.attention.dueToday, [
+            'count',
+            'amount',
+            'clients',
+          ]),
+          dueTomorrow: pick(data.attention.dueTomorrow, [
+            'count',
+            'amount',
+            'clients',
+          ]),
         }
       : null,
     stats: {
@@ -486,7 +503,6 @@ function dashboardPageData(base, data) {
       : null,
     ativosPercent: data.ativosPercent || 0,
     vencidosPercent: data.vencidosPercent || 0,
-    distributionExpanded: Boolean(data.distributionExpanded),
     periodo: ['mes', 'anterior'].includes(data.periodo)
       ? data.periodo
       : 'todos',
@@ -526,7 +542,7 @@ function dashboardPageData(base, data) {
     estados: geography(data.estados, 'uf'),
     paises: geography(data.paises, 'code'),
     proximos: (data.proximos || []).map((item) =>
-        pick(item, ['id', 'nome', 'plano', 'dias', 'status']),
+      pick(item, ['id', 'nome', 'plano', 'dias', 'status']),
     ),
   };
 }

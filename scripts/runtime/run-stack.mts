@@ -36,8 +36,12 @@ export async function runStack(listener?: PublicListener) {
   const localMode = explicitLocal
     ? 'true'
     : (process.env.LOCAL_MODE ?? (development ? 'true' : 'false'));
+  // Desenvolvimento usa o mesmo banco e a mesma API do WhatsApp da produção:
+  // os envios automáticos ficam só com a produção, para nunca sair em dobro.
   const workerEnabled =
-    localMode !== 'true' && process.env.RUN_AUTOMATIONS === 'true';
+    !development &&
+    localMode !== 'true' &&
+    process.env.RUN_AUTOMATIONS === 'true';
   const automationMode = process.env.GESTOR_AUTOMATIONS_MODE || 'inline';
   if (!['inline', 'process'].includes(automationMode))
     throw new Error('GESTOR_AUTOMATIONS_MODE deve ser inline ou process.');
@@ -71,7 +75,7 @@ export async function runStack(listener?: PublicListener) {
     NEXT_BACKEND_URL: backendUrl,
     WORKER_PORT: String(workerPort),
     RUN_AUTOMATIONS:
-      !explicitLocal && process.env.RUN_AUTOMATIONS === 'true'
+      !development && process.env.RUN_AUTOMATIONS === 'true'
         ? 'true'
         : 'false',
     BACKEND_SOCKET: sockets?.backend,
