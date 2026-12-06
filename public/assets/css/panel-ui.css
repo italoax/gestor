@@ -3509,6 +3509,18 @@ html[data-theme='light'] .page-app .page-transacoes {
   min-height: 44px;
   border-radius: 10px;
 }
+.page-app .renewal-editor input[type='time'].input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0 !important;
+  padding-inline: 10px;
+  font-size: 16px;
+}
+.page-app .renewal-editor input[type='time']::-webkit-date-and-time-value {
+  text-align: start;
+}
 .page-app .renewal-editor textarea.input {
   min-height: 72px;
   resize: vertical;

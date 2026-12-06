@@ -586,3 +586,171 @@
     transition: none !important;
   }
 }
+
+/* Dashboard em módulos: os dados e as interações continuam nos mesmos lugares. */
+.page-app .dash {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+
+.page-app .dash .dash-attention,
+.page-app .dash .dash-upcoming,
+.page-app .dash .dash-analysis {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius, 14px);
+  background: var(--surface);
+}
+
+.page-app .dash .dash-attention {
+  padding: 22px;
+}
+
+.page-app .dash .dash-upcoming {
+  padding: 20px 22px;
+}
+
+.page-app .dash .dash-upcoming-heading {
+  margin-bottom: 8px;
+}
+
+.page-app .dash .dash-upcoming-heading h2,
+.page-app .dash .dash-section-title {
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.page-app .dash .dash-upcoming-scope {
+  margin-bottom: 12px;
+}
+
+.page-app .dash .dash-analysis {
+  overflow: clip;
+  scroll-margin-top: 96px;
+}
+
+.page-app .dash .dash-analysis > summary {
+  min-height: 72px;
+  padding: 16px 20px;
+}
+
+.page-app .dash .dash-analysis[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.page-app .dash .dash-analysis[open] {
+  padding-bottom: 18px;
+}
+
+.page-app .dash .dash-analysis > :is(.venc-grid, .chart-grid, .dist-section-head, .dist-grid) {
+  margin-inline: 20px;
+}
+
+.page-app .dash .dash-analysis > .dash-access {
+  margin: 18px 20px 0;
+}
+
+.page-app .dash .dash-analysis .dist-section-head {
+  margin-block: 18px 14px;
+}
+
+.page-app .dash .dash-analysis .dist-grid {
+  gap: 14px;
+}
+
+.page-app .dash .dash-analysis .dist-card,
+.page-app .dash .rc-card,
+.page-app .dash .chart-card {
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.page-app .dash .rc-card {
+  padding: 0;
+}
+
+.page-app .dash .rc-head {
+  min-height: 52px;
+  padding: 15px 18px;
+}
+
+.page-app .dash .dash-financial-context {
+  gap: 12px 28px;
+  padding: 14px 2px 2px;
+  border-top: 1px solid var(--border);
+}
+
+.page-app .dash .stat-box {
+  min-height: 112px;
+  border-radius: 12px;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.page-app .dash .stat-box:hover {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+}
+
+.page-app .dash .stat-value {
+  font-size: clamp(25px, 2.2vw, 31px);
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-app .dash .stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+}
+
+.page-app .dash .dash-attention-item {
+  background: var(--surface-2);
+}
+
+@media (max-width: 760px) {
+  .page-app .dash {
+    gap: 14px;
+  }
+
+  .page-app .dash .dash-attention,
+  .page-app .dash .dash-upcoming {
+    padding: 16px;
+  }
+
+  .page-app .dash .dash-analysis > summary {
+    min-height: 66px;
+    padding: 13px 16px;
+  }
+
+  .page-app .dash .dash-analysis > :is(.venc-grid, .chart-grid, .dist-section-head, .dist-grid) {
+    margin-inline: 16px;
+  }
+
+  .page-app .dash .dash-analysis > .dash-access {
+    margin: 16px 16px 0;
+  }
+
+  .page-app .dash .dash-analysis[open] {
+    padding-bottom: 16px;
+  }
+
+  .page-app .dash .dash-upcoming .dist-row {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  .page-app .dash .stat-icon {
+    display: none;
+  }
+
+  .page-app .dash .stat-box {
+    min-height: 100px;
+    padding: 14px;
+  }
+
+  .page-app .dash .stat-value {
+    font-size: 25px;
+  }
+}

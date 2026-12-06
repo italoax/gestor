@@ -781,21 +781,33 @@ dialog.catalog-editor[open] {
     --modal-footer-padding: 14px 16px;
   }
   .modal-overlay {
-    padding: max(10px, env(safe-area-inset-top))
-      max(10px, env(safe-area-inset-right))
-      max(10px, env(safe-area-inset-bottom))
-      max(10px, env(safe-area-inset-left));
+    box-sizing: border-box;
+    padding: max(16px, env(safe-area-inset-top, 0px))
+      max(12px, env(safe-area-inset-right, 0px))
+      max(16px, env(safe-area-inset-bottom, 0px))
+      max(12px, env(safe-area-inset-left, 0px));
     touch-action: pan-y pinch-zoom;
   }
   .modal-overlay.open {
     align-items: center;
+    justify-items: center;
   }
   .modal-overlay .modal {
     height: auto;
     max-height: 100% !important;
+    min-height: 0;
     border-radius: 18px !important;
     border: 1px solid var(--border);
     align-self: center;
+  }
+  .page-app :is(dialog.react-dialog, dialog.react-catalog-dialog)[open] {
+    max-height: calc(
+      100dvh - max(
+          32px,
+          env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 32px
+        )
+    ) !important;
+    margin-block: auto;
   }
   :is(.modal-overlay, dialog.react-dialog, dialog.react-catalog-dialog)
     .modal-header {
