@@ -1,4 +1,20 @@
 /* Padrão compartilhado por formulários, detalhes, avisos e conexão WhatsApp. */
+
+/* Área livre para os modais: desconta notch, barra inferior e laterais do
+   aparelho (app instalado) e, com o teclado aberto, a parte que ele cobre.
+   modals.ts preenche --modal-viewport-* a partir da área visível da tela. */
+:root {
+  --modal-safe-top: env(safe-area-inset-top, 0px);
+  --modal-safe-right: env(safe-area-inset-right, 0px);
+  --modal-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --modal-safe-left: env(safe-area-inset-left, 0px);
+  --modal-edge-block: 16px;
+  --modal-edge-inline: 12px;
+}
+html.keyboard-open {
+  /* O teclado já cobre a barra inferior do aparelho. */
+  --modal-safe-bottom: 0px;
+}
 :is(.modal-overlay, dialog.react-dialog, dialog.react-catalog-dialog) {
   --modal-body-padding: 24px;
   --modal-header-padding: 18px 24px;
@@ -14,11 +30,29 @@ html:has(dialog:is(.react-dialog, .react-catalog-dialog)[open]) {
    A largura solicitada por cada fluxo continua sendo respeitada no celular. */
 .page-app :is(dialog.react-dialog, dialog.react-catalog-dialog) {
   box-sizing: border-box;
-  width: min(var(--dialog-width, 600px), calc(100vw - 24px)) !important;
-  max-width: calc(100vw - 24px) !important;
+  --modal-room-inline: calc(
+    100vw - var(--modal-safe-left) - var(--modal-safe-right) -
+      2 * var(--modal-edge-inline)
+  );
+  width: min(var(--dialog-width, 600px), var(--modal-room-inline)) !important;
+  max-width: var(--modal-room-inline) !important;
   height: auto !important;
   min-height: 0;
-  max-height: calc(100dvh - 32px) !important;
+  max-height: calc(
+    var(--modal-viewport-height, 100dvh) - var(--modal-safe-top) -
+      var(--modal-safe-bottom) - 2 * var(--modal-edge-block)
+  ) !important;
+  /* Centraliza dentro da área visível, acima do teclado e fora do notch. */
+  inset: calc(
+      var(--modal-viewport-top, 0px) + var(--modal-safe-top) +
+        var(--modal-edge-block)
+    )
+    calc(var(--modal-safe-right) + var(--modal-edge-inline))
+    calc(
+      var(--modal-viewport-bottom, 0px) + var(--modal-safe-bottom) +
+        var(--modal-edge-block)
+    )
+    calc(var(--modal-safe-left) + var(--modal-edge-inline));
   margin: auto;
   padding: 0;
   overflow: hidden;
@@ -522,7 +556,9 @@ dialog.catalog-editor[open] {
   top: var(--modal-viewport-top, 0px);
   bottom: auto;
   height: var(--modal-viewport-height, 100dvh);
-  padding: 24px;
+  padding: calc(var(--modal-safe-top) + 24px)
+    calc(var(--modal-safe-right) + 24px)
+    calc(var(--modal-safe-bottom) + 24px) calc(var(--modal-safe-left) + 24px);
   overflow: hidden;
   background: rgb(0 0 0 / 58%);
   backdrop-filter: blur(5px);
@@ -782,16 +818,19 @@ dialog.catalog-editor[open] {
   }
   .modal-overlay {
     box-sizing: border-box;
-    padding: max(16px, env(safe-area-inset-top, 0px))
-      max(12px, env(safe-area-inset-right, 0px))
-      max(16px, env(safe-area-inset-bottom, 0px))
-      max(12px, env(safe-area-inset-left, 0px));
+    padding: calc(var(--modal-safe-top) + var(--modal-edge-block))
+      calc(var(--modal-safe-right) + var(--modal-edge-inline))
+      calc(var(--modal-safe-bottom) + var(--modal-edge-block))
+      calc(var(--modal-safe-left) + var(--modal-edge-inline));
     touch-action: pan-y pinch-zoom;
   }
   .modal-overlay.open {
     align-items: center;
     justify-items: center;
   }
+  /* Seletor mais forte que a regra antiga de 92dvh do panel-base.css: o modal
+     não pode passar da área livre (notch, barra inferior e teclado). */
+  .page-app .modal-overlay.open .modal,
   .modal-overlay .modal {
     height: auto;
     max-height: 100% !important;
@@ -799,15 +838,6 @@ dialog.catalog-editor[open] {
     border-radius: 18px !important;
     border: 1px solid var(--border);
     align-self: center;
-  }
-  .page-app :is(dialog.react-dialog, dialog.react-catalog-dialog)[open] {
-    max-height: calc(
-      100dvh - max(
-          32px,
-          env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 32px
-        )
-    ) !important;
-    margin-block: auto;
   }
   :is(.modal-overlay, dialog.react-dialog, dialog.react-catalog-dialog)
     .modal-header {
@@ -1379,4 +1409,21 @@ dialog:is(.react-catalog-dialog, .react-dialog)[open] {
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
+}
+
+/* Tela baixa (celular deitado, sobretudo com o teclado aberto): cabeçalho e
+   rodapé fixos não cabem junto do conteúdo. O modal inteiro rola, e os botões
+   continuam alcançáveis. */
+@media (max-height: 480px) {
+  .page-app :is(dialog.react-dialog, dialog.react-catalog-dialog)[open],
+  .page-app .modal-overlay.open .modal {
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+  .page-app :is(dialog.react-dialog, dialog.react-catalog-dialog) > .modal-body,
+  .page-app .modal-overlay.open .modal > .modal-body {
+    flex: none !important;
+    overflow: visible !important;
+    max-height: none !important;
+  }
 }

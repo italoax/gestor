@@ -21,20 +21,47 @@ export function initModals({ on }) {
     });
     return modalStack[modalStack.length - 1] || null;
   };
+  // Mantém os modais dentro da área visível: com o teclado aberto, ela é menor
+  // que a tela. Vale para os modais antigos e para os <dialog> nativos.
+  const anyModalOpen = () =>
+    getOpenModals().length > 0 || Boolean(document.querySelector('dialog[open]'));
   const syncModalViewport = () => {
     const viewport = window.visualViewport;
     const root = document.documentElement;
-    if (getOpenModals().length && viewport && viewport.scale === 1) {
+    if (anyModalOpen() && viewport && viewport.scale === 1) {
+      const hidden = Math.max(
+        0,
+        root.clientHeight - viewport.height - viewport.offsetTop,
+      );
       root.style.setProperty('--modal-viewport-height', viewport.height + 'px');
       root.style.setProperty('--modal-viewport-top', viewport.offsetTop + 'px');
+      root.style.setProperty('--modal-viewport-bottom', hidden + 'px');
+      root.classList.toggle('keyboard-open', hidden > 120);
     } else {
       root.style.removeProperty('--modal-viewport-height');
       root.style.removeProperty('--modal-viewport-top');
+      root.style.removeProperty('--modal-viewport-bottom');
+      root.classList.remove('keyboard-open');
     }
   };
+  // Depois que o modal encolhe para caber acima do teclado, o campo em edição
+  // pode ter ficado fora do trecho visível do conteúdo.
+  const keepFocusedFieldVisible = () => {
+    const field = document.activeElement as HTMLElement | null;
+    if (
+      field?.matches('input, select, textarea, [contenteditable="true"]') &&
+      field.closest('dialog[open], .modal-overlay.open')
+    )
+      requestAnimationFrame(() => field.scrollIntoView({ block: 'nearest' }));
+  };
   if (window.visualViewport) {
-    on(window.visualViewport, 'resize', syncModalViewport);
+    on(window.visualViewport, 'resize', () => {
+      syncModalViewport();
+      keepFocusedFieldVisible();
+    });
     on(window.visualViewport, 'scroll', syncModalViewport);
+    // Um <dialog> aberto com o teclado já visível também precisa das medidas.
+    on(document, 'focusin', syncModalViewport);
   }
   const syncModalUiState = () => {
     const hasOpenModal = getOpenModals().length > 0;

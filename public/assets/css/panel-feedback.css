@@ -169,8 +169,29 @@ body.feedback-confirm-open {
 dialog.panel-confirm {
   --notice-color: var(--primary, #a85fcb);
   box-sizing: border-box;
-  width: min(420px, calc(100vw - 32px));
-  max-height: calc(100dvh - 32px);
+  /* Mesma área livre dos demais modais (ver modals.css); os valores padrão
+     valem nas páginas que não carregam aquele arquivo. */
+  --confirm-top: calc(
+    var(--modal-viewport-top, 0px) +
+      var(--modal-safe-top, env(safe-area-inset-top, 0px)) + 16px
+  );
+  --confirm-bottom: calc(
+    var(--modal-viewport-bottom, 0px) +
+      var(--modal-safe-bottom, env(safe-area-inset-bottom, 0px)) + 16px
+  );
+  width: min(
+    420px,
+    calc(
+      100vw - var(--modal-safe-left, env(safe-area-inset-left, 0px)) -
+        var(--modal-safe-right, env(safe-area-inset-right, 0px)) - 32px
+    )
+  );
+  max-height: calc(
+    var(--modal-viewport-height, 100dvh) - var(--confirm-top) -
+      var(--confirm-bottom) + var(--modal-viewport-top, 0px) +
+      var(--modal-viewport-bottom, 0px)
+  );
+  inset: var(--confirm-top) 0 var(--confirm-bottom);
   margin: auto;
   padding: 0;
   border: 1px solid var(--border, #45404d);
