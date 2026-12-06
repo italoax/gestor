@@ -1,3 +1,4 @@
+import { publicAssetUrl } from '../../lib/publicAssets.ts';
 import { supportEmail, supplierIdentity } from '../../../../shared/consumerSupport.ts';
 import {
   publicOrganizationSchema,
@@ -27,7 +28,7 @@ export default function ContactPage() {
 
   return (
     <>
-      <link rel="stylesheet" href="/assets/css/ix-streaming.css" />
+      <link rel="stylesheet" href={publicAssetUrl('/assets/css/ix-streaming.css')} />
       <header className="site-header wrap">
         <a className="brand" href="/" aria-label="IX Streaming, início">
           IX STREAMING

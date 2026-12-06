@@ -1,36 +1,31 @@
 'use client';
 import { useEffect } from 'react';
 import { Icon } from './primitives.tsx';
-import { installTheme, themeOptions } from '../../../../shared/theme.ts';
+import { installTheme } from '../../../../shared/theme.ts';
 
+// Um clique alterna entre claro e escuro. O ícone mostra para onde vai:
+// sol no tema escuro, lua no claro (o CSS escolhe antes da hidratação).
 export function ThemeSelector() {
   useEffect(() => {
     installTheme().refresh();
   }, []);
   return (
-    <label className="theme-selector topbar-icon" title="Tema do painel">
-      {Object.entries({
-        light: 'sun',
-        dark: 'moon',
-        oled: 'oled',
-        system: 'monitor',
-      }).map(([theme, icon]) => (
-        <span key={theme} data-theme-icon={theme} aria-hidden="true">
-          <Icon name={icon} />
-        </span>
-      ))}
-      <select
-        aria-label="Tema do painel"
-        data-theme-select
-        defaultValue="oled"
-        onChange={(event) => installTheme().setPreference(event.target.value)}
-      >
-        {themeOptions.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <button
+      type="button"
+      className="theme-selector topbar-icon"
+      title="Alternar tema claro/escuro"
+      aria-label="Alternar tema claro/escuro"
+      onClick={() => {
+        const theme = installTheme();
+        theme.set(theme.get() === 'light' ? 'dark' : 'light');
+      }}
+    >
+      <span data-theme-icon="dark" aria-hidden="true">
+        <Icon name="sun" />
+      </span>
+      <span data-theme-icon="light" aria-hidden="true">
+        <Icon name="moon" />
+      </span>
+    </button>
   );
 }

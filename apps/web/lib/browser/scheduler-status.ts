@@ -12,6 +12,7 @@ const labels: Record<SchedulerHealth['state'] | 'unavailable', string> = {
   stale: 'Agendador sem resposta',
   unconfirmed: 'Agendador sem confirmação',
   disabled: 'Agendador desativado',
+  production: 'Envios feitos pelo servidor online',
   unavailable: 'Verificação indisponível',
 };
 const messages: Partial<Record<keyof typeof labels, string>> = {
@@ -97,7 +98,7 @@ export function initSchedulerStatus(
         Math.max(0, Date.now() - receivedAt);
       if (age >= snapshot.staleAfterMs) state = 'stale';
     }
-    const tone = ['idle', 'running'].includes(state)
+    const tone = ['idle', 'running', 'production'].includes(state)
       ? 'ok'
       : state === 'disabled' || state === 'starting'
         ? 'neutral'
@@ -106,7 +107,9 @@ export function initSchedulerStatus(
     const title =
       snapshot || unavailable ? labels[state] : 'Verificando agendador';
     if (label.textContent !== title) label.textContent = title;
-    const checked = snapshot?.lastCheckAt
+    const checked = state === 'production'
+      ? 'Este computador só mostra os dados; nada é enviado daqui.'
+      : snapshot?.lastCheckAt
       ? `Última verificação: ${format.format(new Date(snapshot.lastCheckAt))} (Brasília)`
       : 'Última verificação: aguardando confirmação';
     if (timestamp.textContent !== checked) timestamp.textContent = checked;

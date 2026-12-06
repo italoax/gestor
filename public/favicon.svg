@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>IX Streaming</title>
-  <defs>
-    <linearGradient id="ix" x1="6" y1="9" x2="58" y2="53" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#C66BFF" />
-      <stop offset=".5" stop-color="#A855F7" />
-      <stop offset="1" stop-color="#7C3AED" />
-    </linearGradient>
-  </defs>
-  <g fill="url(#ix)" stroke="#341457" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke fill">
-    <rect x="4" y="9" width="10" height="42" rx="2" />
-    <path d="M19 9h13l8 12 8-12h13L47 30l14 21H48L40 39l-8 12H19l14-21L19 9Z" />
-    <rect x="4" y="56" width="57" height="4" rx="2" />
+  <rect width="64" height="64" rx="14" fill="#000" />
+  <g transform="translate(3.5 22.4) scale(0.0697)">
+    <g fill="#FAF9FC">
+      <path d="M18 0h50v157H18zM96 0h56l29 39 28-39h56l-63 75 67 82h-56l-32-47-34 47H90l64-82L96 0Z" />
+      <rect y="190" width="281" height="43" rx="21.5" />
+      <rect x="290" y="32" width="281" height="43" rx="21.5" />
+      <path d="M290 116h107v34h-32v109h-43V150h-32v-34ZM405 116h46l31 86 31-86h48l-57 143h-45l-54-143Z" />
+    </g>
+    <g stroke="#FAF9FC" stroke-width="16">
+      <circle cx="704" cy="146" r="115" />
+      <path d="m673 89 88 57-88 57V89Z" stroke-linejoin="round" />
+    </g>
   </g>
-  <path d="m37 25 8 5-8 5V25Z" fill="#FFF" />
 </svg>

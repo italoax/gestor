@@ -354,6 +354,7 @@ export function nativePageData(
             'mensagem',
             'mediaTipo',
             'mediaPath',
+            'usadaEm',
           ]),
         ),
       };

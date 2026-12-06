@@ -94,16 +94,11 @@ export class PlansService {
       )
         return reject('Informe um período inteiro maior que zero.');
       if (
-        !Number.isFinite(data.creditoGastos) ||
+        !Number.isInteger(data.creditoGastos) ||
         data.creditoGastos < 0 ||
-        data.creditoGastos > 9999999999.99 ||
-        Math.abs(
-          data.creditoGastos * 100 - Math.round(data.creditoGastos * 100),
-        ) > 0.0001
+        data.creditoGastos > 2147483647
       )
-        return reject(
-          'Informe créditos maiores ou iguais a zero, com até duas casas decimais.',
-        );
+        return reject('Informe créditos em número inteiro, a partir de zero.');
       const duplicado = await this.store.dependencies.queryOne(
         'SELECT id FROM planos WHERE user_id = :userId AND TRIM(nome) = :nome AND id <> :id LIMIT 1',
         { userId, nome: data.nome, id: action === 'create_plano' ? 0 : id },

@@ -15,7 +15,7 @@ const labels = {
   vazio: 'Sem destinatários',
 };
 const attemptLabels = {
-  enviado: 'Aceita pelo WhatsApp; aguardando entrega',
+  enviado: 'Enviado',
   pendente: 'Em andamento',
   nao_enviado: 'Não enviado',
   incerto: 'Sem confirmação',
@@ -28,10 +28,16 @@ const deliveryLabels = {
 function attemptLabel(attempt) {
   if (attempt.status !== 'enviado')
     return attemptLabels[attempt.status] || attempt.status;
-  return (
-    deliveryLabels[attempt.deliveryStatus] ||
-    attemptLabels.enviado
-  );
+  return deliveryLabels[attempt.deliveryStatus] || attemptLabels.enviado;
+}
+// Enviado = aceito pelo servidor do WhatsApp (um tique); entregue/lido chegam
+// depois, pela confirmação do aparelho do cliente.
+function attemptState(attempt) {
+  if (attempt.status === 'enviado')
+    return deliveryLabels[attempt.deliveryStatus] ? 'entregue' : 'enviado';
+  if (attempt.status === 'incerto') return 'incerto';
+  if (attempt.status === 'pendente') return 'enviando';
+  return 'erro';
 }
 function dateTime(value, timeOnly = false) {
   if (!value) return '—';
@@ -60,10 +66,7 @@ function Recover({ rule, token }) {
       <input type="hidden" name="action" value="dispatch_regra" />
       <input type="hidden" name="id" value={rule.id} />
       <input type="hidden" name="origem_tela" value="central" />
-      <button
-        className="btn btn-muted"
-        type="submit"
-      >
+      <button className="btn btn-muted" type="submit">
         Recuperar pendentes
       </button>
     </form>
@@ -147,8 +150,38 @@ export function DeliveryCenter({ token }: { token?: string }) {
       document.removeEventListener('visibilitychange', resume);
     };
   }, [page]);
+  return (
+    <DeliveryCenterView
+      data={data}
+      error={error}
+      loading={loading}
+      page={page}
+      setPage={setPage}
+      token={token}
+    />
+  );
+}
+
+export function DeliveryCenterView({
+  data,
+  error = '',
+  loading = false,
+  page = 1,
+  setPage = () => {},
+  token,
+}: {
+  data: any;
+  error?: string;
+  loading?: boolean;
+  page?: number;
+  setPage?: (update: (value: number) => number) => void;
+  token?: string;
+}) {
   const late =
     data?.rules.filter((rule) => rule.state === 'atrasado').length || 0;
+  const showAction = data?.rules.some(
+    (rule) => rule.recoverable || rule.uncertain > 0,
+  );
   const failed =
     data?.rules.filter((rule) => ['falha', 'incerto'].includes(rule.state))
       .length || 0;
@@ -157,7 +190,7 @@ export function DeliveryCenter({ token }: { token?: string }) {
       <header className="delivery-center-heading">
         <div>
           <h2>Central de envios</h2>
-          <p>Acompanhe o envio e a confirmação de entrega das mensagens.</p>
+          <p>O que saiu hoje e se chegou ao cliente.</p>
         </div>
       </header>
       <SchedulerStatus showRefresh={false} />
@@ -174,12 +207,12 @@ export function DeliveryCenter({ token }: { token?: string }) {
             aria-label="Resumo dos envios"
           >
             <div>
-              <span>Regras automáticas</span>
+              <span>Enviados hoje</span>
               <strong>
-                {
-                  data.rules.filter((rule) => rule.active && rule.automatic)
-                    .length
-                }
+                {data.rules.reduce(
+                  (total, rule) => total + (Number(rule.sent) || 0),
+                  0,
+                )}
               </strong>
             </div>
             <div data-attention={late > 0}>
@@ -191,28 +224,15 @@ export function DeliveryCenter({ token }: { token?: string }) {
               <strong>{failed}</strong>
             </div>
           </div>
-          <div className="delivery-center-monitor">
+          <p className="delivery-center-monitor">
             <Icon name="shield" />
-            <div>
-              <strong>Alertas no sino do painel</strong>
-              <p>
-                Para receber avisos fora do painel,{' '}
-                <a href="/minha-conta#account-push-title">
-                  ative as notificações neste dispositivo
-                </a>
-                .
-              </p>
-              <p>
-                Envios com mais de 5 minutos de atraso geram um aviso. Falhas de
-                conexão são confirmadas antes de notificar.
-              </p>
-              <p>
-                {data.external?.active
-                  ? `Verificação independente confirmada em ${dateTime(data.external.checkedAt)}.`
-                  : 'Verificação independente ainda sem confirmação. O monitor da aplicação continua acompanhando o agendador.'}
-              </p>
-            </div>
-          </div>
+            <span>
+              Atrasos acima de 5 minutos e falhas aparecem no sino do painel.{' '}
+              <a href="/minha-conta#account-push-title">
+                Receber também no celular
+              </a>
+            </span>
+          </p>
           {data.alerts.length > 0 && (
             <div
               className="delivery-center-alerts"
@@ -228,11 +248,7 @@ export function DeliveryCenter({ token }: { token?: string }) {
             </div>
           )}
           <section className="delivery-center-section">
-            <h3>Agenda e pendências de hoje</h3>
-            <p className="delivery-center-caption">
-              Horários de Brasília. Sem destinatários, a regra não gera alerta
-              de atraso.
-            </p>
+            <h3>Regras de hoje</h3>
             {!data.rules.length ? (
               <p>Nenhuma regra cadastrada. Crie uma regra na aba Regras.</p>
             ) : (
@@ -244,7 +260,7 @@ export function DeliveryCenter({ token }: { token?: string }) {
                       <th>Programado</th>
                       <th>Situação</th>
                       <th>Clientes</th>
-                      <th>Ação</th>
+                      {showAction && <th>Ação</th>}
                     </tr>
                   </thead>
                   <tbody>
@@ -272,15 +288,17 @@ export function DeliveryCenter({ token }: { token?: string }) {
                         <td data-label="Clientes">
                           <span>{rule.detail}</span>
                         </td>
-                        <td data-label="Ação">
-                          {rule.recoverable ? (
-                            <Recover rule={rule} token={token} />
-                          ) : rule.uncertain > 0 ? (
-                            <small>Confira no WhatsApp</small>
-                          ) : (
-                            <span>—</span>
-                          )}
-                        </td>
+                        {showAction && (
+                          <td data-label="Ação">
+                            {rule.recoverable ? (
+                              <Recover rule={rule} token={token} />
+                            ) : rule.uncertain > 0 ? (
+                              <small>Confira no WhatsApp</small>
+                            ) : (
+                              <span>—</span>
+                            )}
+                          </td>
+                        )}
                       </tr>
                     ))}
                   </tbody>
@@ -289,74 +307,51 @@ export function DeliveryCenter({ token }: { token?: string }) {
             )}
           </section>
           <section className="delivery-center-section">
-            <h3>Envios realizados e tentativas</h3>
-            <p className="delivery-center-caption">
-              A origem é registrada a partir da atualização da central. Os
-              registros anteriores continuam preservados.
-            </p>
+            <h3>Últimos envios</h3>
             {!data.attempts.length ? (
               <div className="auto-empty-state">
                 <Icon name="message" />
                 <h3>Nenhuma tentativa registrada</h3>
-                <p>
-                  Os próximos envios aparecerão aqui com a origem e os horários.
-                </p>
+                <p>Os próximos envios aparecem aqui.</p>
               </div>
             ) : (
               <div className="delivery-center-table-wrap">
                 <table className="delivery-center-table">
                   <thead>
                     <tr>
-                      <th>Regra e cliente</th>
-                      <th>Origem</th>
-                      <th>Programado</th>
-                      <th>Iniciado</th>
-                      <th>Concluído</th>
+                      <th>Cliente</th>
+                      <th>Enviado em</th>
                       <th>Resultado</th>
                     </tr>
                   </thead>
                   <tbody>
                     {data.attempts.map((attempt) => (
                       <tr key={attempt.id}>
-                        <td data-label="Regra e cliente">
-                          <strong>{attempt.title}</strong>
-                          <small>{attempt.clientName}</small>
-                        </td>
-                        <td data-label="Origem">
-                          <span className="delivery-origin">
+                        <td data-label="Cliente">
+                          <strong>{attempt.clientName}</strong>
+                          <small>
+                            {attempt.title} ·{' '}
                             {attempt.origin === 'manual'
-                              ? 'Manual'
-                              : 'Automático'}
+                              ? 'manual'
+                              : 'automático'}
+                          </small>
+                        </td>
+                        <td data-label="Enviado em">
+                          <span
+                            title={`Programado ${dateTime(attempt.scheduledAt)} · concluído ${dateTime(attempt.finishedAt)}`}
+                          >
+                            {dateTime(attempt.startedAt)}
                           </span>
-                        </td>
-                        <td data-label="Programado">
-                          {dateTime(attempt.scheduledAt)}
-                        </td>
-                        <td data-label="Iniciado">
-                          {dateTime(attempt.startedAt)}
                           {attempt.delayMinutes >= 5 && (
                             <small className="delivery-center-delay">
                               {attempt.delayMinutes} min de atraso
                             </small>
                           )}
                         </td>
-                        <td data-label="Concluído">
-                          {dateTime(attempt.finishedAt)}
-                        </td>
                         <td data-label="Resultado">
                           <span
                             className="delivery-state"
-                            data-state={
-                              attempt.status === 'enviado'
-                                ? deliveryLabels[attempt.deliveryStatus]
-                                  ? 'enviado'
-                                  : 'incerto'
-                                : attempt.status === 'incerto'
-                                  ? 'incerto'
-                                  : attempt.status === 'pendente'
-                                    ? 'enviando'
-                                    : 'falha'
-                            }
+                            data-state={attemptState(attempt)}
                           >
                             {attemptLabel(attempt)}
                           </span>
@@ -370,7 +365,7 @@ export function DeliveryCenter({ token }: { token?: string }) {
             )}
             {(page > 1 || data.history.hasMore) && (
               <nav
-                className="auto-history-pagination"
+                className="auto-history-pagination delivery-center-pagination"
                 aria-label="Páginas da central de envios"
               >
                 <button
@@ -394,8 +389,8 @@ export function DeliveryCenter({ token }: { token?: string }) {
             )}
           </section>
           <p className="delivery-center-caption">
-            Última leitura: {dateTime(data.serverNow)} · Atualização automática
-            a cada minuto enquanto esta aba estiver visível.
+            Atualizado às {dateTime(data.serverNow, true)} · atualiza sozinho a
+            cada minuto.
           </p>
         </>
       )}

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import { PanelNotice } from '../../components/ui/PanelNotice.tsx';
 import { Icon } from '../../components/ui/primitives.tsx';
+import { WhatsAppText } from './WhatsAppText.tsx';
 
 export function DeliveryPreview({
   request,
@@ -15,7 +16,6 @@ export function DeliveryPreview({
 }) {
   const [date, setDate] = useState('');
   const [page, setPage] = useState(1);
-  const [group, setGroup] = useState('elegiveis');
   const [revision, setRevision] = useState(0);
   const [state, setState] = useState<{
     loading: boolean;
@@ -26,7 +26,7 @@ export function DeliveryPreview({
     const controller = new AbortController();
     const body = new URLSearchParams(request);
     body.set('pagina', String(page));
-    body.set('grupo', group);
+    body.set('grupo', 'elegiveis'); // a prévia mostra só quem vai receber
     if (date) body.set('data_referencia', date);
     setState({ loading: true, error: '', data: null });
     fetch('/api/automacao/previa', {
@@ -67,12 +67,9 @@ export function DeliveryPreview({
           });
       });
     return () => controller.abort();
-  }, [request, token, date, page, group, revision]);
+  }, [request, token, date, page, revision]);
   const result = state.data;
-  const chooseGroup = (value: string) => {
-    setGroup(value);
-    setPage(1);
-  };
+
   return (
     <NativeDialog
       title={
@@ -83,19 +80,10 @@ export function DeliveryPreview({
           Prévia dos envios
         </span>
       }
-      width={880}
+      width={600}
       className="delivery-preview-dialog"
       onClose={onClose}
-      footer={
-        <>
-          <span className="delivery-preview-footer-note">
-            <Icon name="shield" /> Somente simulação
-          </span>
-          <button type="button" className="btn btn-muted" onClick={onClose}>
-            Fechar prévia
-          </button>
-        </>
-      }
+      footer={false}
     >
       <div className="modal-body delivery-preview">
         <p className="delivery-preview-intro">
@@ -168,79 +156,23 @@ export function DeliveryPreview({
           ) : (
             result && (
               <>
-                <div className="delivery-preview-section-heading">
-                  <h4>Destinatários</h4>
-                  <span>{result.resumo.total} clientes analisados</span>
-                </div>
                 <div
-                  className="delivery-preview-summary"
-                  role="group"
-                  aria-label="Destinatários da prévia"
+                  className="delivery-preview-section-heading"
+                  title="A seleção considera os filtros da regra na data escolhida, incluindo quem já recebeu a mensagem."
                 >
-                  {[
-                    [
-                      'elegiveis',
-                      'Elegíveis',
-                      'users',
-                      'Clientes que atendem aos filtros',
-                    ],
-                    [
-                      'ignorados',
-                      'Ignorados',
-                      'archive',
-                      'Confira os motivos de exclusão',
-                    ],
-                  ].map(([value, label, icon, caption]) => (
-                    <button
-                      type="button"
-                      key={value}
-                      className="delivery-preview-stat"
-                      data-kind={value}
-                      aria-pressed={group === value}
-                      aria-label={label + ': ' + result.resumo[value]}
-                      onClick={() => chooseGroup(value)}
-                    >
-                      <span className="delivery-preview-stat-top">
-                        <Icon name={icon} />
-                        <span>{label}</span>
-                        <span className="delivery-preview-stat-indicator" />
-                      </span>
-                      <strong>{result.resumo[value]}</strong>
-                      <small>{caption}</small>
-                    </button>
-                  ))}
+                  <strong className="delivery-preview-count">
+                    {result.resumo.elegiveis === 1
+                      ? '1 cliente vai receber'
+                      : `${result.resumo.elegiveis} clientes vão receber`}
+                  </strong>
                 </div>
-                <p className="delivery-preview-hint">
-                  A seleção considera os filtros da regra na data escolhida,
-                  incluindo quem já recebeu a mensagem.
-                </p>
                 {!result.clientes.length ? (
                   <div className="delivery-preview-empty">
                     <span className="delivery-preview-empty-icon">
-                      <Icon
-                        name={group === 'elegiveis' ? 'users' : 'archive'}
-                      />
+                      <Icon name="users" />
                     </span>
-                    <h4>
-                      {group === 'elegiveis'
-                        ? 'Nenhum cliente elegível'
-                        : 'Nenhum cliente ignorado'}
-                    </h4>
-                    <p>
-                      {group === 'elegiveis'
-                        ? 'Nenhum cliente atende aos filtros dessa data.'
-                        : 'Todos os clientes analisados estão elegíveis para esta data.'}
-                    </p>
-                    {group === 'elegiveis' && result.resumo.ignorados > 0 && (
-                      <button
-                        type="button"
-                        className="delivery-preview-empty-action"
-                        onClick={() => chooseGroup('ignorados')}
-                      >
-                        Ver motivos dos {result.resumo.ignorados} ignorados{' '}
-                        <span aria-hidden="true">→</span>
-                      </button>
-                    )}
+                    <h4>Ninguém vai receber</h4>
+                    <p>Nenhum cliente atende aos filtros dessa data.</p>
                   </div>
                 ) : (
                   <div className="delivery-preview-clients">
@@ -248,7 +180,8 @@ export function DeliveryPreview({
                       <details
                         key={client.id}
                         className="delivery-preview-client"
-                        open={index === 0}
+                        name="delivery-preview-client" // abrir um fecha o outro
+                        open={index === 0 && result.clientes.length <= 3}
                       >
                         <summary>
                           <span
@@ -264,21 +197,30 @@ export function DeliveryPreview({
                             <strong>{client.nome}</strong>
                             <small>
                               {client.elegivel
-                                ? 'Conteúdo personalizado'
+                                ? client.mensagens
+                                    .filter((message) => message.cobrancaPix)
+                                    .map(
+                                      (message) =>
+                                        'Cobrança Pix de ' +
+                                        Number(message.valor)
+                                          .toLocaleString('pt-BR', {
+                                            style: 'currency',
+                                            currency: 'BRL',
+                                          })
+                                          .replace(/\s/g, ''),
+                                    )[0] || 'Mensagem personalizada'
                                 : client.motivos[0] ||
                                   'Fora dos critérios da regra'}
                             </small>
                           </span>
-                          <span
-                            className="delivery-preview-client-badge"
-                            data-eligible={client.elegivel}
-                          >
-                            {client.elegivel
-                              ? client.mensagens.length === 1
-                                ? '1 mensagem'
-                                : client.mensagens.length + ' mensagens'
-                              : 'Ignorado'}
-                          </span>
+                          {client.mensagens.length > 1 && (
+                            <span
+                              className="delivery-preview-client-badge"
+                              data-eligible={client.elegivel}
+                            >
+                              {client.mensagens.length} mensagens
+                            </span>
+                          )}
                           <span
                             className="delivery-preview-chevron"
                             aria-hidden="true"
@@ -314,38 +256,53 @@ export function DeliveryPreview({
                               key={index}
                               className="delivery-preview-message"
                             >
-                              <span className="delivery-preview-message-label">
-                                Mensagem {index + 1}
-                              </span>
-                              {message.anexo && (
-                                <p className="muted">
-                                  Anexo do template:{' '}
-                                  {message.anexo === 'audio'
-                                    ? 'áudio'
-                                    : message.anexo === 'video'
-                                      ? 'vídeo'
-                                      : message.anexo === 'image'
-                                        ? 'imagem'
-                                        : message.anexo}
-                                </p>
+                              {client.mensagens.length > 1 && (
+                                <span className="delivery-preview-message-label">
+                                  Mensagem {index + 1}
+                                </span>
                               )}
-                              {message.cobrancaPix && (
-                                <p>
-                                  Cobrança Pix de{' '}
-                                  {Number(message.valor).toLocaleString(
-                                    'pt-BR',
-                                    { style: 'currency', currency: 'BRL' },
+                              <div className="msg-editor-chat delivery-preview-chat">
+                                <div className="msg-editor-bubble">
+                                  {message.anexo && (
+                                    <span className="delivery-preview-attachment">
+                                      <Icon
+                                        name={
+                                          { audio: 'music', video: 'video' }[
+                                            message.anexo
+                                          ] || 'image'
+                                        }
+                                      />
+                                      {{ audio: 'Áudio', video: 'Vídeo' }[
+                                        message.anexo
+                                      ] || 'Imagem'}{' '}
+                                      do template
+                                    </span>
                                   )}
-                                </p>
-                              )}
-                              <pre>
-                                {message.texto ||
-                                  (message.anexo === 'audio'
-                                    ? 'Áudio do template (sem legenda).'
-                                    : message.cobrancaPix
-                                      ? 'Você recebeu uma solicitação de pagamento.'
-                                      : 'Mensagem sem texto.')}
-                              </pre>
+                                  {message.texto ? (
+                                    <WhatsAppText text={message.texto} />
+                                  ) : (
+                                    <span className="muted">
+                                      {message.anexo === 'audio'
+                                        ? 'Áudio sem legenda.'
+                                        : message.cobrancaPix
+                                          ? 'Você recebeu uma solicitação de pagamento.'
+                                          : 'Mensagem sem texto.'}
+                                    </span>
+                                  )}
+                                  <time>{result.horario || '12:00'} ✓✓</time>
+                                  {message.cobrancaPix && (
+                                    <span className="msg-editor-pix-btn">
+                                      <svg
+                                        viewBox="0 0 24 24"
+                                        aria-hidden="true"
+                                      >
+                                        <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z" />
+                                      </svg>
+                                      Copiar código Pix
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
                             </div>
                           ))}
                         </div>
@@ -374,24 +331,6 @@ export function DeliveryPreview({
                     </button>
                   </div>
                 )}
-                <aside
-                  className="delivery-preview-notes"
-                  aria-label="Observações da prévia"
-                >
-                  <Icon name="shield" />
-                  <div>
-                    <strong>Antes do envio</strong>
-                    <ul>
-                      {result.avisos.map((warning) => (
-                        <li key={warning}>{warning}</li>
-                      ))}
-                      <li>
-                        A execução depende da regra ativa, do agendamento e da
-                        conexão com o WhatsApp.
-                      </li>
-                    </ul>
-                  </div>
-                </aside>
               </>
             )
           )}

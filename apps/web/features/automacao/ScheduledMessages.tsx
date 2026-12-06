@@ -424,7 +424,7 @@ export function ScheduledMessages({
 }) {
   const campaigns = data.regras.filter((item) => item.campanha);
   return (
-    <section className="campaigns" aria-label="Envios automáticos">
+    <section className="campaigns" aria-label="Envios agendados">
       {data.agendamentoAtivo === false && (
         <PanelNotice inline error>
           O envio automático está desativado no servidor. Você pode salvar os

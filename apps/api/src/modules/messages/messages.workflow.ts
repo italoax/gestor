@@ -103,16 +103,36 @@ export function createMessagesWorkflow({
         try {
           const userId = input.session.user.id;
           await seedMensagensPadrao(userId);
-          const mensagens = await queryRows(
-            `SELECT id, titulo, descricao, mensagem, media_tipo AS mediaTipo, media_path AS mediaPath FROM mensagens WHERE user_id = :userId ORDER BY titulo ASC`,
-            { userId },
-          );
+          const [mensagens, regras] = await Promise.all([
+            queryRows(
+              `SELECT id, titulo, descricao, mensagem, media_tipo AS mediaTipo, media_path AS mediaPath FROM mensagens WHERE user_id = :userId ORDER BY titulo ASC`,
+              { userId },
+            ),
+            // Regras que usam cada mensagem: avisa antes de apagar uma em uso.
+            queryRows(
+              `SELECT mensagem_id AS mensagemId, titulo FROM cobrancas
+                WHERE user_id = :userId AND mensagem_id IS NOT NULL ORDER BY titulo ASC`,
+              { userId },
+            ).catch(() => []), // contas novas podem ainda não ter a tabela de regras
+            // A confirmação de renovação também usa uma mensagem escolhida.
+            queryRows(
+              `SELECT mensagem_renovacao_id AS mensagemId, 'Renovação automática' AS titulo
+                 FROM users WHERE id = :userId AND mensagem_renovacao_id IS NOT NULL`,
+              { userId },
+            ).catch(() => []),
+          ]).then(([mensagens, regras, renovacao]) => [
+            mensagens,
+            [...regras, ...renovacao],
+          ]);
           reply.render('pages/mensagens', {
             title: 'Mensagens',
             subtitle: 'Templates de mensagem para envio automático e manual',
             mensagens: mensagens.map((item) => ({
               ...item,
               mensagem: normalizeMessageVariables(item.mensagem),
+              usadaEm: regras
+                .filter((regra) => Number(regra.mensagemId) === Number(item.id))
+                .map((regra) => String(regra.titulo)),
             })),
           });
         } catch (error) {

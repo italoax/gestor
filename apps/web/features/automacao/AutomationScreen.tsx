@@ -9,6 +9,7 @@ import { useSearchParams } from 'next/navigation';
 import { CampaignEditor, ScheduledMessages } from './ScheduledMessages.tsx';
 import { DeliveryDetail } from './DeliveryDetail.tsx';
 import { DeliveryCenter } from './DeliveryCenter.tsx';
+import { WhatsAppText } from './WhatsAppText.tsx';
 import { DeliveryPreview } from './DeliveryPreview.tsx';
 
 const triggers = [
@@ -28,6 +29,35 @@ const triggerPresentation = {
   'Fim do teste': ['Teste acabando', 'Lembrete antes do término do teste.'],
 };
 const truthy = (value) => Boolean(Number(value));
+const weekDays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+function ruleDays(list?: string[]) {
+  const days = [...new Set((list || []).map(Number))]
+    .filter((day) => day >= 0 && day <= 6)
+    .sort();
+  if (!days.length || days.length === 7) return 'Todos os dias';
+  if (days.join() === '1,2,3,4,5') return 'Seg a sex';
+  return days.map((day) => weekDays[day]).join(', ');
+}
+// Quando a regra pega o cliente, em linguagem direta.
+function ruleWhen(item) {
+  const amount = Number(item.periodo) || 0;
+  const unit = String(item.tipoPeriodo || 'Dias').toLowerCase();
+  const span = `${amount} ${amount === 1 ? unit.replace(/s$/, '') : unit}`;
+  switch (String(item.tipo || '').toLowerCase()) {
+    case 'vencimento':
+      return `${span} antes do vencimento`;
+    case 'vence hoje':
+      return 'No dia do vencimento';
+    case 'vencidos':
+      return `${span} após o vencimento`;
+    case 'apos cadastro':
+      return `${span} após o cadastro`;
+    case 'fim do teste':
+      return `${span} antes do fim do teste`;
+    default:
+      return triggerLabel(item.tipo);
+  }
+}
 function triggerLabel(type?: string) {
   return (
     triggers.find(
@@ -191,16 +221,22 @@ function RuleEditor({
             <div
               className="auto-period"
               hidden={
-                !['Vencimento', 'Vencidos', 'Apos cadastro', 'Fim do teste'].includes(type)
+                ![
+                  'Vencimento',
+                  'Vencidos',
+                  'Apos cadastro',
+                  'Fim do teste',
+                ].includes(type)
               }
             >
               <span className="auto-label">
-                {type === 'Fim do teste' ? 'Quantos minutos antes do término do teste?'
+                {type === 'Fim do teste'
+                  ? 'Quantos minutos antes do término do teste?'
                   : type === 'Vencimento'
-                  ? 'Quanto tempo antes do vencimento do plano?'
-                  : type === 'Vencidos'
-                    ? 'Quanto tempo após o vencimento do plano?'
-                    : 'Quanto tempo após o cadastro?'}
+                    ? 'Quanto tempo antes do vencimento do plano?'
+                    : type === 'Vencidos'
+                      ? 'Quanto tempo após o vencimento do plano?'
+                      : 'Quanto tempo após o cadastro?'}
               </span>
               <div className="auto-period-row">
                 {input('Período', 'periodo', item?.periodo ?? 3, {
@@ -210,23 +246,31 @@ function RuleEditor({
                 <fieldset className="auto-rule-units">
                   <legend>Unidade</legend>
                   <div className="auto-rule-unit-options">
-                    {type === 'Fim do teste' ? <>
-                      <input type="hidden" name="tipo_periodo" value="Minutos" />
-                      <span>Minutos</span>
-                    </> : ['Dias', 'Minutos'].map((unit) => (
-                      <label className="auto-seg sm" key={unit}>
+                    {type === 'Fim do teste' ? (
+                      <>
                         <input
-                          type="radio"
+                          type="hidden"
                           name="tipo_periodo"
-                          value={unit}
-                          defaultChecked={
-                            unit.toLowerCase() ===
-                            String(item?.tipoPeriodo || 'Dias').toLowerCase()
-                          }
+                          value="Minutos"
                         />
-                        <span>{unit}</span>
-                      </label>
-                    ))}
+                        <span>Minutos</span>
+                      </>
+                    ) : (
+                      ['Dias', 'Minutos'].map((unit) => (
+                        <label className="auto-seg sm" key={unit}>
+                          <input
+                            type="radio"
+                            name="tipo_periodo"
+                            value={unit}
+                            defaultChecked={
+                              unit.toLowerCase() ===
+                              String(item?.tipoPeriodo || 'Dias').toLowerCase()
+                            }
+                          />
+                          <span>{unit}</span>
+                        </label>
+                      ))
+                    )}
                   </div>
                 </fieldset>
               </div>
@@ -291,11 +335,19 @@ function RuleEditor({
             </label>
             <div className="auto-box">
               <div className="auto-box-title">Agendamento</div>
-              {type === 'Fim do teste' ? <p className="muted">O horário é calculado pelo término de cada teste. O lembrete é enviado apenas enquanto o teste estiver em andamento, nos dias selecionados abaixo.</p> : input(
-                'Horário',
-                'hora_envio',
-                String(item?.horaEnvio || '09:00').slice(0, 5),
-                { type: 'time' },
+              {type === 'Fim do teste' ? (
+                <p className="muted">
+                  O horário é calculado pelo término de cada teste. O lembrete é
+                  enviado apenas enquanto o teste estiver em andamento, nos dias
+                  selecionados abaixo.
+                </p>
+              ) : (
+                input(
+                  'Horário',
+                  'hora_envio',
+                  String(item?.horaEnvio || '09:00').slice(0, 5),
+                  { type: 'time' },
+                )
               )}
               {type !== 'Fim do teste' && (
                 <small className="muted">
@@ -572,7 +624,7 @@ export function AutomationScreen({ data }: { data?: any }) {
                   ? 'Regras'
                   : value === 'central'
                     ? 'Central de envios'
-                    : 'Envios automáticos'}
+                    : 'Envios agendados'}
               </button>
             ))}
           </div>
@@ -651,19 +703,26 @@ export function AutomationScreen({ data }: { data?: any }) {
                     </ActionForm>
                   </div>
                   <div className="catalog-card-content">
-                    <div className="catalog-card-context">
-                      {item.descricao &&
-                        item.descricao.trim().toLowerCase() !==
-                          triggerLabel(item.tipo).toLowerCase() && (
-                          <p>{item.descricao}</p>
-                        )}
-                      <p>{triggerLabel(item.tipo)}</p>
-                    </div>
+                    <ul className="auto-rule-facts" aria-label="Quando envia">
+                      <li>
+                        <Icon name="calendar" />
+                        {ruleWhen(item)}
+                      </li>
+                      {item.horaEnvio && (
+                        <li>
+                          <Icon name="clock" />
+                          {String(item.horaEnvio).slice(0, 5)} ·{' '}
+                          {ruleDays(item.diasSemanaLista)}
+                        </li>
+                      )}
+                    </ul>
                     <div className="catalog-message-preview">
                       <span>
-                        {(
-                          item.mensagemTexto || 'Sem template vinculado'
-                        ).replace(/\s+/g, ' ')}
+                        {item.mensagemTexto ? (
+                          <WhatsAppText text={item.mensagemTexto} compact />
+                        ) : (
+                          'Nenhuma mensagem escolhida. Edite a regra para escolher.'
+                        )}
                       </span>
                     </div>
                     {item.envioHoje && (
@@ -683,7 +742,30 @@ export function AutomationScreen({ data }: { data?: any }) {
                       </div>
                     )}
                   </div>
-                  <div className="catalog-card-actions">
+                  <div className="catalog-card-actions auto-card-actions">
+                    <ActionForm
+                      item={item}
+                      token={data.page.csrfToken}
+                      action="delete_regra"
+                      confirm="Deseja apagar esta regra?"
+                    >
+                      <button
+                        className="cli-ico-btn danger"
+                        type="submit"
+                        aria-label={`Apagar ${item.titulo}`}
+                        title="Excluir regra"
+                      >
+                        <Icon name="trash" />
+                      </button>
+                    </ActionForm>
+                    <button
+                      className="cli-ico-btn"
+                      type="button"
+                      aria-label={`Editar ${item.titulo}`}
+                      onClick={() => setEditor({ item })}
+                    >
+                      <Icon name="edit" /> Editar
+                    </button>
                     <button
                       className="cli-ico-btn"
                       type="button"
@@ -698,36 +780,44 @@ export function AutomationScreen({ data }: { data?: any }) {
                       action="dispatch_regra"
                       confirm="Forçar o envio dos pendentes desta regra hoje? Envios confirmados, em andamento ou sem confirmação segura não serão repetidos."
                     >
-                      <button
-                        className="btn btn-muted auto-force-send"
-                        type="submit"
-                        aria-label={`Enviar: ${item.titulo}`}
-                      >
-                        <Icon name="bolt" />
-                        Enviar
-                      </button>
-                    </ActionForm>
-                    <button
-                      className="cli-ico-btn"
-                      type="button"
-                      aria-label={`Editar ${item.titulo}`}
-                      onClick={() => setEditor({ item })}
-                    >
-                      <Icon name="edit" /> Editar
-                    </button>
-                    <ActionForm
-                      item={item}
-                      token={data.page.csrfToken}
-                      action="delete_regra"
-                      confirm="Deseja apagar esta regra?"
-                    >
-                      <button
-                        className="cli-ico-btn danger"
-                        type="submit"
-                        aria-label={`Apagar ${item.titulo}`}
-                      >
-                        <Icon name="trash" /> Excluir
-                      </button>
+                      {(() => {
+                        // Nada a enviar quando todos já receberam hoje.
+                        const blocked = {
+                          enviado: 'Enviado hoje',
+                          enviando: 'Enviando…',
+                          vazio: 'Nada a enviar',
+                        }[item.envioHoje?.estado];
+                        return (
+                          <button
+                            className="btn btn-primary auto-force-send"
+                            type="submit"
+                            disabled={Boolean(blocked)}
+                            title={
+                              {
+                                enviado:
+                                  'Todos os clientes desta regra já receberam hoje.',
+                                enviando:
+                                  'O envio desta regra está em andamento.',
+                                vazio: 'Nenhum cliente atende à regra hoje.',
+                              }[item.envioHoje?.estado]
+                            }
+                            aria-label={
+                              blocked
+                                ? `${item.titulo}: ${blocked}`
+                                : `Enviar: ${item.titulo}`
+                            }
+                          >
+                            <Icon
+                              name={
+                                item.envioHoje?.estado === 'enviado'
+                                  ? 'check'
+                                  : 'bolt'
+                              }
+                            />
+                            {blocked || 'Enviar agora'}
+                          </button>
+                        );
+                      })()}
                     </ActionForm>
                   </div>
                 </article>

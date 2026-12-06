@@ -1,15 +1,7 @@
-export type ThemePreference = 'light' | 'dark' | 'oled' | 'system';
-export type ResolvedTheme = Exclude<ThemePreference, 'system'>;
-export const themeOptions = [
-  { value: 'light', label: 'Claro' },
-  { value: 'dark', label: 'Escuro' },
-  { value: 'oled', label: 'OLED' },
-  { value: 'system', label: 'Acompanhar o sistema' },
-] as const;
+export type Theme = 'light' | 'dark';
 export interface ThemeController {
-  getPreference(): ThemePreference;
-  getResolved(): ResolvedTheme;
-  setPreference(value: unknown): void;
+  get(): Theme;
+  set(value: unknown): void;
   refresh(): void;
 }
 declare global {
@@ -18,111 +10,66 @@ declare global {
   }
 }
 
-export function normalizeThemePreference(value: unknown): ThemePreference {
-  return ['light', 'dark', 'oled', 'system'].includes(String(value))
-    ? (value as ThemePreference)
-    : 'oled';
-}
-export function resolveTheme(
-  preference: ThemePreference,
-  systemDark: boolean,
-): ResolvedTheme {
-  return preference === 'system' ? (systemDark ? 'dark' : 'light') : preference;
+// Só claro e escuro; qualquer outro valor salvo (temas antigos) vira escuro.
+export function normalizeTheme(value: unknown): Theme {
+  return value === 'light' ? 'light' : 'dark';
 }
 
 // Esta função é autocontida: a mesma implementação roda antes da primeira
 // pintura e nos controles posteriores, sem eval nem dependências do framework.
 function bootTheme(
-  parse: typeof normalizeThemePreference,
-  resolve: typeof resolveTheme,
-  browserColors: Record<ResolvedTheme, string>,
+  parse: typeof normalizeTheme,
+  browserColors: Record<Theme, string>,
 ) {
   if (window.gestorTheme) return window.gestorTheme;
   const root = document.documentElement;
   const key = 'gestor-theme';
-  const media =
-    typeof window.matchMedia === 'function'
-      ? window.matchMedia('(prefers-color-scheme: dark)')
-      : null;
-  let preference = parse(null);
+  let theme = parse(null);
   try {
-    preference = parse(localStorage.getItem(key));
+    theme = parse(localStorage.getItem(key));
   } catch {
-    /* Preferência em memória. */
+    /* Tema em memória. */
   }
-  const runtime = {
-    apply() {
-      const theme = resolve(preference, Boolean(media?.matches));
-      root.setAttribute('data-theme', theme);
-      root.setAttribute('data-theme-preference', preference);
-      const path = window.location.pathname;
-      if (path !== '/' && !/^\/(area-cliente|pagar|p)(\/|$)/.test(path)) {
-        document
-          .querySelectorAll('meta[name="theme-color"]')
-          .forEach((meta) =>
-            meta.setAttribute('content', browserColors[theme]),
-          );
-      }
+  function apply() {
+    root.setAttribute('data-theme', theme);
+    const path = window.location.pathname;
+    if (path !== '/' && !/^\/(area-cliente|pagar|p)(\/|$)/.test(path))
       document
-        .querySelectorAll<HTMLSelectElement>('[data-theme-select]')
-        .forEach((select) => {
-          select.value = preference;
-        });
-      document.dispatchEvent(
-        new CustomEvent('gestor:theme-change', {
-          detail: { preference, theme },
-        }),
-      );
-    },
-    systemChanged() {
-      if (preference === 'system') runtime.apply();
-    },
-    selectChanged(event: Event) {
-      const select = event.target as HTMLSelectElement;
-      if (select?.matches('[data-theme-select]'))
-        window.gestorTheme.setPreference(select.value);
-    },
-  };
+        .querySelectorAll('meta[name="theme-color"]')
+        .forEach((meta) => meta.setAttribute('content', browserColors[theme]));
+  }
   window.gestorTheme = {
-    getPreference() {
-      return preference;
+    get() {
+      return theme;
     },
-    getResolved() {
-      return resolve(preference, Boolean(media?.matches));
-    },
-    setPreference(value) {
+    set(value) {
       const next = parse(value);
-      if (preference === next) return;
-      preference = next;
+      if (theme === next) return;
+      theme = next;
       try {
-        localStorage.setItem(key, preference);
+        localStorage.setItem(key, theme);
       } catch {
         /* Não impede a troca. */
       }
-      runtime.apply();
+      apply();
     },
-    refresh: runtime.apply,
+    refresh: apply,
   };
-  if (media?.addEventListener)
-    media.addEventListener('change', runtime.systemChanged);
-  else media?.addListener?.(runtime.systemChanged);
+  // Mantém as abas abertas no mesmo tema.
   window.addEventListener('storage', (event) => {
     if (event.key === key || event.key === null) {
-      preference = parse(event.newValue);
-      runtime.apply();
+      theme = parse(event.newValue);
+      apply();
     }
   });
-  window.addEventListener('pageshow', runtime.apply);
-  document.addEventListener('DOMContentLoaded', runtime.apply, { once: true });
-  document.addEventListener('gestor:navigated', runtime.apply);
-  // Captura a escolha antes da hidratação de controles React no Safari.
-  document.addEventListener('input', runtime.selectChanged, true);
-  document.addEventListener('change', runtime.selectChanged, true);
-  runtime.apply();
+  window.addEventListener('pageshow', apply);
+  document.addEventListener('DOMContentLoaded', apply, { once: true });
+  document.addEventListener('gestor:navigated', apply);
+  apply();
   return window.gestorTheme;
 }
-const browserColors = { light: '#f7f8fa', dark: '#14161b', oled: '#000000' };
+const browserColors = { light: '#f7f8fa', dark: '#14161b' };
 export function installTheme(): ThemeController {
-  return bootTheme(normalizeThemePreference, resolveTheme, browserColors);
+  return bootTheme(normalizeTheme, browserColors);
 }
-export const themeBootstrapSource = `(${bootTheme.toString()})(${normalizeThemePreference.toString()},${resolveTheme.toString()},${JSON.stringify(browserColors)});`;
+export const themeBootstrapSource = `(${bootTheme.toString()})(${normalizeTheme.toString()},${JSON.stringify(browserColors)});`;

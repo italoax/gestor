@@ -81,27 +81,28 @@ function ApkDownloads({ initialFiles = emptyFiles, csrfToken }: {
 
   return (
     <>
-      <div>
-        <button className="btn btn-primary" type="button" aria-haspopup="dialog"
-          onClick={() => { setError(''); setNotice(''); setOpen(true); }}>
-          <Icon name="plus" /> Hospedar APK
-        </button>
-      </div>
       {!open && !removing && !replacing && error && <p className="apk-feedback apk-feedback-error" role="alert">{error}</p>}
       {!open && !removing && !replacing && notice && <p className="apk-feedback" role="status">{notice}</p>}
-      {files.length > 0 && <section className="avisos-paineis apk-library" aria-labelledby="hosted-apks-heading">
-        <div className="ui-catalog-heading">
-          <h2 id="hosted-apks-heading">APKs hospedados <span>{files.length}</span></h2>
-          <p className="muted">Copie o link e envie ao cliente para baixar.</p>
+      <section className="avisos-paineis apk-library" aria-labelledby="hosted-apks-heading">
+        <div className="ui-catalog-heading apk-library-heading">
+          <div>
+            <h2 id="hosted-apks-heading">APKs hospedados <span>{files.length}</span></h2>
+            <p className="muted">Copie o link e envie ao cliente para baixar.</p>
+          </div>
+          <button className="btn btn-primary" type="button" aria-haspopup="dialog"
+            onClick={() => { setError(''); setNotice(''); setOpen(true); }}>
+            <Icon name="plus" /> Hospedar APK
+          </button>
         </div>
-        <ul className="apk-files">
+        {files.length === 0 && <p className="muted apk-library-empty">Nenhum APK hospedado ainda.</p>}
+        {files.length > 0 && <ul className="apk-files">
           {files.map((file) => <ApkDownloadCard key={file.id}
             file={file} origin={origin} copied={copiedId === file.id}
             onCopy={() => void copy(file)}
             onReplace={() => { setError(''); setNotice(''); setReplacing(file); }}
             onRemove={() => { setError(''); setRemoving(file); }} />)}
-        </ul>
-      </section>}
+        </ul>}
+      </section>
       {open && <ApkUploadDialog csrfToken={csrfToken}
         onClose={() => setOpen(false)}
         onUploaded={(file) => {

@@ -1,16 +1,16 @@
-/* Tokens do painel e da autenticação. Site público e portal têm paletas próprias. */
+/* Tokens do painel e da autenticação (tema escuro). Site público e portal têm paletas próprias. */
 :is(.page-app, .login-page) {
   color-scheme: dark;
-  --bg: #000000;
-  --surface: #0a0a0a;
-  --surface-2: #101010;
-  --surface-3: #181818;
-  --input-bg: #000000;
-  --navigation-bg: #000000;
-  --border: #202020;
-  --control-border: #62626b;
-  --text: #f5f5f5;
-  --muted: #a1a1aa;
+  --bg: #14161b;
+  --surface: #1d2027;
+  --surface-2: #262b34;
+  --surface-3: #303744;
+  --input-bg: #181b21;
+  --navigation-bg: #181b21;
+  --border: #3b424f;
+  --control-border: #737f92;
+  --text: #f1f3f8;
+  --muted: #b5bdcb;
   --primary: #cc98eb;
   --primary-strong: #dcb6f3;
   --accent-bright: #dcb6f3;
@@ -31,19 +31,19 @@
   --blue: var(--info);
   --purple: var(--primary);
   --tint: 255, 255, 255;
-  --surf-a: 10, 10, 10;
+  --surf-a: 29, 32, 39;
   --accent-rgb: 204, 152, 235;
   --focus: #cc98eb;
   --chart-1: #cba0ec;
   --chart-2: #ff98a4;
   --chart-3: #6adea4;
   --chart-4: #f3c66c;
-  --chart-grid: #303036;
-  --chart-map-low: #19242d;
+  --chart-grid: #414956;
+  --chart-map-low: #283a4b;
   --chart-map-high: #90bdff;
-  --map-empty: #17171c;
+  --map-empty: #333b48;
   --shadow: 0 8px 24px rgb(0 0 0 / 16%);
-  --shadow-sm: none;
+  --shadow-sm: 0 2px 8px rgb(0 0 0 / 10%);
   --radius-card: 14px;
   --radius-control: 10px;
   --radius-dialog: 18px;
@@ -61,23 +61,6 @@
   accent-color: var(--button-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-}
-:root[data-theme='dark'] :is(.page-app, .login-page) {
-  --bg: #14161b;
-  --surface: #1d2027;
-  --surface-2: #262b34;
-  --surface-3: #303744;
-  --input-bg: #181b21;
-  --navigation-bg: #181b21;
-  --border: #3b424f;
-  --control-border: #737f92;
-  --text: #f1f3f8;
-  --muted: #b5bdcb;
-  --surf-a: 29, 32, 39;
-  --chart-grid: #414956;
-  --chart-map-low: #283a4b;
-  --map-empty: #333b48;
-  --shadow-sm: 0 2px 8px rgb(0 0 0 / 10%);
 }
 :root[data-theme='light'] :is(.page-app, .login-page) {
   color-scheme: light;
@@ -501,7 +484,7 @@
   stroke: var(--chart-grid);
 }
 
-/* Seletor nativo: teclado, VoiceOver e o seletor de opções do iPhone. */
+/* Botão de tema no cabeçalho. */
 .theme-selector {
   position: relative;
   display: inline-flex;
@@ -513,23 +496,14 @@
   flex: 0 0 44px;
   border: 1px solid var(--border);
   border-radius: var(--radius-control, 10px);
+  padding: 0;
   background: var(--surface-2);
   color: var(--text);
+  font: inherit;
   cursor: pointer;
-}
-.theme-selector > select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-  font-size: 16px;
-}
-.theme-selector:focus-within {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
 }
 .theme-selector .ui-icon {
   width: 20px;
@@ -715,4 +689,12 @@
     --topbar-btn: 40px;
     gap: 4px;
   }
+}
+/* Botão de tema: um clique alterna claro/escuro. */
+.theme-selector:hover {
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+}
+.theme-selector:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
 }

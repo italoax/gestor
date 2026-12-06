@@ -173,14 +173,6 @@ function CatalogEditor({
         <h3 id="catalog-editor-title">
           {`${item ? 'Editar' : 'Novo'} ${compact ? config.singular : config.label}`}
         </h3>
-        <button
-          type="button"
-          className="modal-close"
-          aria-label="Fechar"
-          onClick={onClose}
-        >
-          ×
-        </button>
       </div>
       <form
         method="post"
@@ -223,47 +215,56 @@ function CatalogEditor({
                 value={item?.observacao ?? ''}
               />
               <label className="field">
-                <span>Unidade *</span>
-                <select
-                  className="input"
-                  name="tipo"
-                  value={tipo}
-                  onChange={(event) =>
-                    setTipo((event.target as HTMLSelectElement).value)
-                  }
-                >
-                  <option>Dias</option>
-                  <option>Meses</option>
-                </select>
+                <span>Duração *</span>
+                <span className="input-combo">
+                  <input
+                    className="input"
+                    type="number"
+                    name="periodo"
+                    min="1"
+                    max="2147483647"
+                    step="1"
+                    inputMode="numeric"
+                    required
+                    value={periodo}
+                    onChange={(event) =>
+                      setPeriodo((event.target as HTMLInputElement).value)
+                    }
+                  />
+                  <select
+                    className="input"
+                    name="tipo"
+                    aria-label="Unidade"
+                    value={tipo}
+                    onChange={(event) =>
+                      setTipo((event.target as HTMLSelectElement).value)
+                    }
+                  >
+                    <option value="Dias">
+                      {Number(periodo) === 1 ? 'dia' : 'dias'}
+                    </option>
+                    <option value="Meses">
+                      {Number(periodo) === 1 ? 'mês' : 'meses'}
+                    </option>
+                  </select>
+                </span>
               </label>
               <label className="field">
-                <span>Duração *</span>
-                <input
-                  className="input"
-                  type="number"
-                  name="periodo"
-                  min="1"
-                  max="2147483647"
-                  step="1"
-                  required
-                  value={periodo}
-                  onChange={(event) =>
-                    setPeriodo((event.target as HTMLInputElement).value)
-                  }
-                />
-              </label>
-              <label className="field full">
-                <span>Créditos *</span>
-                <input
-                  className="input"
-                  type="number"
-                  name="creditos"
-                  min="0"
-                  max="9999999999.99"
-                  step="0.01"
-                  required
-                  defaultValue={item?.creditos ?? 1}
-                />
+                <span>Créditos por renovação *</span>
+                <span className="input-affix">
+                  <input
+                    className="input"
+                    type="number"
+                    name="creditos"
+                    min="0"
+                    max="2147483647"
+                    step="1"
+                    inputMode="numeric"
+                    required
+                    defaultValue={Math.trunc(Number(item?.creditos ?? 1))}
+                  />
+                  <small>créditos</small>
+                </span>
               </label>
               <label className="switch-field full">
                 <span>Ativado</span>
@@ -285,16 +286,7 @@ function CatalogEditor({
                 value={item?.identificador || ''}
               />
               <input type="hidden" name="sessao" value="Não definido" />
-              {field('Saldo de créditos', 'creditos', item?.creditos ?? 0, {
-                type: 'number',
-                step: '0.01',
-              })}
-              {field(
-                'Custo por crédito (R$)',
-                'valor_cred',
-                item?.valorCred ?? 2,
-                { type: 'number', step: '0.01' },
-              )}
+              <ServerCredits item={item} />
             </>
           )}
           {catalog === 'aplicativos' &&
@@ -312,7 +304,12 @@ function CatalogEditor({
               </span>
               <textarea
                 className="input"
-                rows={compact ? 2 : undefined}
+                rows={compact ? 2 : 3}
+                placeholder={
+                  catalog === 'servidores'
+                    ? 'Ex.: painel, contato do revendedor…'
+                    : undefined
+                }
                 name={
                   catalog === 'planos'
                     ? 'observacao'
@@ -345,6 +342,61 @@ function CatalogEditor({
         </button>
       </div>
     </dialog>
+  );
+}
+
+// Saldo e custo com unidade dentro do campo e o total em reais logo abaixo.
+function ServerCredits({ item }: { item?: any }) {
+  const [credits, setCredits] = useState(
+    String(Math.trunc(Number(item?.creditos ?? 0))),
+  );
+  const [cost, setCost] = useState(Number(item?.valorCred ?? 2).toFixed(2));
+  const total = Math.max(0, Number(credits) || 0) * (Number(cost) || 0);
+  const low = (Number(credits) || 0) <= 3;
+  return (
+    <>
+      <label className="field">
+        <span>Saldo de créditos</span>
+        <span className="input-affix">
+          <input
+            className="input"
+            name="creditos"
+            type="number"
+            step="1"
+            min="0"
+            inputMode="numeric"
+            value={credits}
+            onChange={(event) =>
+              setCredits((event.target as HTMLInputElement).value)
+            }
+          />
+          <small>créditos</small>
+        </span>
+      </label>
+      <label className="field">
+        <span>Custo por crédito</span>
+        <span className="input-affix has-prefix">
+          <small>R$</small>
+          <input
+            className="input"
+            name="valor_cred"
+            type="number"
+            step="0.01"
+            min="0"
+            inputMode="decimal"
+            value={cost}
+            onChange={(event) =>
+              setCost((event.target as HTMLInputElement).value)
+            }
+          />
+        </span>
+      </label>
+      <p className={`server-credit-total full${low ? ' is-low' : ''}`}>
+        <span>Saldo em reais</span>
+        <strong>{money(total).replace(/\s/g, '')}</strong>
+        {low && <em>Saldo baixo</em>}
+      </p>
+    </>
   );
 }
 

@@ -7,6 +7,7 @@ import {
   useState,
 } from 'react';
 import Link from 'next/link';
+import { publicAssetUrl } from '../../lib/publicAssets.ts';
 import { Icon, CsrfInput } from '../ui/primitives.tsx';
 import { PanelInteractions } from './PanelInteractions.tsx';
 import { panelShellData } from '../../lib/panelData.ts';
@@ -133,7 +134,7 @@ function PanelFrame({
             }}
           >
             <img
-              src="/assets/images/ixlogo.png"
+              src={publicAssetUrl('/assets/images/ixlogo.png')}
               alt="Gestor IXTV"
               width="243"
               height="243"

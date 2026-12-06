@@ -60,7 +60,7 @@ export class ServersService {
         testesTotal: toNumber(body.testes_total),
         testesAtivos: toNumber(body.testes_ativos),
         testesInativos: toNumber(body.testes_inativos),
-        creditos: toNumber(body.creditos),
+        creditos: Math.trunc(toNumber(body.creditos)), // créditos são sempre inteiros
         valorCred: toNumber(body.valor_cred),
         sessao: String(body.sessao ?? 'Não definido'),
         identificador: toNullableString(body.identificador),

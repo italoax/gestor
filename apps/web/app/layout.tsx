@@ -13,14 +13,17 @@ export const metadata = {
     title: 'Gestor IXTV',
     statusBarStyle: 'black-translucent',
   },
-  icons: { icon: '/favicon.svg', apple: '/apple-touch-icon.png' },
+  icons: {
+    icon: publicAssetUrl('/favicon.svg'),
+    apple: publicAssetUrl('/apple-touch-icon.png'),
+  },
 };
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  // Igual ao fundo do tema padrão (OLED); o tema escolhido ajusta depois.
-  themeColor: '#000000',
+  // Igual ao fundo do tema padrão (escuro); o tema escolhido ajusta depois.
+  themeColor: '#14161b',
 };
 
 export default async function RootLayout({

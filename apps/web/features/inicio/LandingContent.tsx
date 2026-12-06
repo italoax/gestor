@@ -1,3 +1,4 @@
+import { publicAssetUrl } from '../../lib/publicAssets.ts';
 import { PlanFinder } from './PlanFinder.tsx';
 import { SiteFooter } from './SiteFooter.tsx';
 import { TermsAcceptance } from './TermsAcceptance.tsx';
@@ -29,7 +30,7 @@ export function LandingContent({ data }: { data?: any }) {
         <a className={'brand'} href={'/'} aria-label={'ixstreaming, início'}>
           <span className={'brand-image'}>
             <img
-              src={'/assets/images/ixlogo.png'}
+              src={publicAssetUrl('/assets/images/ixlogo.png')}
               alt={'ixstreaming'}
               width={'1280'}
               height={'1280'}
