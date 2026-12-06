@@ -7,6 +7,7 @@ import { postarStatus } from '../whatsapp/whatsapp.ts';
 import { notificar } from '../notifications/notificacoes.ts';
 import { removerStatusExpirados } from './statusRetention.ts';
 import { removerStatusNoHorario } from './statusRemoval.ts';
+import { withSchedulerLock } from '../automation/schedulerLock.ts';
 let timer = null;
 let rodando = false;
 let stopping = false;
@@ -35,18 +36,30 @@ export async function executarAgendados() {
   if (!automationsEnabled(env) || stopping) return { skipped: true };
   if (rodando) return { skipped: true };
   rodando = true;
-  const remocoesTentadas = new Set<number>();
   try {
-    await removerStatusExpirados();
-    await removerStatusNoHorario(remocoesTentadas);
-    for (const [session, until] of sessionCooldowns) {
-      if (until <= Date.now()) sessionCooldowns.delete(session);
-    }
+    const locked = await withSchedulerLock('whatsapp-status', () =>
+      executarAgendadosInterno(),
+    );
+    return locked.acquired
+      ? locked.value
+      : { skipped: true, reason: 'already-running' };
+  } finally {
+    rodando = false;
+  }
+}
+
+async function executarAgendadosInterno() {
+  const remocoesTentadas = new Set<number>();
+  await removerStatusExpirados();
+  await removerStatusNoHorario(remocoesTentadas);
+  for (const [session, until] of sessionCooldowns) {
+    if (until <= Date.now()) sessionCooldowns.delete(session);
+  }
     // As datas são gravadas em UTC; a comparação independe do fuso do MySQL.
     // Pega todos os agendados vencidos. Faz JOIN pra trazer
     // a sessão WhatsApp principal do dono junto, evitando 2 queries por linha.
-    const due =
-      await queryRows(`SELECT s.id, s.user_id AS userId, s.tipo, s.texto, s.cor_fundo AS corFundo, s.fonte,
+  const due =
+    await queryRows(`SELECT s.id, s.user_id AS userId, s.tipo, s.texto, s.cor_fundo AS corFundo, s.fonte,
               s.media_data AS mediaData, s.media_url AS mediaUrl, s.legenda,
               (SELECT sessao FROM whatsapp_devices
                 WHERE user_id = s.user_id
@@ -55,8 +68,8 @@ export async function executarAgendados() {
         WHERE s.status = 'agendado' AND s.agendado_para <= UTC_TIMESTAMP()
         ORDER BY s.agendado_para ASC, s.id ASC
         LIMIT 20`);
-    let postados = 0;
-    for (let row of due) {
+  let postados = 0;
+  for (let row of due) {
       if (stopping) break;
       const waitMs = (sessionCooldowns.get(row.sessao) ?? 0) - Date.now();
       if (waitMs > 0) await sleep(waitMs);
@@ -199,10 +212,7 @@ export async function executarAgendados() {
         sessionCooldowns.set(row.sessao, Date.now() + STATUS_INTERVAL_MS);
       }
       await removerStatusNoHorario(remocoesTentadas);
-    }
-    await removerStatusNoHorario(remocoesTentadas);
-    return { postados };
-  } finally {
-    rodando = false;
   }
+  await removerStatusNoHorario(remocoesTentadas);
+  return { postados };
 }

@@ -23,6 +23,7 @@
     "monitor:deliveries": "node --import tsx scripts/monitor/check-deliveries.mts",
     "start:backend": "node dist/runtime/scripts/runtime/start-backend.mjs",
     "start:worker": "node dist/runtime/scripts/runtime/start-worker.mjs",
+    "automation:run-once": "node dist/runtime/scripts/automation/run-scheduled.mjs",
     "build:frontend": "npm run build:css && next build apps/web --webpack",
     "build:css": "node --import tsx scripts/build/build-styles.mts",
     "build:backend": "node --import tsx scripts/build/build-backend.mts",

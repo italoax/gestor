@@ -35,6 +35,7 @@ import {
 } from './cobrancaDestinatarios.ts';
 import { getPixConfig } from '../payments/pixConfig.ts';
 import { createLogger } from '../../lib/logger.ts';
+import { withSchedulerLock } from './schedulerLock.ts';
 import {
   lerCampanha,
   campanhaExpirada,
@@ -152,7 +153,14 @@ export async function executarCobrancasAutomaticas() {
   rodando = true;
   observer?.checking();
   try {
-    const result = await executarCobrancasAutomaticasInterno();
+    const locked = await withSchedulerLock('cobrancas', () =>
+      executarCobrancasAutomaticasInterno(),
+    );
+    if (!locked.acquired) {
+      observer?.idle();
+      return { skipped: true, reason: 'already-running' };
+    }
+    const result = locked.value!;
     observer?.idle();
     return result;
   } catch (error) {
@@ -162,6 +170,23 @@ export async function executarCobrancasAutomaticas() {
     rodando = false;
   }
 }
+
+export async function executarCobrancasAutomaticasUmaVez(
+  monitor?: SchedulerObserver,
+  deliveryTracker?: DeliveryTracker,
+) {
+  const previousObserver = observer;
+  const previousTracker = tracker;
+  observer = monitor;
+  tracker = deliveryTracker;
+  try {
+    return await executarCobrancasAutomaticas();
+  } finally {
+    observer = previousObserver;
+    tracker = previousTracker;
+  }
+}
+
 async function executarCobrancasAutomaticasInterno() {
   await ensureCobrancasEnviosTable();
   const now = new Date();
