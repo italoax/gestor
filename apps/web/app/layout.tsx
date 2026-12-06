@@ -19,7 +19,8 @@ export const viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#6366f1',
+  // Igual ao fundo do tema padrão (OLED); o tema escolhido ajusta depois.
+  themeColor: '#000000',
 };
 
 export default async function RootLayout({

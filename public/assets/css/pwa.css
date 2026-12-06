@@ -35,3 +35,15 @@
   grid-column: 4;
   grid-row: 1;
 }
+
+/* O Safari do iPhone amplia a tela ao focar um campo com fonte menor que
+   16px, e no app instalado não há como desfazer o zoom. Só vale no iOS. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not(
+      [type='color']
+    ),
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
+}
