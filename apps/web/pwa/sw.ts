@@ -67,6 +67,9 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  // Downloads (Content-Disposition: attachment) falham no Safari/iOS quando
+  // passam por respondWith: deixa o navegador buscá-los direto.
+  if (/^\/(a|downloads)\//.test(url.pathname)) return;
   if (url.pathname === '/assets/js/offline.js') {
     event.respondWith(
       caches

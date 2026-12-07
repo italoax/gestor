@@ -4,6 +4,11 @@ import { MAX_APK_BYTES, type ApkDownload } from '../../../../shared/apkDownloads
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import { formatApkSize } from './apkFormat.ts';
 
+function isAppleMobile() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
 export function ApkUploadDialog({ csrfToken, replacing, onClose, onUploaded }: {
   csrfToken: string;
   /** APK já hospedado: o arquivo é trocado e o link continua o mesmo. */
@@ -119,7 +124,14 @@ export function ApkUploadDialog({ csrfToken, replacing, onClose, onUploaded }: {
               <input ref={fileInput} type="file" name="apk_file" hidden
                 accept=".apk,application/vnd.android.package-archive" aria-label="Selecionar arquivo APK"
                 onChange={(event) => { selectFile(event.target.files?.[0] || null); event.target.value = ''; }} />
-              <button className="apk-file-picker" type="button" onClick={() => fileInput.current?.click()}
+              <button className="apk-file-picker" type="button" onClick={() => {
+                const input = fileInput.current;
+                if (!input) return;
+                // O iOS não conhece o tipo .apk e deixa o arquivo cinza no seletor
+                // quando há filtro; a extensão é conferida em selectFile.
+                if (isAppleMobile()) input.removeAttribute('accept');
+                input.click();
+              }}
                 aria-describedby={`${uploadFormId}-file-help`}>
                 <span className="apk-picker-icon"><Icon name={selectedFile ? 'file' : 'package'} /></span>
                 <span className="apk-picker-copy">

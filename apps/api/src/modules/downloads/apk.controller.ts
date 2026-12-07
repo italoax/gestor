@@ -61,7 +61,10 @@ export class ApkDownloadController {
       'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow' });
     try {
       const file = await this.service.apks.download(String(request.params.token));
-      response.type(file.contentType);
+      // iOS não reconhece o tipo Android e pode recusar o download; como
+      // arquivo genérico o Safari salva em Arquivos normalmente.
+      const appleMobile = /iPad|iPhone|iPod/.test(String(request.headers['user-agent'] || ''));
+      response.type(appleMobile ? 'application/octet-stream' : file.contentType);
       return response.download(file.filePath, file.fileName, { dotfiles: 'allow' }, (error) => {
         if (error && !response.headersSent && !response.destroyed)
           response.status(404).type('text/plain').send('Este download não está disponível.');
