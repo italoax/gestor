@@ -49,7 +49,7 @@ export function initMobileSidebar(shell: HTMLElement | null, signal: AbortSignal
     opener = button;
     setOpen(!open, true);
   }, { signal }));
-  shell.querySelectorAll('[data-sidebar-close], [data-sidebar-backdrop]').forEach((button) =>
+  shell.querySelectorAll('[data-sidebar-backdrop]').forEach((button) =>
     button.addEventListener('click', () => setOpen(false, true), { signal }));
   document.addEventListener('keydown', (event) => {
     if (!open) return;

@@ -3,6 +3,7 @@ import { initPasswordField } from './password-field.ts';
 import { initModals } from './modals.ts';
 import { initPhoneFields } from './phone-fields.ts';
 import { initDateFields } from './date-fields.ts';
+import { initFieldValidation } from './field-validation.ts';
 import { initClientAccess } from '../../features/clientes/clientAccess.ts';
 import { initWhatsappMessages } from '../../features/clientes/clientMessages.ts';
 import { initPanelShell } from './panel-shell.ts';
@@ -73,6 +74,7 @@ function initPanelPage() {
   const phone = initPhoneFields({ on });
 
   const { setDateInputValue } = initDateFields({ setIconLabel, on });
+  initFieldValidation({ on });
 
   on(document, 'click', (event) => {
     const btn = (event.target as HTMLElement).closest(

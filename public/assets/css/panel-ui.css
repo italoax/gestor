@@ -1520,22 +1520,8 @@ html[data-theme='light'] .page-app .page-transacoes {
   scrollbar-color: var(--border) transparent;
 }
 .sidebar-group { display: grid; gap: 4px; }
-.sidebar-mobile-close { display: none; }
 @media (max-width: 900px) {
   .page-app .app-shell:not(.sidebar-open) > .sidebar { visibility: hidden; }
-  .page-app .sidebar-mobile-close {
-    display: block;
-    flex-shrink: 0;
-    min-height: 44px;
-    margin: 12px 12px 0;
-    padding: 8px 14px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    cursor: pointer;
-  }
 }
 .sidebar-group + .sidebar-group { margin-top: 12px; }
 .sidebar-group-label { padding: 6px 14px; color: var(--muted); font-size: 12px; font-weight: 600; }

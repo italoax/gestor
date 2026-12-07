@@ -217,30 +217,6 @@
   background: var(--primary);
   border-radius: 10px;
 }
-.client-form-error-summary {
-  padding: 14px 16px;
-  margin-bottom: 16px;
-  border: 1px solid color-mix(in srgb, var(--danger) 32%, transparent);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--danger) 3%, var(--surface));
-  font-size: 13px;
-}
-.client-form-error-summary ul {
-  display: grid;
-  gap: 8px;
-  margin: 10px 0 0;
-  padding-left: 18px;
-}
-.client-form-error-summary button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  text-align: left;
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
-}
 .page-app .client-editor .modal-footer {
   flex-wrap: wrap;
   gap: 8px;

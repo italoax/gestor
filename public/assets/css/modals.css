@@ -140,26 +140,6 @@ html:has(dialog:is(.react-dialog, .react-catalog-dialog)[open]) {
   margin-top: 24px;
   padding-top: 24px;
 }
-.page-app .automation-rule-dialog .auto-rule-section-title {
-  margin: 0;
-  color: var(--text);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-}
-.page-app .automation-rule-dialog .auto-rule-section-title > span {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--primary);
-  background: var(--surface-2);
-  font-size: 11px;
-  font-weight: 600;
-}
 .page-app .automation-rule-dialog :is(.auto-rule-triggers, .auto-rule-units) {
   min-width: 0;
   margin: 0;
@@ -1426,4 +1406,144 @@ dialog:is(.react-catalog-dialog, .react-dialog)[open] {
     overflow: visible !important;
     max-height: none !important;
   }
+}
+
+/* Abas dentro de diálogos longos (DialogTabs): a barra fica fixa entre o
+   cabeçalho e o conteúdo, e só o painel da aba ativa aparece. */
+.page-app dialog.react-dialog > .dialog-tabs {
+  position: static;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 8px 16px;
+  overflow: visible;
+}
+.page-app dialog.react-dialog > .dialog-tabs .tab-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.page-app dialog.react-dialog > .dialog-tabs .tab-btn > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.page-app dialog.react-dialog > .dialog-tabs .ui-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+.page-app dialog.react-dialog > .dialog-tabs .dialog-tab-badge {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 5px;
+  border-radius: 999px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--primary) 22%, var(--surface));
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+[data-dialog-panel][hidden] {
+  display: none !important;
+}
+/* Cada aba mostra uma seção só: sem divisórias nem caixas entre seções. */
+.page-app dialog.react-dialog [data-dialog-panel] {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border-top: 0 !important;
+}
+.page-app .trial-create-section[data-dialog-panel] {
+  padding: 0;
+  border: 0;
+}
+.page-app .status-schedule-panel,
+.page-app .status-content-panel {
+  display: grid;
+  gap: 14px;
+}
+@media (max-width: 480px) {
+  .page-app dialog.react-dialog > .dialog-tabs {
+    padding: 8px 12px;
+  }
+  .page-app dialog.react-dialog > .dialog-tabs .tab-btn {
+    flex-direction: column;
+    gap: 2px;
+    min-height: 48px;
+    padding: 6px 4px;
+    font-size: 12px;
+  }
+  .page-app dialog.react-dialog > .dialog-tabs .tab-btn {
+    position: relative;
+  }
+  .page-app dialog.react-dialog > .dialog-tabs .dialog-tab-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    min-width: 18px;
+    height: 18px;
+    font-size: 10px;
+  }
+}
+
+/* Avisos de validação gerados no navegador (field-validation.ts): ficam logo
+   abaixo do campo, quebram linha em vez de estourar o modal e alinham o "!"
+   com a primeira linha do texto. */
+:is(.modal-overlay, dialog.react-dialog, dialog.react-catalog-dialog)
+  .field-error[data-field-message]:not(:empty) {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  color: var(--modal-error-color);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  animation: field-error-in 0.16s ease-out;
+}
+:is(.modal-overlay, dialog.react-dialog, dialog.react-catalog-dialog)
+  .field-error[data-field-message]:not(:empty)::before {
+  flex: 0 0 auto;
+  margin: 2px 0 0;
+}
+@keyframes field-error-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.modal-overlay, dialog.react-dialog, dialog.react-catalog-dialog)
+    .field-error[data-field-message] {
+    animation: none;
+  }
+}
+:is(.modal-overlay, dialog.react-dialog, dialog.react-catalog-dialog)
+  .has-field-error
+  > span:first-child {
+  color: var(--modal-error-color);
+}
+.page-app .trial-password-field:has([aria-invalid='true']) > .input {
+  border-color: var(--modal-error-border);
+}
+.page-app dialog.react-dialog > .dialog-tabs .dialog-tab-badge.is-error {
+  color: #fff;
+  background: var(--modal-error-border);
+}
+.page-app dialog.react-dialog > .dialog-tabs .tab-btn:has(.is-error):not(.active) {
+  color: var(--modal-error-color);
 }

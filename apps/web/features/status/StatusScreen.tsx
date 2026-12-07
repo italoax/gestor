@@ -10,6 +10,15 @@ import {
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
 import { useRouter } from 'next/navigation';
 import { postPanelAction } from '../../lib/panelAction.ts';
+import {
+  DialogTabList,
+  useDialogTabs,
+} from '../../components/ui/DialogTabs.tsx';
+
+const statusTabs = [
+  { id: 'conteudo', label: 'Conteúdo', icon: 'image' },
+  { id: 'agenda', label: 'Agendamento', icon: 'calendar' },
+];
 
 const colors = [
   ['#075E54', 'Verde escuro'],
@@ -101,6 +110,12 @@ function StatusEditor({
   const controller = useRef(null);
   const fileInput = useRef(null);
   const [minimum] = useState(() => localInput(new Date(Date.now() + 60000)));
+  const tabs = useDialogTabs(statusTabs);
+  // Mostra o erro na aba do campo que precisa de correção.
+  function fail(message: string, tab: string) {
+    setError(message);
+    tabs.setActive(tab);
+  }
   useEffect(() => {
     const file = files[type];
     if (!file) {
@@ -137,11 +152,11 @@ function StatusEditor({
       !Number.isFinite(selectedDate.getTime()) ||
       selectedDate.getTime() <= Date.now()
     ) {
-      setError('Escolha uma data e hora futuras.');
+      fail('Escolha uma data e hora futuras.', 'agenda');
       return;
     }
     if (type === 'text' && !text.trim()) {
-      setError('Digite o texto do status.');
+      fail('Digite o texto do status.', 'conteudo');
       return;
     }
     const endValue = String(payload.get('remover_em') || '');
@@ -152,8 +167,9 @@ function StatusEditor({
         end <= selectedDate ||
         end.getTime() - selectedDate.getTime() > 86400000
       ) {
-        setError(
+        fail(
           'O término deve ser depois da publicação e dentro de 24 horas.',
+          'agenda',
         );
         return;
       }
@@ -161,7 +177,7 @@ function StatusEditor({
     }
     const file = files[type];
     if (type !== 'text' && !file && item?.tipo !== type) {
-      setError('Anexe o arquivo de mídia.');
+      fail('Anexe o arquivo de mídia.', 'conteudo');
       return;
     }
     if (type !== 'text' && file) payload.set('media_file', file, file.name);
@@ -220,12 +236,14 @@ function StatusEditor({
         </>
       }
     >
+      <DialogTabList state={tabs} label="Etapas da publicação" />
       <form
         method="post"
         action="/status"
         encType="multipart/form-data"
         id="react-status-form"
         className="modal-body"
+        ref={tabs.formRef}
         onSubmit={submit}
         onPaste={(event) => {
           const file = Array.from(event.clipboardData?.items || [])
@@ -234,6 +252,7 @@ function StatusEditor({
           if (file) {
             event.preventDefault();
             setType('image');
+            tabs.setActive('conteudo');
             selectFile(file, 'image');
           }
         }}
@@ -255,175 +274,182 @@ function StatusEditor({
             onClose={() => setError('')}
           />
         )}
-        <div className="status-tabs">
-          {[
-            ['text', 'Texto'],
-            ['image', 'Imagem'],
-            ['video', 'Vídeo'],
-          ].map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              className={`status-tab ${type === value ? 'active' : ''}`}
-              aria-pressed={type === value}
-              disabled={busy}
-              onClick={() => setType(value)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <div className="status-modal-grid">
-          <div className="status-modal-form">
-            {type === 'text' ? (
-              <>
-                <label className="field full">
-                  <span>Texto *</span>
-                  <textarea
-                    className="input"
-                    name="texto"
-                    maxLength={700}
-                    rows={4}
-                    value={text}
-                    required
-                    onChange={(event) =>
-                      setText((event.target as HTMLTextAreaElement).value)
-                    }
-                  />
-                  <small className="muted status-counter">
-                    {text.length} / 700
-                  </small>
-                </label>
-                <div className="status-colors">
-                  {colors.map(([hex, label]) => (
-                    <label className="status-color" key={hex}>
-                      <input
-                        type="radio"
-                        name="cor_fundo"
-                        value={hex}
-                        checked={color === hex}
-                        onChange={() => setColor(hex)}
-                        aria-label={label}
-                      />
-                      <span style={{ backgroundColor: hex }} title={label} />
-                    </label>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <>
-                <label className="status-drop">
-                  <input
-                    ref={fileInput}
-                    key={type}
-                    type="file"
-                    className="status-file-input"
-                    accept={`${type}/*`}
-                    onChange={(event) =>
-                      selectFile(
-                        (event.target as HTMLInputElement).files[0],
-                        type,
-                      )
-                    }
-                  />
-                  <span className="status-drop-ico">
-                    <Icon name={type === 'image' ? 'image' : 'monitor'} />
-                  </span>
-                  <strong>
-                    {files[type]?.name ||
-                      (item?.tipo === type
-                        ? type === 'image'
-                          ? 'Trocar imagem'
-                          : 'Trocar vídeo'
-                        : type === 'image'
-                          ? 'Selecionar imagem'
-                          : 'Selecionar vídeo')}
-                  </strong>
-                </label>
-                <label className="field full">
-                  <span>Legenda</span>
-                  <textarea
-                    className="input"
-                    name="legenda"
-                    maxLength={500}
-                    defaultValue={item?.legenda || ''}
-                    rows={3}
-                  />
-                </label>
-              </>
-            )}
-            <label className="field full">
-              <span>Publicar em *</span>
-              <input
-                className="input"
-                type="datetime-local"
-                name="agendado_para"
-                required
-                min={minimum}
-                value={startsAt}
-                onChange={(event) => setStartsAt(event.target.value)}
-              />
-            </label>
-            <label className="field full">
-              <span>Remover em (opcional)</span>
-              <input
-                className="input"
-                type="datetime-local"
-                name="remover_em"
-                min={startsAt || minimum}
-                defaultValue={
-                  item?.removerEm ? localInput(utcDate(item.removerEm)) : ''
-                }
-              />
-            </label>
+        <div className="status-content-panel" {...tabs.panel('conteudo')}>
+          <div className="status-tabs">
+            {[
+              ['text', 'Texto'],
+              ['image', 'Imagem'],
+              ['video', 'Vídeo'],
+            ].map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                className={`status-tab ${type === value ? 'active' : ''}`}
+                aria-pressed={type === value}
+                disabled={busy}
+                onClick={() => setType(value)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
-          <details className="status-modal-preview">
-            <summary>Prévia</summary>
-            <div className="status-preview-content">
+          <div className="status-modal-grid">
+            <div className="status-modal-form">
               {type === 'text' ? (
-                <div
-                  className="status-preview"
-                  style={{
-                    backgroundColor: color,
-                    color:
-                      color === '#FFFFFF' || color === '#25D366'
-                        ? '#111'
-                        : '#fff',
-                  }}
-                >
-                  <div
-                    className="status-preview-text"
-                    style={{ color: color === '#FFFFFF' ? '#111' : '#fff' }}
-                  >
-                    {text || 'Seu texto aparece aqui…'}
-                  </div>
-                </div>
-              ) : (
-                <div className="status-media-preview">
-                  {url ? (
-                    type === 'image' ? (
-                      <img src={url} alt="Prévia da imagem" />
-                    ) : (
-                      <video src={url} controls playsInline />
-                    )
-                  ) : item?.tipo === 'image' &&
-                    type === 'image' &&
-                    Number(item.temImagem) ? (
-                    <img
-                      src={`/status/${item.id}/imagem`}
-                      alt="Imagem atual do status"
+                <>
+                  <label className="field full">
+                    <span>Texto *</span>
+                    <textarea
+                      className="input"
+                      name="texto"
+                      maxLength={700}
+                      rows={4}
+                      value={text}
+                      required
+                      onChange={(event) =>
+                        setText((event.target as HTMLTextAreaElement).value)
+                      }
                     />
-                  ) : (
-                    <span className="muted">
-                      {item?.tipo === type
-                        ? 'Arquivo atual será mantido.'
-                        : 'Pré-visualização'}
+                    <small className="muted status-counter">
+                      {text.length} / 700
+                    </small>
+                  </label>
+                  <div className="status-colors">
+                    {colors.map(([hex, label]) => (
+                      <label className="status-color" key={hex}>
+                        <input
+                          type="radio"
+                          name="cor_fundo"
+                          value={hex}
+                          checked={color === hex}
+                          onChange={() => setColor(hex)}
+                          aria-label={label}
+                        />
+                        <span style={{ backgroundColor: hex }} title={label} />
+                      </label>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <label className="status-drop">
+                    <input
+                      ref={fileInput}
+                      key={type}
+                      type="file"
+                      className="status-file-input"
+                      accept={`${type}/*`}
+                      onChange={(event) =>
+                        selectFile(
+                          (event.target as HTMLInputElement).files[0],
+                          type,
+                        )
+                      }
+                    />
+                    <span className="status-drop-ico">
+                      <Icon name={type === 'image' ? 'image' : 'monitor'} />
                     </span>
-                  )}
-                </div>
+                    <strong>
+                      {files[type]?.name ||
+                        (item?.tipo === type
+                          ? type === 'image'
+                            ? 'Trocar imagem'
+                            : 'Trocar vídeo'
+                          : type === 'image'
+                            ? 'Selecionar imagem'
+                            : 'Selecionar vídeo')}
+                    </strong>
+                  </label>
+                  <label className="field full">
+                    <span>Legenda</span>
+                    <textarea
+                      className="input"
+                      name="legenda"
+                      maxLength={500}
+                      defaultValue={item?.legenda || ''}
+                      rows={3}
+                    />
+                  </label>
+                </>
               )}
             </div>
-          </details>
+            <details className="status-modal-preview">
+              <summary>Prévia</summary>
+              <div className="status-preview-content">
+                {type === 'text' ? (
+                  <div
+                    className="status-preview"
+                    style={{
+                      backgroundColor: color,
+                      color:
+                        color === '#FFFFFF' || color === '#25D366'
+                          ? '#111'
+                          : '#fff',
+                    }}
+                  >
+                    <div
+                      className="status-preview-text"
+                      style={{ color: color === '#FFFFFF' ? '#111' : '#fff' }}
+                    >
+                      {text || 'Seu texto aparece aqui…'}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="status-media-preview">
+                    {url ? (
+                      type === 'image' ? (
+                        <img src={url} alt="Prévia da imagem" />
+                      ) : (
+                        <video src={url} controls playsInline />
+                      )
+                    ) : item?.tipo === 'image' &&
+                      type === 'image' &&
+                      Number(item.temImagem) ? (
+                      <img
+                        src={`/status/${item.id}/imagem`}
+                        alt="Imagem atual do status"
+                      />
+                    ) : (
+                      <span className="muted">
+                        {item?.tipo === type
+                          ? 'Arquivo atual será mantido.'
+                          : 'Pré-visualização'}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            </details>
+          </div>
+        </div>
+        <div className="status-schedule-panel" {...tabs.panel('agenda')}>
+          <label className="field full">
+            <span>Publicar em *</span>
+            <input
+              className="input"
+              type="datetime-local"
+              name="agendado_para"
+              required
+              min={minimum}
+              value={startsAt}
+              onChange={(event) => setStartsAt(event.target.value)}
+            />
+          </label>
+          <label className="field full">
+            <span>Remover em (opcional)</span>
+            <input
+              className="input"
+              type="datetime-local"
+              name="remover_em"
+              min={startsAt || minimum}
+              defaultValue={
+                item?.removerEm ? localInput(utcDate(item.removerEm)) : ''
+              }
+            />
+            <small className="muted">
+              O status sai do ar nesse horário, até 24 horas após a publicação.
+            </small>
+          </label>
         </div>
       </form>
     </NativeDialog>

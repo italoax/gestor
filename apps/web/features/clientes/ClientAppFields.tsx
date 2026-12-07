@@ -20,7 +20,7 @@ export function ClientAppFields({ clientForm, dispositivos, aplicativos }: {
           <label className="field">
             <span>
               <Icon name="monitor" />
-              Dispositivo
+              Dispositivo *
             </span>
             <select
               className={
@@ -29,6 +29,12 @@ export function ClientAppFields({ clientForm, dispositivos, aplicativos }: {
                   : 'input'
               }
               name="dispositivo"
+              required
+              data-required="1"
+              data-tab="apps"
+              data-field-label="Dispositivo do primeiro servidor"
+              aria-invalid={Boolean(clientForm.errors.dispositivo)}
+              aria-describedby="cliente-error-dispositivo"
             >
               <option value="">Selecione o dispositivo</option>
               {(typeof dispositivos !== 'undefined'
@@ -42,6 +48,14 @@ export function ClientAppFields({ clientForm, dispositivos, aplicativos }: {
                 );
               })}
             </select>
+            <small
+              className="field-error"
+              data-error-for="dispositivo"
+              id="cliente-error-dispositivo"
+              aria-live="polite"
+            >
+              {clientForm.errors.dispositivo}
+            </small>
           </label>
           <label className="field">
             <span>
@@ -97,7 +111,7 @@ export function ClientAppFields({ clientForm, dispositivos, aplicativos }: {
           <label className="field">
             <span>
               <Icon name="monitor" />
-              Dispositivo
+              Dispositivo *
             </span>
             <select
               className={
@@ -106,7 +120,15 @@ export function ClientAppFields({ clientForm, dispositivos, aplicativos }: {
                   : 'input'
               }
               name="adicional_dispositivo"
+              aria-invalid={Boolean(
+                clientForm.errors.adicional_dispositivo,
+              )}
+              aria-describedby="cliente-error-adicional_dispositivo"
               disabled={!clientForm.additional}
+              required={clientForm.additional}
+              data-required={clientForm.additional ? '1' : undefined}
+              data-tab="apps"
+              data-field-label="Dispositivo do segundo servidor"
             >
               <option value="">Selecione o dispositivo</option>
               {(typeof dispositivos !== 'undefined'
@@ -120,6 +142,14 @@ export function ClientAppFields({ clientForm, dispositivos, aplicativos }: {
                 );
               })}
             </select>
+            <small
+              className="field-error"
+              data-error-for="adicional_dispositivo"
+              id="cliente-error-adicional_dispositivo"
+              aria-live="polite"
+            >
+              {clientForm.errors.adicional_dispositivo}
+            </small>
           </label>
           <label className="field">
             <span>

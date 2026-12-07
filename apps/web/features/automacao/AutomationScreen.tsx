@@ -11,6 +11,17 @@ import { DeliveryDetail } from './DeliveryDetail.tsx';
 import { DeliveryCenter } from './DeliveryCenter.tsx';
 import { WhatsAppText } from './WhatsAppText.tsx';
 import { DeliveryPreview } from './DeliveryPreview.tsx';
+import {
+  DialogTabList,
+  useDialogTabs,
+} from '../../components/ui/DialogTabs.tsx';
+
+const ruleTabs = [
+  { id: 'quando', label: 'Quando enviar', icon: 'clock' },
+  { id: 'mensagem', label: 'Mensagem', icon: 'message' },
+  { id: 'envio', label: 'Envio', icon: 'settings' },
+  { id: 'clientes', label: 'Clientes', icon: 'users' },
+];
 
 const triggers = [
   ['Todos', 'Todos os clientes'],
@@ -125,6 +136,7 @@ function RuleEditor({
     setPreview(body.toString());
   }
   const submit = useNativeSubmit();
+  const tabs = useDialogTabs(ruleTabs);
   const days = item
     ? item.diasSemanaLista || []
     : ['0', '1', '2', '3', '4', '5', '6'];
@@ -168,11 +180,13 @@ function RuleEditor({
           </>
         }
       >
+        <DialogTabList state={tabs} label="Etapas da regra" />
         <form
           method="post"
           action="/automacao"
           id="react-rule-form"
           className="modal-body"
+          ref={tabs.formRef}
           onSubmit={submit}
         >
           <CsrfInput token={data.page.csrfToken} />
@@ -187,10 +201,7 @@ function RuleEditor({
             name="rodape_antiban"
             value={truthy(item?.rodapeAntiban) ? '1' : '0'}
           />
-          <section className="auto-form-section">
-            <h4 className="auto-rule-section-title">
-              <span aria-hidden="true">01</span> Quando enviar
-            </h4>
+          <section className="auto-form-section" {...tabs.panel('quando')}>
             {input('Nome da regra *', 'nome', item?.titulo, {
               required: true,
               placeholder: 'Ex.: Lembrete de renovação',
@@ -276,10 +287,7 @@ function RuleEditor({
               </div>
             </div>
           </section>
-          <section className="auto-form-section">
-            <h4 className="auto-rule-section-title">
-              <span aria-hidden="true">02</span> Mensagem
-            </h4>
+          <section className="auto-form-section" {...tabs.panel('mensagem')}>
             <label className="field full">
               <span>Template de mensagem *</span>
               <select
@@ -319,10 +327,7 @@ function RuleEditor({
               As variáveis serão substituídas pelos dados reais no envio.
             </small>
           </section>
-          <section className="auto-form-section">
-            <h4 className="auto-rule-section-title">
-              <span aria-hidden="true">03</span> Configurações de envio
-            </h4>
+          <section className="auto-form-section" {...tabs.panel('envio')}>
             <label className="switch-field">
               <span>Regra ativa</span>
               <input
@@ -419,6 +424,8 @@ function RuleEditor({
                 )}
               </div>
             </div>
+          </section>
+          <section className="auto-form-section" {...tabs.panel('clientes')}>
             <div className="auto-box">
               <div className="auto-box-title">Para quais clientes enviar?</div>
               <div className="form-grid">

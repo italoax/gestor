@@ -114,9 +114,6 @@ function PanelFrame({
       </a>
       <PanelInteractions path={currentPath} />
       <aside className="sidebar" id="panel-sidebar" data-sidebar="" tabIndex={-1}>
-        <button type="button" className="sidebar-mobile-close" data-sidebar-close="">
-          Fechar menu
-        </button>
         <a
           className="sidebar-brand sidebar-brand-custom"
           href="/dashboard"

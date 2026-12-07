@@ -6,6 +6,10 @@ import { CsrfInput, Icon } from '../../components/ui/primitives.tsx';
 import { formatDateBr } from '../../../../shared/format.ts';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
+import {
+  DialogTabList,
+  useDialogTabs,
+} from '../../components/ui/DialogTabs.tsx';
 
 const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 function CampaignAction({
@@ -61,6 +65,11 @@ export function CampaignEditor({
     more: false,
   });
   const submit = useNativeSubmit();
+  const tabs = useDialogTabs([
+    { id: 'mensagem', label: 'Mensagem', icon: 'message' },
+    { id: 'agenda', label: 'Agendamento', icon: 'calendar' },
+    { id: 'clientes', label: 'Clientes', icon: 'users', badge: selected.length },
+  ]);
   useEffect(() => {
     if (initialClients) {
       setClients({
@@ -151,11 +160,13 @@ export function CampaignEditor({
         </>
       }
     >
+      <DialogTabList state={tabs} label="Etapas do envio" />
       <form
         id="scheduled-message-form"
         className="modal-body"
         method="post"
         action="/automacao"
+        ref={tabs.formRef}
         onSubmit={submit}
       >
         <CsrfInput token={data.page.csrfToken} />
@@ -169,18 +180,18 @@ export function CampaignEditor({
         {selected.map((id) => (
           <input key={id} type="hidden" name="clientes_ids[]" value={id} />
         ))}
-        <label className="field">
-          <span>Nome *</span>
-          <input
-            className="input"
-            name="nome"
-            defaultValue={item?.titulo || ''}
-            maxLength={160}
-            required
-            placeholder="Ex.: Aviso de manutenção"
-          />
-        </label>
-        <section className="auto-form-section">
+        <section className="auto-form-section" {...tabs.panel('mensagem')}>
+          <label className="field">
+            <span>Nome *</span>
+            <input
+              className="input"
+              name="nome"
+              defaultValue={item?.titulo || ''}
+              maxLength={160}
+              required
+              placeholder="Ex.: Aviso de manutenção"
+            />
+          </label>
           <label className="field">
             <span>Modelo</span>
             <select
@@ -215,7 +226,7 @@ export function CampaignEditor({
             />
           </label>
         </section>
-        <section className="auto-form-section">
+        <section className="auto-form-section" {...tabs.panel('agenda')}>
           <div className="campaign-schedule-grid">
             <label className="field full">
               <span>Frequência *</span>
@@ -282,14 +293,13 @@ export function CampaignEditor({
             </fieldset>
           )}
         </section>
-        <section className="auto-form-section">
-          <h4>
-            Clientes{' '}
-            <span className="campaign-count" aria-live="polite">
-              {selected.length}{' '}
-              {selected.length === 1 ? 'selecionado' : 'selecionados'}
-            </span>
-          </h4>
+        <section className="auto-form-section" {...tabs.panel('clientes')}>
+          <p className="campaign-count" aria-live="polite">
+            {selected.length}{' '}
+            {selected.length === 1
+              ? 'cliente selecionado'
+              : 'clientes selecionados'}
+          </p>
           {initialClients && (
             <p className="muted">
               Destinatários escolhidos na tela de clientes. Desmarque quem não

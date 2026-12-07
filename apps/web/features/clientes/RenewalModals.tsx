@@ -285,21 +285,15 @@ export function RenewalModals({
             <strong>{single.nome}</strong>
           </div>
           <div id="modal-add-pagamento-error">
-            {(missingCatalog || Object.keys(singleErrors).length > 0) && (
+            {missingCatalog && (
               <PanelNotice
                 inline
                 error
-                title={
-                  missingCatalog
-                    ? 'Confira o servidor e o plano'
-                    : 'Confira os campos indicados'
-                }
+                title="Confira o servidor e o plano"
                 text={
-                  missingCatalog
-                    ? !single.originalServer?.nome
-                      ? 'Defina o servidor em Editar cliente.'
-                      : 'Selecione o servidor e o plano.'
-                    : 'Preencha ou corrija os campos indicados para continuar.'
+                  !single.originalServer?.nome
+                    ? 'Defina o servidor em Editar cliente.'
+                    : 'Selecione o servidor e o plano.'
                 }
               />
             )}
@@ -510,32 +504,14 @@ export function RenewalModals({
             </span>
             <strong data-multi-nome="">{multi.nome}</strong>
           </div>
-          <div
-            data-multi-erro=""
-            hidden={
-              !multi.loading && !multi.error && !Object.keys(multiErrors).length
-            }
-          >
-            {(multi.loading ||
-              multi.error ||
-              Object.keys(multiErrors).length > 0) && (
+          <div data-multi-erro="" hidden={!multi.loading && !multi.error}>
+            {(multi.loading || multi.error) && (
               <PanelNotice
                 inline
                 pending={multi.loading}
                 error={!multi.loading}
-                title={
-                  multi.loading
-                    ? 'Carregando planos…'
-                    : multi.error
-                      ? undefined
-                      : 'Confira os campos indicados'
-                }
-                text={
-                  multi.error ||
-                  (multi.loading
-                    ? 'Aguarde um instante.'
-                    : 'Preencha ou corrija os campos indicados para continuar.')
-                }
+                title={multi.loading ? 'Carregando planos…' : undefined}
+                text={multi.error || 'Aguarde um instante.'}
               />
             )}
           </div>

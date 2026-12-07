@@ -2,10 +2,16 @@ import { useId, useState } from 'react';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
 import { CsrfInput, Icon } from '../../components/ui/primitives.tsx';
+import { DialogTabList, useDialogTabs } from '../../components/ui/DialogTabs.tsx';
 import { appHhmm, appTodayIso } from '../../../../shared/dates.ts';
 import { formatDateBr } from '../../../../shared/format.ts';
 
 const durations = [[30, '30 min'], [60, '1 hora'], [120, '2 horas'], [360, '6 horas'], [1440, '24 horas']] as const;
+const trialTabs = [
+  { id: 'pessoa', label: 'Quem vai testar', icon: 'users' },
+  { id: 'acesso', label: 'Acesso', icon: 'key' },
+  { id: 'termino', label: 'Término', icon: 'clock' },
+];
 function endAfter(minutes: number) {
   const end = new Date(Date.now() + minutes * 60000);
   return { date: appTodayIso(end), time: appHhmm(end) };
@@ -17,6 +23,7 @@ export function TrialCreateDialog({ data, onClose }: { data: any; onClose: () =>
   const [end, setEnd] = useState(() => endAfter(120));
   const [showPassword, setShowPassword] = useState(false);
   const submit = useNativeSubmit();
+  const tabs = useDialogTabs(trialTabs);
   const servers = data.servidores || [];
   return (
     <NativeDialog title={<><Icon name="clock" /> Adicionar teste</>} width={700}
@@ -25,14 +32,14 @@ export function TrialCreateDialog({ data, onClose }: { data: any; onClose: () =>
         <button className="btn btn-muted" type="button" onClick={onClose}>Cancelar</button>
         <button className="btn btn-primary" type="submit" form={formId} disabled={!servers.length}>Criar teste</button>
       </>}>
-      <form id={formId} method="post" action="/clientes" className="modal-body trial-create-form"
+      <DialogTabList state={tabs} label="Etapas do teste" />
+      <form id={formId} ref={tabs.formRef} method="post" action="/clientes" className="modal-body trial-create-form"
         onSubmit={submit} autoComplete="off">
         <CsrfInput token={data.csrfToken} />
         <input type="hidden" name="action" value="create_teste" />
         <input type="hidden" name="origem_teste" value="1" />
         <p className="muted trial-create-intro">Cadastre quem vai experimentar o serviço e escolha quando o acesso termina.</p>
-        <fieldset className="trial-create-section">
-          <legend><Icon name="users" /> Quem vai testar</legend>
+        <fieldset className="trial-create-section" {...tabs.panel('pessoa')}>
           <div className="trial-create-grid">
             <label className="field">
               <span>Nome *</span>
@@ -44,9 +51,12 @@ export function TrialCreateDialog({ data, onClose }: { data: any; onClose: () =>
               <small className="muted">Para outro país, informe + e o código do país.</small>
             </label>
           </div>
+          <label className="field">
+            <span>Notas internas (opcional)</span>
+            <textarea className="input" name="observacoes" rows={2} maxLength={2000} placeholder="Preferências ou informações sobre este teste" />
+          </label>
         </fieldset>
-        <fieldset className="trial-create-section">
-          <legend><Icon name="key" /> Acesso de teste</legend>
+        <fieldset className="trial-create-section" {...tabs.panel('acesso')}>
           <label className="field">
             <span>Servidor *</span>
             <select className="input" name="servidor" required defaultValue="" disabled={!servers.length}>
@@ -84,8 +94,7 @@ export function TrialCreateDialog({ data, onClose }: { data: any; onClose: () =>
             </label>
           </div>
         </fieldset>
-        <fieldset className="trial-create-section">
-          <legend><Icon name="clock" /> Quando termina</legend>
+        <fieldset className="trial-create-section" {...tabs.panel('termino')}>
           <div className="trial-duration-options" role="group" aria-label="Duração do teste">
             {durations.map(([minutes, label]) => <button key={minutes} type="button"
               className={`trial-duration-option${duration === minutes ? ' is-selected' : ''}`}
@@ -108,10 +117,6 @@ export function TrialCreateDialog({ data, onClose }: { data: any; onClose: () =>
           </div>
           <p className="muted trial-reminder-hint">Programe o lembrete de término na aba <a href="/automacao">Automação</a>.</p>
         </fieldset>
-        <label className="field">
-          <span>Notas internas (opcional)</span>
-          <textarea className="input" name="observacoes" rows={2} maxLength={2000} placeholder="Preferências ou informações sobre este teste" />
-        </label>
       </form>
     </NativeDialog>
   );

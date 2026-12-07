@@ -635,6 +635,10 @@ export function createClientMutationWorkflow({
         throw new CreditosError(
           'Selecione o aplicativo do primeiro servidor na aba Apps.',
         );
+      if (body.planos_form === '1' && !data.dispositivo)
+        throw new CreditosError(
+          'Selecione o dispositivo do primeiro servidor na aba Apps.',
+        );
       const anterior =
         action === 'update_cliente'
           ? await queryOne(

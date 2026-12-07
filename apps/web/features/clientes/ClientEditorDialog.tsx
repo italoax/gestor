@@ -134,23 +134,6 @@ export function ClientEditorDialog({
           <input type="hidden" name="telefone_secundario" defaultValue="" />
           <input type="hidden" name="captacao" defaultValue="" />
           <input type="hidden" name="observacoes" defaultValue="" />
-          {Object.keys(clientForm.errors).length > 0 && (
-            <div className="client-form-error-summary" role="alert">
-              <strong>Confira os campos indicados antes de salvar.</strong>
-              <ul>
-                {Object.entries(clientForm.errors).map(([name, message]) => (
-                  <li key={name}>
-                    <button
-                      type="button"
-                      onClick={() => clientForm.focusField(name)}
-                    >
-                      {String(message)}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
           <ClientContactFields clientForm={clientForm} mensagens={mensagens} />
           <ClientPlanFields clientForm={clientForm} planos={planos} servidores={servidores} />
           <ClientAppFields clientForm={clientForm} dispositivos={dispositivos} aplicativos={aplicativos} />

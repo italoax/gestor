@@ -16,6 +16,10 @@ export async function validarPlanoAdicional(body, userId, anterior) {
     throw new CreditosError(
       'Selecione o aplicativo do segundo servidor na aba Apps.',
     );
+  if (!String(body.adicional_dispositivo || '').trim())
+    throw new CreditosError(
+      'Selecione o dispositivo do segundo servidor na aba Apps.',
+    );
   const salvo = lerPlanoAdicional(anterior);
   const plano = String(body.adicional_plano || '').trim();
   const servidor = String(body.adicional_servidor || '').trim();
