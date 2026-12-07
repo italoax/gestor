@@ -34,6 +34,7 @@ export function PublicPage({
           <nav className="lp-nav" aria-label="Menu principal">
             <a href="/">Início</a>
             <a href="/#planos">Planos</a>
+            <a href="/aparelhos">Aparelhos</a>
             <a href="/contato">Contato</a>
             <a href="/#atendimento">Atendimento</a>
           </nav>

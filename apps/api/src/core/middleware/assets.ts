@@ -3,6 +3,7 @@ import path from 'node:path';
 import express from 'express';
 import { projectRoot } from '../../../../../shared/server/paths.ts';
 import { createAssetVersions } from '../web/assetVersions.ts';
+import { publicSitemapXml } from '../../../../../shared/publicSitemap.ts';
 import {
   noStoreHeaders,
   publicAssetCacheHeaders,
@@ -72,6 +73,10 @@ export function installAssets(
       .type('application/manifest+json')
       .set(noStoreHeaders)
       .send(assets.manifestSource);
+  });
+  // Gerado a partir da lista de páginas públicas: páginas novas entram sozinhas.
+  app.get('/sitemap.xml', (_req, res) => {
+    res.type('application/xml').send(publicSitemapXml());
   });
   if (uploadsRoot) {
     app.use(

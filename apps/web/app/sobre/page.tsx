@@ -1,3 +1,4 @@
+import { publicPageMetadata } from '../../lib/publicMetadata.ts';
 import {
   supportEmail,
   supplierIdentity,
@@ -8,13 +9,12 @@ import {
 } from '../../../../shared/publicBusiness.ts';
 import { PublicPage } from '../../features/inicio/PublicPage.tsx';
 
-export const metadata = {
+export const metadata = publicPageMetadata({
   title: 'Sobre a IX Streaming',
   description:
     'Conheça a IX Streaming, seus planos mensais de TV online, formas de atendimento e informações da empresa.',
-  alternates: { canonical: `${publicSiteUrl}/sobre` },
-  robots: { index: true, follow: true },
-};
+  path: '/sobre',
+});
 
 export default function AboutPage() {
   const supplier = supplierIdentity();

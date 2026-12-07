@@ -132,20 +132,23 @@ const plans = [
 ];
 
 // Compatibilidade por plano: true = compatível, false = não, null = consulte.
-const devices: [string, boolean | null, boolean | null][] = [
-  ['Celular e tablet Android', true, true],
-  ['TV Box Android, Mi TV Stick e Mi Box', true, true],
+// Cada linha leva à página do aparelho em /aparelhos/<slug>.
+const devices: [string, boolean | null, boolean | null, string][] = [
+  ['Celular e tablet Android', true, true, 'celular-android'],
+  ['TV Box Android, Mi TV Stick e Mi Box', true, true, 'tv-box'],
   [
     'Smart TV com Android TV (TCL, Philips, Sony, AOC, Philco, Toshiba)',
     true,
     true,
+    'smart-tv-android',
   ],
-  ['Fire TV com Fire OS', true, null],
-  ['Fire TV com Vega OS', false, true],
-  ['iPhone (iOS)', false, true],
-  ['Smart TV Samsung e LG', false, true],
-  ['Roku TV', false, true],
-  ['Xbox', false, true],
+  ['Fire TV com Fire OS', true, null, 'fire-tv'],
+  ['Fire TV com Vega OS', false, true, 'fire-tv'],
+  ['iPhone (iOS)', false, true, 'iphone'],
+  ['Smart TV Samsung', false, true, 'smart-tv-samsung'],
+  ['Smart TV LG', false, true, 'smart-tv-lg'],
+  ['Roku TV', false, true, 'roku'],
+  ['Xbox', false, true, 'xbox'],
 ];
 
 const faqs = [
@@ -401,7 +404,8 @@ export function LandingContent({ data }: { data?: any }) {
           <div className="wrap">
             <Title lead="Onde cada" accent="plano funciona" />
             <p className="lp-text lp-text-center">
-              Na dúvida, informe o modelo do aparelho ao atendimento.
+              Toque no aparelho para ver o plano indicado e como conferir o
+              modelo. Na dúvida, informe o modelo ao atendimento.
             </p>
             <div className="lp-table-card">
               <table className="lp-table">
@@ -419,9 +423,11 @@ export function LandingContent({ data }: { data?: any }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {devices.map(([name, android, multi]) => (
+                  {devices.map(([name, android, multi, slug]) => (
                     <tr key={name}>
-                      <th scope="row">{name}</th>
+                      <th scope="row">
+                        <a href={`/aparelhos/${slug}`}>{name}</a>
+                      </th>
                       <td>
                         <Support value={android} />
                       </td>

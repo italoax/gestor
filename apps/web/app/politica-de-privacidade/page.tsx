@@ -1,18 +1,16 @@
+import { publicPageMetadata } from '../../lib/publicMetadata.ts';
 import {
   LegalContact,
   LegalDocument,
 } from '../../features/legal/LegalDocument.tsx';
 import { legalDocuments } from '../../../../shared/legalDocuments.ts';
 
-export const metadata = {
+export const metadata = publicPageMetadata({
   title: 'Política de Privacidade | IX Streaming',
   description:
     'Saiba como a IX Streaming utiliza dados pessoais e como entrar em contato para exercer seus direitos.',
-  alternates: {
-    canonical: 'https://ixstreaming.com.br/politica-de-privacidade',
-  },
-  robots: { index: true, follow: true },
-};
+  path: '/politica-de-privacidade',
+});
 
 export default function PrivacyPage() {
   return (

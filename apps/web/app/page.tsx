@@ -1,3 +1,4 @@
+import { publicShareImage } from '../lib/publicMetadata.ts';
 import { loadSitePage } from '../lib/siteBackend.ts';
 import { publicAssetUrl } from '../lib/publicAssets.ts';
 import { LandingContent } from '../features/inicio/LandingContent.tsx';
@@ -27,14 +28,9 @@ export const metadata = {
     siteName: 'IX Streaming',
     locale: 'pt_BR',
     type: 'website',
-    images: [
-      {
-        url: 'https://ixstreaming.com.br/assets/images/ixlogo.png',
-        alt: 'Logo IX Streaming',
-      },
-    ],
+    images: [publicShareImage],
   },
-  twitter: { card: 'summary' },
+  twitter: { card: 'summary_large_image', images: [publicShareImage.url] },
 };
 export const viewport = { themeColor: '#4a1673' };
 const organization = publicOrganizationSchema();

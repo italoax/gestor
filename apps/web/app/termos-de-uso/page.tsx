@@ -1,16 +1,16 @@
+import { publicPageMetadata } from '../../lib/publicMetadata.ts';
 import {
   LegalContact,
   LegalDocument,
 } from '../../features/legal/LegalDocument.tsx';
 import { legalDocuments } from '../../../../shared/legalDocuments.ts';
 
-export const metadata = {
+export const metadata = publicPageMetadata({
   title: 'Termos de Uso | IX Streaming',
   description:
     'Conheça as condições de uso do site e de contratação, pagamento, suporte e cancelamento na IX Streaming.',
-  alternates: { canonical: 'https://ixstreaming.com.br/termos-de-uso' },
-  robots: { index: true, follow: true },
-};
+  path: '/termos-de-uso',
+});
 
 export default function TermsPage() {
   return (

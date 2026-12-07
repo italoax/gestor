@@ -991,6 +991,83 @@ html:has(.lp) {
   color: var(--lp-text);
   font-weight: 500;
 }
+/* Páginas de aparelhos */
+.lp-page-lead a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lp-doc-card .lp-device-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin-block: 24px;
+  padding: 0;
+  list-style: none;
+}
+.lp-doc-card .lp-device-links li + li {
+  margin-top: 0;
+}
+.lp-doc-card .lp-device-links a {
+  display: grid;
+  gap: 2px;
+  height: 100%;
+  padding: 16px 18px;
+  border: 1px solid var(--lp-line);
+  border-radius: 14px;
+  background: var(--lp-gray);
+  text-decoration: none;
+  line-height: 1.45;
+  transition: border-color 0.15s ease;
+}
+.lp-doc-card .lp-device-links a:hover {
+  border-color: var(--lp-accent);
+}
+.lp-device-links strong {
+  color: var(--lp-ink);
+}
+.lp-device-links span {
+  color: var(--lp-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+.lp-device-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+.lp-device-plan {
+  display: grid;
+  gap: 2px;
+  padding: 18px 20px;
+  border: 1px solid var(--lp-line);
+  border-top: 4px solid var(--lp-primary);
+  border-radius: 14px;
+  line-height: 1.5;
+}
+.lp-device-price {
+  color: var(--lp-primary);
+  font-size: 30px;
+  font-weight: 800;
+}
+.lp-device-price small {
+  font-size: 15px;
+  font-weight: 600;
+}
+.lp-doc-card .lp-device-cta {
+  color: #fff;
+  text-decoration: none;
+}
+.lp-table th a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--lp-line);
+  text-underline-offset: 3px;
+}
+.lp-table th a:hover {
+  text-decoration-color: var(--lp-accent);
+}
+
 @media print {
   .lp-hero,
   .lp-footer,

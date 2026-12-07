@@ -1,3 +1,4 @@
+import { publicPageMetadata } from '../../lib/publicMetadata.ts';
 import {
   supportEmail,
   supplierIdentity,
@@ -9,13 +10,12 @@ import {
 } from '../../../../shared/publicBusiness.ts';
 import { PublicPage } from '../../features/inicio/PublicPage.tsx';
 
-export const metadata = {
+export const metadata = publicPageMetadata({
   title: 'Contato | IX Streaming',
   description:
     'Fale com a IX Streaming para tirar dúvidas, solicitar atendimento ou tratar de cancelamento e privacidade.',
-  alternates: { canonical: 'https://ixstreaming.com.br/contato' },
-  robots: { index: true, follow: true },
-};
+  path: '/contato',
+});
 
 export default function ContactPage() {
   const supplier = supplierIdentity();

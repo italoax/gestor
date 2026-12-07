@@ -19,6 +19,7 @@ export function SiteFooter({
             Rever aceite do site
           </button>
         )}
+        <a href="/aparelhos">Aparelhos compatíveis</a>
         <a href="/sobre">Sobre</a>
         <a href="/contato">Contato</a>
       </nav>
