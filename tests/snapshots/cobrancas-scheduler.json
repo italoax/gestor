@@ -1,0 +1,4763 @@
+{
+  "sem regras": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "antes do horário": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "fora do dia da semana": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "dia da semana no formato antigo (1..7)": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "aguardarSessao",
+        "loja-7"
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM clientes WHERE id = :id AND user_id = :userId FOR UPDATE",
+        {
+          "id": 1,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "a1",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Ana",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Ana",
+          "telefone": "+55 11999990001",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-1",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id IN (:id0,:id1)",
+        {
+          "status": "enviado",
+          "erro": null,
+          "id0": 901,
+          "id1": 901
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Bruno",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Bruno",
+          "telefone": "+55 11999990002",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-2",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 3,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Carla",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Carla",
+          "telefone": "+55 11999990003",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-3",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 11,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "já rodou hoje": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "envio normal com acessos agrupados": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "aguardarSessao",
+        "loja-7"
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM clientes WHERE id = :id AND user_id = :userId FOR UPDATE",
+        {
+          "id": 1,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "a1",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Ana",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Ana",
+          "telefone": "+55 11999990001",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-1",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id IN (:id0,:id1)",
+        {
+          "status": "enviado",
+          "erro": null,
+          "id0": 901,
+          "id1": 901
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Bruno",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Bruno",
+          "telefone": "+55 11999990002",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-2",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 3,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Carla",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Carla",
+          "telefone": "+55 11999990003",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-3",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 11,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "pausas personalizadas e em lotes": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "aguardarSessao",
+        "loja-7"
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM clientes WHERE id = :id AND user_id = :userId FOR UPDATE",
+        {
+          "id": 1,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "a1",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Ana",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Ana",
+          "telefone": "+55 11999990001",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-1",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id IN (:id0,:id1)",
+        {
+          "status": "enviado",
+          "erro": null,
+          "id0": 901,
+          "id1": 901
+        }
+      ],
+      [
+        "pausa",
+        1500
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Bruno",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Bruno",
+          "telefone": "+55 11999990002",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-2",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "pausa",
+        1500
+      ],
+      [
+        "pausa",
+        30000
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 3,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Carla",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Carla",
+          "telefone": "+55 11999990003",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-3",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 11,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "sem dispositivo": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "log.warn",
+        "regra 11 sem dispositivo WhatsApp do usuário 7; pulando"
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "WhatsApp desconectado": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "aguardarSessao",
+        "loja-7"
+      ],
+      [
+        "log.warn",
+        "regra 11: WhatsApp do usuário 7 desconectado; nova tentativa na próxima rodada"
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "regra desativada no meio do lote": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "aguardarSessao",
+        "loja-7"
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM clientes WHERE id = :id AND user_id = :userId FOR UPDATE",
+        {
+          "id": 1,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "a1",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Ana",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Ana",
+          "telefone": "+55 11999990001",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-1",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id IN (:id0,:id1)",
+        {
+          "status": "enviado",
+          "erro": null,
+          "id0": 901,
+          "id1": 901
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "cliente já recebeu hoje": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "aguardarSessao",
+        "loja-7"
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM clientes WHERE id = :id AND user_id = :userId FOR UPDATE",
+        {
+          "id": 1,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "a1",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Ana",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Ana",
+          "telefone": "+55 11999990001",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-1",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id IN (:id0,:id1)",
+        {
+          "status": "enviado",
+          "erro": null,
+          "id0": 101,
+          "id1": 101
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = 'pendente', erro = NULL WHERE cobranca_id = :cobrancaId AND cliente_id = :clienteId AND acesso_chave = :acessoChave AND data_envio = :dataEnvio AND status = 'nao_enviado'",
+        {
+          "cobrancaId": 11,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 3,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Carla",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Carla",
+          "telefone": "+55 11999990003",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-3",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 103,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 11,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "recupera envio que não saiu": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "aguardarSessao",
+        "loja-7"
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = 'pendente', erro = NULL WHERE cobranca_id = :cobrancaId AND cliente_id = :clienteId AND acesso_chave = :acessoChave AND data_envio = :dataEnvio AND status = 'nao_enviado'",
+        {
+          "cobrancaId": 11,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "queryOne",
+        "SELECT id FROM cobrancas_envios WHERE cobranca_id = :cobrancaId AND cliente_id = :clienteId AND acesso_chave = :acessoChave AND data_envio = :dataEnvio LIMIT 1",
+        {
+          "cobrancaId": 11,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Bruno",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Bruno",
+          "telefone": "+55 11999990002",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-2",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 555,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 11,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "falhas: sem confirmação e não enviado": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "aguardarSessao",
+        "loja-7"
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM clientes WHERE id = :id AND user_id = :userId FOR UPDATE",
+        {
+          "id": 1,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "a1",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Ana",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Ana",
+          "telefone": "+55 11999990001",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-1",
+        false
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id IN (:id0,:id1)",
+        {
+          "status": "incerto",
+          "erro": "timeout",
+          "id0": 901,
+          "id1": 901
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Bruno",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Bruno",
+          "telefone": "+55 11999990002",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-2",
+        false
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "nao_enviado",
+          "erro": "offline"
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 3,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Carla",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Carla",
+          "telefone": "+55 11999990003",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-3",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 11,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "5 falhas seguidas pausam a regra": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "aguardarSessao",
+        "loja-7"
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        11,
+        "C1",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "C1",
+          "telefone": "+55 11999990001",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-1",
+        false
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "nao_enviado",
+          "erro": "banido"
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        11,
+        "C2",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "C2",
+          "telefone": "+55 11999990002",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-2",
+        false
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "nao_enviado",
+          "erro": "banido"
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 3,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        11,
+        "C3",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "C3",
+          "telefone": "+55 11999990003",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-3",
+        false
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "nao_enviado",
+          "erro": "banido"
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 4,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        11,
+        "C4",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "C4",
+          "telefone": "+55 11999990004",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-4",
+        false
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "nao_enviado",
+          "erro": "banido"
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 5,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        11,
+        "C5",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "C5",
+          "telefone": "+55 11999990005",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-5",
+        false
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "nao_enviado",
+          "erro": "banido"
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET status = 'Pausada' WHERE id = :id",
+        {
+          "id": 11
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 11,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "erro numa regra não para as outras": {
+    "resultado": {
+      "erro": "Falha ao executar regras de cobrança.",
+      "causas": [
+        "banco caiu"
+      ]
+    },
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 8,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "log.error",
+        "erro ao executar a regra 11"
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 8
+        }
+      ],
+      [
+        "aguardarSessao",
+        "loja-7"
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 12,
+          "userId": 8
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 12,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        12,
+        "Bruno",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Bruno",
+          "telefone": "+55 11999990002",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-2",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 12,
+          "userId": 8
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 12,
+          "clienteId": 3,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        12,
+        "Carla",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Carla",
+          "telefone": "+55 11999990003",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-3",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 12,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "monitor",
+        "failed"
+      ]
+    ]
+  },
+  "várias contas em paralelo": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 8,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 8
+        }
+      ],
+      [
+        "aguardarSessao",
+        "loja-7"
+      ],
+      [
+        "aguardarSessao",
+        "loja-7"
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 12,
+          "userId": 7
+        }
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 13,
+          "userId": 8
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 12,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 13,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        12,
+        "Bruno",
+        "automatico"
+      ],
+      [
+        "registro.inicio",
+        13,
+        "Bruno",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Bruno",
+          "telefone": "+55 11999990002",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Bruno",
+          "telefone": "+55 11999990002",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-2",
+        true
+      ],
+      [
+        "registro.fim",
+        "t-2",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 12,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 13,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "aguardarSessao",
+        "loja-7"
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Bruno",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Bruno",
+          "telefone": "+55 11999990002",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-2",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 11,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "regra em minutos ignora horário e repetição do dia": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATE(DATE_ADD(TIMESTAMP(vencimento, COALESCE(NULLIF(horaVencimento, ''), '23:59:00')), INTERVAL :periodoMinutos MINUTE)) = :today AND DATE_ADD(TIMESTAMP(vencimento, COALESCE(NULLIF(horaVencimento, ''), '23:59:00')), INTERVAL :periodoMinutos MINUTE) <= :agora ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoMinutos": 30,
+          "agora": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "aguardarSessao",
+        "loja-7"
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM clientes WHERE id = :id AND user_id = :userId FOR UPDATE",
+        {
+          "id": 1,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "a1",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Ana",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Ana",
+          "telefone": "+55 11999990001",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-1",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id IN (:id0,:id1)",
+        {
+          "status": "enviado",
+          "erro": null,
+          "id0": 901,
+          "id1": 901
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Bruno",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Bruno",
+          "telefone": "+55 11999990002",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-2",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 3,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Carla",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Carla",
+          "telefone": "+55 11999990003",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-3",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 11,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "fim do teste reserva dentro de transação": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Teste' AND acessoChave = 'principal' AND arquivado = 0 AND DATE_SUB(TIMESTAMP(vencimento, COALESCE(NULLIF(horaVencimento, ''), '23:59:00')), INTERVAL :periodoMinutos MINUTE) <= :agora AND TIMESTAMP(vencimento, COALESCE(NULLIF(horaVencimento, ''), '23:59:00')) > :agora ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoMinutos": 60,
+          "agora": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "aguardarSessao",
+        "loja-7"
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM clientes WHERE id = :id AND user_id = :userId FOR UPDATE",
+        {
+          "id": 4,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Teste' AND acessoChave = 'principal' AND arquivado = 0 AND DATE_SUB(TIMESTAMP(vencimento, COALESCE(NULLIF(horaVencimento, ''), '23:59:00')), INTERVAL :periodoMinutos MINUTE) <= :agora AND TIMESTAMP(vencimento, COALESCE(NULLIF(horaVencimento, ''), '23:59:00')) > :agora AND id = :clientId",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoMinutos": 60,
+          "agora": "2026-03-10 12:00:00",
+          "clientId": 4
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM cobrancas_envios WHERE cobranca_id = :ruleId AND cliente_id = :clientId AND acesso_chave = 'principal' AND status IN ('enviado', 'pendente', 'incerto') AND data_envio BETWEEN DATE(DATE_SUB(TIMESTAMP(:endDate, :endHour), INTERVAL :minutes MINUTE)) AND :endDate LIMIT 1",
+        {
+          "ruleId": 11,
+          "clientId": 4,
+          "endDate": "2026-03-13",
+          "endHour": "13:00:00",
+          "minutes": 60
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 4,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Davi",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Davi",
+          "telefone": "+55 11999990004",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-4",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 901,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 11,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "fim do teste já avisado ontem": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Teste' AND acessoChave = 'principal' AND arquivado = 0 AND DATE_SUB(TIMESTAMP(vencimento, COALESCE(NULLIF(horaVencimento, ''), '23:59:00')), INTERVAL :periodoMinutos MINUTE) <= :agora AND TIMESTAMP(vencimento, COALESCE(NULLIF(horaVencimento, ''), '23:59:00')) > :agora ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoMinutos": 600,
+          "agora": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "aguardarSessao",
+        "loja-7"
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM clientes WHERE id = :id AND user_id = :userId FOR UPDATE",
+        {
+          "id": 4,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Teste' AND acessoChave = 'principal' AND arquivado = 0 AND DATE_SUB(TIMESTAMP(vencimento, COALESCE(NULLIF(horaVencimento, ''), '23:59:00')), INTERVAL :periodoMinutos MINUTE) <= :agora AND TIMESTAMP(vencimento, COALESCE(NULLIF(horaVencimento, ''), '23:59:00')) > :agora AND id = :clientId",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoMinutos": 600,
+          "agora": "2026-03-10 12:00:00",
+          "clientId": 4
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM cobrancas_envios WHERE cobranca_id = :ruleId AND cliente_id = :clientId AND acesso_chave = 'principal' AND status IN ('enviado', 'pendente', 'incerto') AND data_envio BETWEEN DATE(DATE_SUB(TIMESTAMP(:endDate, :endHour), INTERVAL :minutes MINUTE)) AND :endDate LIMIT 1",
+        {
+          "ruleId": 11,
+          "clientId": 4,
+          "endDate": "2026-03-13",
+          "minutes": 600
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 11,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "fim do teste que virou cliente": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Teste' AND acessoChave = 'principal' AND arquivado = 0 AND DATE_SUB(TIMESTAMP(vencimento, COALESCE(NULLIF(horaVencimento, ''), '23:59:00')), INTERVAL :periodoMinutos MINUTE) <= :agora AND TIMESTAMP(vencimento, COALESCE(NULLIF(horaVencimento, ''), '23:59:00')) > :agora ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoMinutos": 3,
+          "agora": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "aguardarSessao",
+        "loja-7"
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM clientes WHERE id = :id AND user_id = :userId FOR UPDATE",
+        {
+          "id": 4,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Teste' AND acessoChave = 'principal' AND arquivado = 0 AND DATE_SUB(TIMESTAMP(vencimento, COALESCE(NULLIF(horaVencimento, ''), '23:59:00')), INTERVAL :periodoMinutos MINUTE) <= :agora AND TIMESTAMP(vencimento, COALESCE(NULLIF(horaVencimento, ''), '23:59:00')) > :agora AND id = :clientId",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoMinutos": 3,
+          "agora": "2026-03-10 12:00:00",
+          "clientId": 4
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 11,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "campanha única no horário": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND id IN (:campanhaCliente0,:campanhaCliente1) AND arquivado = 0 ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "campanhaCliente0": 1,
+          "campanhaCliente1": 2
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "aguardarSessao",
+        "loja-7"
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT status, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId FOR UPDATE",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Ana",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Ana",
+          "telefone": "+55 11999990001",
+          "modelo": {
+            "mensagem": "Promoção {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-1",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 901,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT status, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId FOR UPDATE",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Bruno",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Bruno",
+          "telefone": "+55 11999990002",
+          "modelo": {
+            "mensagem": "Promoção {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-2",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 901,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET status=IF((SELECT COUNT(*) FROM cobrancas_envios WHERE cobranca_id=:id AND data_envio=:data AND status='enviado')=:total,'Concluído','Pausada'), automatica=0 WHERE id=:id AND user_id=:userId AND status='Ativo'",
+        {
+          "id": 11,
+          "userId": 7,
+          "data": "2026-03-10",
+          "total": 2
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 11,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "campanha única antes do horário": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "campanha expirada": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET status='Pausada', automatica=0 WHERE id=:id AND user_id=:userId AND status='Ativo'",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "campanha com configuração inválida": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "log.error",
+        "configuração de campanha inválida"
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET status='Pausada', automatica=0 WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "campanha alterada durante o envio": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND id IN (:campanhaCliente0,:campanhaCliente1) AND arquivado = 0 ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "campanhaCliente0": 1,
+          "campanhaCliente1": 2
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "aguardarSessao",
+        "loja-7"
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT status, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId FOR UPDATE",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET status=IF((SELECT COUNT(*) FROM cobrancas_envios WHERE cobranca_id=:id AND data_envio=:data AND status='enviado')=:total,'Concluído','Pausada'), automatica=0 WHERE id=:id AND user_id=:userId AND status='Ativo'",
+        {
+          "id": 11,
+          "userId": 7,
+          "data": "2026-03-10",
+          "total": 1
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 11,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "campanha semanal": {
+    "resultado": {},
+    "log": [
+      [
+        "monitor",
+        "checking"
+      ],
+      [
+        "trava",
+        "cobrancas"
+      ],
+      [
+        "queryRows",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, (DATE(c.ultima_execucao) = :today) AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.automatica = 1 AND c.status = 'Ativo'",
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      [
+        "monitor",
+        "checked"
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND id IN (:campanhaCliente0,:campanhaCliente1) AND arquivado = 0 ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "campanhaCliente0": 1,
+          "campanhaCliente1": 2
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "aguardarSessao",
+        "loja-7"
+      ],
+      [
+        "queryOne",
+        "SELECT status, automatica, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT status, campanha_config AS campanhaConfig FROM cobrancas WHERE id=:id AND user_id=:userId FOR UPDATE",
+        {
+          "id": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Ana",
+        "automatico"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Ana",
+          "telefone": "+55 11999990001",
+          "modelo": {
+            "mensagem": "Promoção {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-1",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 901,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 11,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ],
+      [
+        "monitor",
+        "idle"
+      ]
+    ]
+  },
+  "manual: regra inválida": {
+    "resultado": {
+      "ok": false,
+      "error": "Regra inválida."
+    },
+    "log": []
+  },
+  "manual: regra não encontrada": {
+    "resultado": {
+      "ok": false,
+      "error": "Regra não encontrada."
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, 0 AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.id = :regraId AND c.user_id = :userId LIMIT 1",
+        {
+          "regraId": 11,
+          "userId": 7
+        }
+      ]
+    ]
+  },
+  "manual: campanha não dispara à mão": {
+    "resultado": {
+      "ok": false,
+      "error": "Este envio segue o agendamento da aba Envios automáticos."
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, 0 AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.id = :regraId AND c.user_id = :userId LIMIT 1",
+        {
+          "regraId": 11,
+          "userId": 7
+        }
+      ]
+    ]
+  },
+  "manual: sem dispositivo": {
+    "resultado": {
+      "ok": false,
+      "error": "Cadastre um dispositivo em WhatsApp antes de disparar a regra."
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, 0 AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.id = :regraId AND c.user_id = :userId LIMIT 1",
+        {
+          "regraId": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ]
+    ]
+  },
+  "manual: WhatsApp desconectado": {
+    "resultado": {
+      "ok": false,
+      "error": "Sessão expirada."
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, 0 AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.id = :regraId AND c.user_id = :userId LIMIT 1",
+        {
+          "regraId": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "verificarSessao",
+        "loja-7"
+      ]
+    ]
+  },
+  "manual: envio completo": {
+    "resultado": {
+      "ok": true,
+      "enviados": 3,
+      "falhas": 0,
+      "semConfirmacao": 0,
+      "bloqueados": 0,
+      "elegiveis": 3
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, 0 AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.id = :regraId AND c.user_id = :userId LIMIT 1",
+        {
+          "regraId": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "verificarSessao",
+        "loja-7"
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM clientes WHERE id = :id AND user_id = :userId FOR UPDATE",
+        {
+          "id": 1,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "a1",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Ana",
+        "manual"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Ana",
+          "telefone": "+55 11999990001",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-1",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id IN (:id0,:id1)",
+        {
+          "status": "enviado",
+          "erro": null,
+          "id0": 901,
+          "id1": 901
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Bruno",
+        "manual"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Bruno",
+          "telefone": "+55 11999990002",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-2",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 3,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Carla",
+        "manual"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Carla",
+          "telefone": "+55 11999990003",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-3",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 11,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ]
+    ]
+  },
+  "manual: com falhas": {
+    "resultado": {
+      "ok": false,
+      "enviados": 1,
+      "falhas": 2,
+      "semConfirmacao": 2,
+      "bloqueados": 0,
+      "elegiveis": 3,
+      "error": "1 mensagem(ns) enviada(s); 2 sem envio confirmado. Confira os envios sem confirmação no WhatsApp; eles não serão repetidos automaticamente."
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, 0 AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.id = :regraId AND c.user_id = :userId LIMIT 1",
+        {
+          "regraId": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "verificarSessao",
+        "loja-7"
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM clientes WHERE id = :id AND user_id = :userId FOR UPDATE",
+        {
+          "id": 1,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "a1",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Ana",
+        "manual"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Ana",
+          "telefone": "+55 11999990001",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-1",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id IN (:id0,:id1)",
+        {
+          "status": "enviado",
+          "erro": null,
+          "id0": 901,
+          "id1": 901
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Bruno",
+        "manual"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Bruno",
+          "telefone": "+55 11999990002",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-2",
+        false
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "incerto",
+          "erro": "offline"
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 3,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Carla",
+        "manual"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Carla",
+          "telefone": "+55 11999990003",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-3",
+        false
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "incerto",
+          "erro": "offline"
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 11,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ]
+    ]
+  },
+  "manual: falha sem risco de repetir": {
+    "resultado": {
+      "ok": false,
+      "enviados": 2,
+      "falhas": 1,
+      "semConfirmacao": 0,
+      "bloqueados": 0,
+      "elegiveis": 3,
+      "error": "2 mensagem(ns) enviada(s); 1 sem envio confirmado. Reconecte o WhatsApp e tente recuperar os pendentes novamente."
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, 0 AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.id = :regraId AND c.user_id = :userId LIMIT 1",
+        {
+          "regraId": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "verificarSessao",
+        "loja-7"
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM clientes WHERE id = :id AND user_id = :userId FOR UPDATE",
+        {
+          "id": 1,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "a1",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Ana",
+        "manual"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Ana",
+          "telefone": "+55 11999990001",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-1",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id IN (:id0,:id1)",
+        {
+          "status": "enviado",
+          "erro": null,
+          "id0": 901,
+          "id1": 901
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Bruno",
+        "manual"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Bruno",
+          "telefone": "+55 11999990002",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-2",
+        true
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "enviado",
+          "erro": null
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 3,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "registro.inicio",
+        11,
+        "Carla",
+        "manual"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "Carla",
+          "telefone": "+55 11999990003",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-3",
+        false
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "nao_enviado",
+          "erro": "offline"
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 11,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ]
+    ]
+  },
+  "manual: 5 falhas seguidas": {
+    "resultado": {
+      "ok": false,
+      "enviados": 0,
+      "falhas": 5,
+      "semConfirmacao": 0,
+      "bloqueados": 1,
+      "elegiveis": 6,
+      "error": "Regra pausada: 5 falhas seguidas de envio. Reative depois de checar a conexão do WhatsApp."
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, 0 AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.id = :regraId AND c.user_id = :userId LIMIT 1",
+        {
+          "regraId": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "verificarSessao",
+        "loja-7"
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "registro.inicio",
+        11,
+        "C1",
+        "manual"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "C1",
+          "telefone": "+55 11999990001",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-1",
+        false
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "nao_enviado",
+          "erro": "Falha ao enviar mensagem"
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "registro.inicio",
+        11,
+        "C2",
+        "manual"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "C2",
+          "telefone": "+55 11999990002",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-2",
+        false
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "nao_enviado",
+          "erro": "Falha ao enviar mensagem"
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 3,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "registro.inicio",
+        11,
+        "C3",
+        "manual"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "C3",
+          "telefone": "+55 11999990003",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-3",
+        false
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "nao_enviado",
+          "erro": "Falha ao enviar mensagem"
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 4,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "registro.inicio",
+        11,
+        "C4",
+        "manual"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "C4",
+          "telefone": "+55 11999990004",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-4",
+        false
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "nao_enviado",
+          "erro": "Falha ao enviar mensagem"
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 5,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "pausa",
+        5000
+      ],
+      [
+        "registro.inicio",
+        11,
+        "C5",
+        "manual"
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-7",
+          "cliente": "C5",
+          "telefone": "+55 11999990005",
+          "modelo": {
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": "pix@loja"
+        }
+      ],
+      [
+        "registro.fim",
+        "t-5",
+        false
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = :status, erro = :erro WHERE id = :reservaId",
+        {
+          "reservaId": 900,
+          "status": "nao_enviado",
+          "erro": "Falha ao enviar mensagem"
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET status = 'Pausada' WHERE id = :id",
+        {
+          "id": 11
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 11,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ]
+    ]
+  },
+  "manual: todos já receberam": {
+    "resultado": {
+      "ok": true,
+      "enviados": 0,
+      "falhas": 0,
+      "semConfirmacao": 0,
+      "bloqueados": 3,
+      "elegiveis": 3
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT c.id, c.titulo, c.user_id AS userId, c.tipo, c.periodo, c.tipo_periodo AS tipoPeriodo, c.hora_envio AS horaEnvio, c.dias_semana AS diasSemana, 0 AS jaRodouHoje, c.min_delay AS minDelay, c.max_delay AS maxDelay, c.filtro_servidor AS filtroServidor, c.filtro_plano AS filtroPlano, c.filtro_arquivados AS filtroArquivados, c.rodape_antiban AS rodapeAntiban, c.envio_lotes AS envioLotes, c.lote_tamanho AS loteTamanho, c.lote_pausa AS lotePausa, c.campanha_config AS campanhaConfig, m.mensagem, m.media_tipo AS mediaTipo, m.media_path AS mediaPath FROM cobrancas c LEFT JOIN mensagens m ON m.id = c.mensagem_id AND m.user_id = c.user_id WHERE c.id = :regraId AND c.user_id = :userId LIMIT 1",
+        {
+          "regraId": 11,
+          "userId": 7
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM (SELECT id, user_id, nome, telefone, vencimento, valor, plano, servidor, user, senha, pagamento_token AS pagamentoToken, pagamento_curto AS pagamentoCurto, status, arquivado, created_at, hora_vencimento AS horaVencimento, 'principal' AS acessoChave, plano_adicional IS NOT NULL AS temMultiplosAcessos FROM clientes WHERE user_id = :userId UNION ALL SELECT id, user_id, nome, telefone, CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) COLLATE utf8mb4_unicode_ci AS DATE), CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.valor')) COLLATE utf8mb4_unicode_ci AS DECIMAL(12,2)), JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor')) COLLATE utf8mb4_unicode_ci, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.user')) COLLATE utf8mb4_unicode_ci, NULL, pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.id')) COLLATE utf8mb4_unicode_ci, 1 FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos WHERE user_id = :userId AND status = 'Ativo' AND arquivado = 0 AND DATEDIFF(vencimento, :today) = :periodoAlvo ORDER BY id, acessoChave = 'principal' DESC",
+        {
+          "userId": 7,
+          "today": "2026-03-10",
+          "periodoAlvo": 3
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "verificarSessao",
+        "loja-7"
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM clientes WHERE id = :id AND user_id = :userId FOR UPDATE",
+        {
+          "id": 1,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "conn.execute",
+        "UPDATE cobrancas_envios SET status = 'pendente', erro = NULL WHERE cobranca_id = :cobrancaId AND cliente_id = :clienteId AND acesso_chave = :acessoChave AND data_envio = :dataEnvio AND status = 'nao_enviado'",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "a1",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "conn.execute",
+        "UPDATE cobrancas_envios SET status = 'pendente', erro = NULL WHERE cobranca_id = :cobrancaId AND cliente_id = :clienteId AND acesso_chave = :acessoChave AND data_envio = :dataEnvio AND status = 'nao_enviado'",
+        {
+          "cobrancaId": 11,
+          "clienteId": 1,
+          "acessoChave": "a1",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = 'pendente', erro = NULL WHERE cobranca_id = :cobrancaId AND cliente_id = :clienteId AND acesso_chave = :acessoChave AND data_envio = :dataEnvio AND status = 'nao_enviado'",
+        {
+          "cobrancaId": 11,
+          "clienteId": 2,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "execute",
+        "INSERT IGNORE INTO cobrancas_envios (cobranca_id, cliente_id, acesso_chave, data_envio, status) VALUES (:cobrancaId, :clienteId, :acessoChave, :dataEnvio, 'pendente')",
+        {
+          "cobrancaId": 11,
+          "clienteId": 3,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas_envios SET status = 'pendente', erro = NULL WHERE cobranca_id = :cobrancaId AND cliente_id = :clienteId AND acesso_chave = :acessoChave AND data_envio = :dataEnvio AND status = 'nao_enviado'",
+        {
+          "cobrancaId": 11,
+          "clienteId": 3,
+          "acessoChave": "principal",
+          "dataEnvio": "2026-03-10"
+        }
+      ],
+      [
+        "execute",
+        "UPDATE cobrancas SET ultima_execucao = :ultimaExecucao WHERE id = :id",
+        {
+          "id": 11,
+          "ultimaExecucao": "2026-03-10 12:00:00"
+        }
+      ]
+    ]
+  }
+}

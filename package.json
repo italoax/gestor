@@ -12,7 +12,7 @@
     "postinstall": "node --import tsx scripts/build/prepare-next.mts && node --import tsx scripts/build/prepare-flash.mts",
     "dev": "node --import tsx scripts/runtime/run-stack.mts --dev",
     "check": "npm run typecheck && npm test && npm run build:backend && npm run build:assets",
-    "test": "node --import tsx --test \"tests/**/*.test.ts\"",
+    "test": "node --import tsx --experimental-test-module-mocks --test \"tests/**/*.test.ts\"",
     "build": "node --import tsx scripts/build/build.mts",
     "deploy:check": "node --import tsx scripts/deploy/check.mts",
     "prestart": "node --import tsx scripts/build/verify-build.mts",
