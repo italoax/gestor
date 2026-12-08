@@ -31,7 +31,7 @@ function sameSecret(received: string, expected: string) {
 // Somente infraestrutura HTTP. Todas as ações são atendidas pelos controllers Nest.
 export function installNativeRouteMiddleware(app) {
   // Contrato: POST JSON { session, key: { id, fromMe: true }, update: { status: 3 } }
-  // com Authorization: Bearer <WA_SESSION_API_TOKEN>. Também aceita arrays em data/events.
+  // com Authorization: Bearer <WHATSAPP_API_TOKEN>. Também aceita arrays em data/events.
   app.post('/webhook/whatsapp/delivery', async (req, res, next) => {
     const expected = env.whatsapp.sessionApiToken.trim();
     const authorization = String(req.get('authorization') || '');

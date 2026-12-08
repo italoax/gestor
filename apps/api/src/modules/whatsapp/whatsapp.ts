@@ -352,7 +352,7 @@ export async function enviarTexto(sessao, telefone, mensagem, token) {
     sessao || env.whatsapp.sessionNameDefault,
   );
   if (!url)
-    return { ok: false, retrySafe: true, error: 'WA_SESSION_API_URL ausente.' };
+    return { ok: false, retrySafe: true, error: 'WHATSAPP_API_URL ausente.' };
   return jsonRequest(
     url,
     {
@@ -381,7 +381,7 @@ export async function enviarMidia(
     sessao || env.whatsapp.sessionNameDefault,
   );
   if (!url)
-    return { ok: false, retrySafe: true, error: 'WA_SESSION_API_URL ausente.' };
+    return { ok: false, retrySafe: true, error: 'WHATSAPP_API_URL ausente.' };
   return jsonRequest(
     url,
     {
@@ -403,7 +403,7 @@ export async function enviarCobrancaPix(sessao, telefone, payload, token) {
     sessao || env.whatsapp.sessionNameDefault,
   );
   if (!url)
-    return { ok: false, retrySafe: true, error: 'WA_SESSION_API_URL ausente.' };
+    return { ok: false, retrySafe: true, error: 'WHATSAPP_API_URL ausente.' };
   return jsonRequest(
     url,
     {
@@ -427,7 +427,7 @@ export async function enviarAudio(sessao, telefone, urlAudio, token) {
     sessao || env.whatsapp.sessionNameDefault,
   );
   if (!url)
-    return { ok: false, retrySafe: true, error: 'WA_SESSION_API_URL ausente.' };
+    return { ok: false, retrySafe: true, error: 'WHATSAPP_API_URL ausente.' };
   return jsonRequest(
     url,
     {
@@ -449,7 +449,7 @@ export async function postarStatus(sessao, payload, token?: string) {
     sessao || env.whatsapp.sessionNameDefault,
   );
   if (!url)
-    return { ok: false, retrySafe: true, error: 'WA_SESSION_API_URL ausente.' };
+    return { ok: false, retrySafe: true, error: 'WHATSAPP_API_URL ausente.' };
   const body: Record<string, any> = {
     session: sessao || env.whatsapp.sessionNameDefault,
     type: payload.type,
@@ -477,7 +477,7 @@ export async function postarStatus(sessao, payload, token?: string) {
 }
 export async function apagarStatus(sessao, messageId, context, token?: string) {
   const url = sessionUrl('/api/status/delete', sessao);
-  if (!url) return { ok: false, error: 'WA_SESSION_API_URL ausente.' };
+  if (!url) return { ok: false, error: 'WHATSAPP_API_URL ausente.' };
   const result = await jsonRequest(
     url,
     { ...context, session: sessao, messageId },

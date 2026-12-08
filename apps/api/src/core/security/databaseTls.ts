@@ -41,6 +41,9 @@ export function databaseConnection(
     throw new Error('DB_PORT inválida.');
   if (config.DB_SSL !== undefined && !['true', 'false'].includes(config.DB_SSL))
     throw new Error('DB_SSL deve ser true ou false.');
+  // DB_TRANSPORT=tls já pede TLS: DB_SSL pode ficar de fora.
+  const ssl =
+    config.DB_SSL ?? (config.DB_TRANSPORT === 'tls' ? 'true' : undefined);
   if (config.DB_TRANSPORT === 'hostinger-local-tcp') {
     assertApprovedLocalDatabase(
       config,
@@ -61,7 +64,7 @@ export function databaseConnection(
     return { host: '127.0.0.1', port: 3306, ssl: undefined };
   }
   const local = ['127.0.0.1', 'localhost', '::1'].includes(host);
-  if (config.DB_SSL !== 'true') {
+  if (ssl !== 'true') {
     if (
       config.NODE_ENV === 'production' ||
       config.MIGRATION_ENVIRONMENT === 'production' ||

@@ -42,7 +42,7 @@ export async function runStack(listener?: PublicListener) {
   const workerEnabled =
     !development &&
     localMode !== 'true' &&
-    process.env.RUN_AUTOMATIONS === 'true';
+    process.env.AUTOMATIONS_ENABLED === 'true';
   const automationMode = process.env.GESTOR_AUTOMATIONS_MODE || 'inline';
   if (!['inline', 'process'].includes(automationMode))
     throw new Error('GESTOR_AUTOMATIONS_MODE deve ser inline ou process.');
@@ -75,8 +75,8 @@ export async function runStack(listener?: PublicListener) {
     APP_URL: explicitLocal ? localUrl : process.env.APP_URL || localUrl,
     NEXT_BACKEND_URL: backendUrl,
     WORKER_PORT: String(workerPort),
-    RUN_AUTOMATIONS:
-      !development && process.env.RUN_AUTOMATIONS === 'true'
+    AUTOMATIONS_ENABLED:
+      !development && process.env.AUTOMATIONS_ENABLED === 'true'
         ? 'true'
         : 'false',
     BACKEND_SOCKET: sockets?.backend,

@@ -10,6 +10,11 @@ if (process.env.GESTOR_ENV_FILE && configuration.error)
     'Não foi possível carregar a configuração explícita do ambiente.',
   );
 const DEV_SESSION_SECRET = 'dev-secret-change-me';
+function pushContact(value: string | undefined) {
+  const contact = (value ?? '').trim();
+  if (!contact) return 'mailto:contato@gestor.local';
+  return /^(mailto:|https?:)/i.test(contact) ? contact : `mailto:${contact}`;
+}
 const nodeEnv = process.env.NODE_ENV ?? 'development';
 const sessionSecret = process.env.SESSION_SECRET ?? DEV_SESSION_SECRET;
 // Em produção, subir com o secret padrão de dev permite qualquer um forjar cookie
@@ -56,7 +61,7 @@ function duration(name: string, fallback: number) {
 }
 export const env = {
   localMode: process.env.LOCAL_MODE === 'true',
-  runAutomations: process.env.RUN_AUTOMATIONS === 'true',
+  runAutomations: process.env.AUTOMATIONS_ENABLED === 'true',
   workerPort: Number(process.env.WORKER_PORT || 3002),
   nodeEnv,
   port: Number(process.env.PORT ?? 3000),
@@ -77,8 +82,8 @@ export const env = {
   },
   whatsapp: {
     defaultCountry: process.env.WA_DEFAULT_COUNTRY ?? '55',
-    sessionApiUrl: (process.env.WA_SESSION_API_URL ?? '').replace(/\/$/, ''),
-    sessionApiToken: process.env.WA_SESSION_API_TOKEN ?? '',
+    sessionApiUrl: (process.env.WHATSAPP_API_URL ?? '').replace(/\/$/, ''),
+    sessionApiToken: process.env.WHATSAPP_API_TOKEN ?? '',
     sessionNameDefault: process.env.WA_SESSION_NAME_DEFAULT || 'default',
     sessionSendTextPath:
       process.env.WA_SESSION_SEND_TEXT_PATH ?? '/api/messages/send',
@@ -114,8 +119,9 @@ export const env = {
   // node -e "console.log(require('web-push').generateVAPIDKeys())"
   // Sem elas o /push fica desligado (não dá erro, só não manda).
   push: {
-    publicKey: process.env.VAPID_PUBLIC ?? '',
-    privateKey: process.env.VAPID_PRIVATE ?? '',
-    subject: process.env.VAPID_SUBJECT || 'mailto:contato@gestor.local',
+    publicKey: process.env.PUSH_PUBLIC_KEY ?? '',
+    privateKey: process.env.PUSH_PRIVATE_KEY ?? '',
+    // Aceita só o e-mail; o push exige o prefixo mailto:.
+    subject: pushContact(process.env.PUSH_CONTACT_EMAIL),
   },
 };

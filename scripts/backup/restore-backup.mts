@@ -39,7 +39,8 @@ async function main() {
   );
   if (
     !['127.0.0.1', 'localhost', '::1'].includes(config.DB_HOST) &&
-    config.DB_SSL !== 'true'
+    config.DB_SSL !== 'true' &&
+    config.DB_TRANSPORT !== 'tls'
   )
     throw new Error('TLS obrigat?rio para banco remoto.');
   const conn = await mysql.createConnection({

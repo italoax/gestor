@@ -5,7 +5,8 @@ const serverSecrets = new Set([
   'SESSION_SECRET',
   'DB_PASSWORD',
   'DB_PASS',
-  'WA_SESSION_API_TOKEN',
+  'WHATSAPP_API_TOKEN',
+  'PUSH_PRIVATE_KEY',
   'DATA_ENCRYPTION_KEYS',
 ]);
 const privateDirectories = new Set([

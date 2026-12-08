@@ -147,7 +147,7 @@ export function createWhatsappWorkflow({
       return {
         session,
         status: 'erro',
-        lastError: 'WA_SESSION_API_URL ausente.',
+        lastError: 'WHATSAPP_API_URL ausente.',
       };
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -175,7 +175,7 @@ export function createWhatsappWorkflow({
             session,
             status: 'erro',
             lastError:
-              'A API do WhatsApp recusou o acesso. Confira se WA_SESSION_API_TOKEN é o mesmo API_TOKEN da API.',
+              'A API do WhatsApp recusou o acesso. Confira se WHATSAPP_API_TOKEN é o mesmo API_TOKEN da API.',
           };
         return {
           session,
