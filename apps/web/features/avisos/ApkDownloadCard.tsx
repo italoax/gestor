@@ -1,6 +1,7 @@
 import { Icon } from '../../components/ui/primitives.tsx';
 import type { ApkDownload } from '../../../../shared/apkDownloads.ts';
 import { formatApkSize } from './apkFormat.ts';
+import { ApkDownloadButton } from './ApkDownloadButton.tsx';
 
 export function ApkDownloadCard({
   file,
@@ -57,16 +58,7 @@ export function ApkDownloadCard({
         </div>
       </div>
       <div className="apk-file-actions" role="group" aria-label={`Ações de ${file.name}`}>
-        <a
-          className="apk-secondary-action"
-          href={file.downloadPath}
-          download
-          data-no-ajax="1"
-          title={`Baixar ${file.name}`}
-          aria-label={`Baixar ${file.name}`}
-        >
-          <Icon name="download" /><span className="apk-action-label">Baixar</span>
-        </a>
+        <ApkDownloadButton file={file} />
         <button
           className="apk-secondary-action"
           type="button"

@@ -1,13 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '../../components/ui/primitives.tsx';
 import { MAX_APK_BYTES, type ApkDownload } from '../../../../shared/apkDownloads.ts';
+import { isAppleMobile } from './appleMobile.ts';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import { formatApkSize } from './apkFormat.ts';
 
-function isAppleMobile() {
-  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-}
 
 export function ApkUploadDialog({ csrfToken, replacing, onClose, onUploaded }: {
   csrfToken: string;
@@ -20,6 +17,9 @@ export function ApkUploadDialog({ csrfToken, replacing, onClose, onUploaded }: {
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  // No iPhone não há arrastar e soltar: o texto pede um toque no lugar.
+  const [touchOnly, setTouchOnly] = useState(false);
+  useEffect(() => setTouchOnly(isAppleMobile()), []);
   const [dragging, setDragging] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const uploadFormId = useId();
@@ -135,8 +135,8 @@ export function ApkUploadDialog({ csrfToken, replacing, onClose, onUploaded }: {
                 aria-describedby={`${uploadFormId}-file-help`}>
                 <span className="apk-picker-icon"><Icon name={selectedFile ? 'file' : 'package'} /></span>
                 <span className="apk-picker-copy">
-                  <strong>{selectedFile ? selectedFile.name : 'Arraste seu APK para cá'}</strong>
-                  <small>{selectedFile ? `${formatApkSize(selectedFile.size)} · Pronto para enviar` : 'ou clique para escolher o arquivo'}</small>
+                  <strong>{selectedFile ? selectedFile.name : touchOnly ? 'Toque para escolher o APK' : 'Arraste seu APK para cá'}</strong>
+                  <small>{selectedFile ? `${formatApkSize(selectedFile.size)} · Pronto para enviar` : touchOnly ? 'Ele fica no app Arquivos do iPhone' : 'ou clique para escolher o arquivo'}</small>
                 </span>
                 <span className="apk-picker-action">{selectedFile ? 'Trocar arquivo' : 'Selecionar APK'}</span>
               </button>
