@@ -1,0 +1,2419 @@
+{
+  "apagar cliente": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "success",
+          "message": "Cliente apagado."
+        }
+      ]
+    },
+    "log": [
+      [
+        "execute",
+        "DELETE FROM clientes WHERE id = :id AND user_id = :userId",
+        {
+          "id": 42,
+          "userId": 7
+        }
+      ]
+    ]
+  },
+  "arquivar cliente": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "success",
+          "message": "Cliente arquivado."
+        }
+      ]
+    },
+    "log": [
+      [
+        "execute",
+        "UPDATE clientes SET arquivado = 1 WHERE id = :id AND user_id = :userId",
+        {
+          "id": 42,
+          "userId": 7
+        }
+      ]
+    ]
+  },
+  "desarquivar cliente": {
+    "resultado": {
+      "redirect": "/clientes?arquivados=1",
+      "notices": [
+        {
+          "type": "success",
+          "message": "Cliente desarquivado."
+        }
+      ]
+    },
+    "log": [
+      [
+        "execute",
+        "UPDATE clientes SET arquivado = 0 WHERE id = :id AND user_id = :userId",
+        {
+          "id": 42,
+          "userId": 7
+        }
+      ]
+    ]
+  },
+  "criar teste": {
+    "resultado": {
+      "redirect": "/clientes-em-teste",
+      "notices": [
+        {
+          "type": "success",
+          "message": "Teste criado."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT nome FROM servidores WHERE user_id = :userId AND nome = :servidor LIMIT 1",
+        {
+          "userId": 7,
+          "servidor": "Alpha"
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.execute",
+        "INSERT INTO clientes (user_id, nome, telefone, user, senha, servidor, plano, valor, telas, status, vencimento, hora_vencimento, creditos_gastos, pago_em, valor_pago, custo_pagamento, forma_pagamento, aplicativo, dispositivo, observacoes, data_inicio, enviar_boas_vindas, pagamento_token) VALUES (:userId, :nome, :telefone, :user, :senha, :servidor, 'Teste', 0, 1, 'Teste', :vencimento, :hora, 0, NULL, NULL, NULL, NULL, :aplicativo, :dispositivo, :observacoes, :inicio, 0, :pagamentoToken)",
+        {
+          "userId": 7,
+          "nome": "Caio",
+          "telefone": "+5511977776666",
+          "user": "",
+          "senha": null,
+          "servidor": "Alpha",
+          "vencimento": "2099-01-01",
+          "hora": "20:00",
+          "aplicativo": null,
+          "dispositivo": null,
+          "observacoes": null,
+          "inicio": "2026-12-08",
+          "pagamentoToken": "07070707070707070707070707070707"
+        }
+      ],
+      [
+        "atividade",
+        {
+          "userId": 7,
+          "clientId": 501,
+          "type": "cadastro",
+          "title": "Teste criado",
+          "detail": "Teste até 01/01/2099 às 20:00 (horário de Brasília)."
+        },
+        true
+      ],
+      [
+        "commit"
+      ]
+    ]
+  },
+  "criar teste inválido": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Informe o nome de quem vai testar."
+        }
+      ]
+    },
+    "log": []
+  },
+  "renovar planos sem mensagem": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-success",
+          "message": "Renovação registrada. Total: R$ 35,00."
+        }
+      ]
+    },
+    "log": [
+      [
+        "renovarPlanos",
+        {
+          "userId": 7,
+          "clienteId": 42,
+          "selecao": "todos",
+          "periodos": 1,
+          "chave": "k1",
+          "formaPagamento": "PIX",
+          "antesDeConfirmar": false
+        }
+      ],
+      [
+        "verificarCreditos",
+        [
+          7,
+          "",
+          0,
+          0
+        ]
+      ]
+    ]
+  },
+  "renovar planos repetido": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-success",
+          "message": "Renovação já registrada."
+        }
+      ]
+    },
+    "log": [
+      [
+        "renovarPlanos",
+        {
+          "userId": 7,
+          "clienteId": 42,
+          "selecao": "todos",
+          "periodos": 1,
+          "chave": "repetida",
+          "formaPagamento": "PIX",
+          "antesDeConfirmar": false
+        }
+      ]
+    ]
+  },
+  "renovar planos com mensagem": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-success",
+          "message": "Renovação registrada. Total: R$ 35,00."
+        },
+        {
+          "type": "modal-success",
+          "message": "Mensagem de renovação enviada pelo WhatsApp."
+        }
+      ]
+    },
+    "log": [
+      [
+        "renovarPlanos",
+        {
+          "userId": 7,
+          "clienteId": 42,
+          "selecao": "todos",
+          "periodos": 1,
+          "chave": "k2",
+          "formaPagamento": "PIX",
+          "antesDeConfirmar": true
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT id, titulo, mensagem, media_tipo AS mediaTipo, media_path AS mediaPath FROM mensagens WHERE id = :mensagemId AND user_id = :userId LIMIT 1",
+        {
+          "mensagemId": 9,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-principal",
+          "para": "+55 11999990000",
+          "nome": "Ana",
+          "mensagem": {
+            "id": 9,
+            "titulo": "Modelo",
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": {
+            "pixChave": "pix@loja",
+            "pixNome": "Loja",
+            "pixTipo": "email"
+          },
+          "comConexao": true
+        }
+      ],
+      [
+        "verificarCreditos",
+        [
+          7,
+          "",
+          0,
+          0
+        ]
+      ]
+    ]
+  },
+  "renovar planos sem escolher mensagem": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Selecione a mensagem do WhatsApp antes de renovar."
+        }
+      ]
+    },
+    "log": []
+  },
+  "renovar planos com WhatsApp sem confirmar": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Renovação não salva: o WhatsApp não confirmou o envio da mensagem. Ela ainda pode chegar; confira a conversa antes de tentar novamente."
+        }
+      ]
+    },
+    "log": [
+      [
+        "renovarPlanos",
+        {
+          "userId": 7,
+          "clienteId": 42,
+          "selecao": "todos",
+          "periodos": 1,
+          "chave": "k3",
+          "formaPagamento": "PIX",
+          "antesDeConfirmar": true
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT id, titulo, mensagem, media_tipo AS mediaTipo, media_path AS mediaPath FROM mensagens WHERE id = :mensagemId AND user_id = :userId LIMIT 1",
+        {
+          "mensagemId": 9,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-principal",
+          "para": "+55 11999990000",
+          "nome": "Ana",
+          "mensagem": {
+            "id": 9,
+            "titulo": "Modelo",
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": {
+            "pixChave": "pix@loja",
+            "pixNome": "Loja",
+            "pixTipo": "email"
+          },
+          "comConexao": true
+        }
+      ]
+    ]
+  },
+  "renovar planos com WhatsApp falhando": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Renovação não salva: não foi possível enviar a mensagem pelo WhatsApp. sem internet"
+        }
+      ]
+    },
+    "log": [
+      [
+        "renovarPlanos",
+        {
+          "userId": 7,
+          "clienteId": 42,
+          "selecao": "todos",
+          "periodos": 1,
+          "chave": "k4",
+          "formaPagamento": "PIX",
+          "antesDeConfirmar": true
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT id, titulo, mensagem, media_tipo AS mediaTipo, media_path AS mediaPath FROM mensagens WHERE id = :mensagemId AND user_id = :userId LIMIT 1",
+        {
+          "mensagemId": 9,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-principal",
+          "para": "+55 11999990000",
+          "nome": "Ana",
+          "mensagem": {
+            "id": 9,
+            "titulo": "Modelo",
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": {
+            "pixChave": "pix@loja",
+            "pixNome": "Loja",
+            "pixTipo": "email"
+          },
+          "comConexao": true
+        }
+      ]
+    ]
+  },
+  "renovar planos sem dispositivo": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Renovação não salva: cadastre um dispositivo em WhatsApp antes de enviar mensagens."
+        }
+      ]
+    },
+    "log": [
+      [
+        "renovarPlanos",
+        {
+          "userId": 7,
+          "clienteId": 42,
+          "selecao": "todos",
+          "periodos": 1,
+          "chave": "k5",
+          "formaPagamento": "PIX",
+          "antesDeConfirmar": true
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT id, titulo, mensagem, media_tipo AS mediaTipo, media_path AS mediaPath FROM mensagens WHERE id = :mensagemId AND user_id = :userId LIMIT 1",
+        {
+          "mensagemId": 9,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ]
+    ]
+  },
+  "pagamento repetido em 30s": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-success",
+          "message": "Pagamento ja registrado."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT id FROM transacoes WHERE user_id = :userId AND cliente_id = :id AND descricao = 'Renovação' AND created_at >= DATE_SUB(NOW(), INTERVAL 30 SECOND) ORDER BY id DESC LIMIT 1",
+        {
+          "userId": 7,
+          "id": 42
+        }
+      ]
+    ]
+  },
+  "pagamento com data inválida": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Data inválida. Use dd/mm/aaaa."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT id FROM transacoes WHERE user_id = :userId AND cliente_id = :id AND descricao = 'Renovação' AND created_at >= DATE_SUB(NOW(), INTERVAL 30 SECOND) ORDER BY id DESC LIMIT 1",
+        {
+          "userId": 7,
+          "id": 42
+        }
+      ]
+    ]
+  },
+  "pagamento sem plano": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Este cliente está sem plano e/ou servidor. Edite o cliente para preencher esses campos antes de renovar."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT id FROM transacoes WHERE user_id = :userId AND cliente_id = :id AND descricao = 'Renovação' AND created_at >= DATE_SUB(NOW(), INTERVAL 30 SECOND) ORDER BY id DESC LIMIT 1",
+        {
+          "userId": 7,
+          "id": 42
+        }
+      ]
+    ]
+  },
+  "pagamento com plano inexistente": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Plano não encontrado. Selecione um plano cadastrado para renovar."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT id FROM transacoes WHERE user_id = :userId AND cliente_id = :id AND descricao = 'Renovação' AND created_at >= DATE_SUB(NOW(), INTERVAL 30 SECOND) ORDER BY id DESC LIMIT 1",
+        {
+          "userId": 7,
+          "id": 42
+        }
+      ],
+      [
+        "queryOne",
+        "SELECT credito_gastos AS creditoGastos FROM planos WHERE user_id = :userId AND nome = :nome LIMIT 1",
+        {
+          "userId": 7,
+          "nome": "Velho"
+        }
+      ]
+    ]
+  },
+  "pagamento com servidor renomeado": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-success",
+          "message": "Pagamento registrado com sucesso."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT id FROM transacoes WHERE user_id = :userId AND cliente_id = :id AND descricao = 'Renovação' AND created_at >= DATE_SUB(NOW(), INTERVAL 30 SECOND) ORDER BY id DESC LIMIT 1",
+        {
+          "userId": 7,
+          "id": 42
+        }
+      ],
+      [
+        "queryOne",
+        "SELECT credito_gastos AS creditoGastos FROM planos WHERE user_id = :userId AND nome = :nome LIMIT 1",
+        {
+          "userId": 7,
+          "nome": "Mensal"
+        }
+      ],
+      [
+        "queryOne",
+        "SELECT id, nome, valor_cred AS valorCred, sessao, url_renovacao AS urlRenovacao FROM servidores WHERE user_id = :userId AND nome = :nome LIMIT 1",
+        {
+          "userId": 7,
+          "nome": "UNITV"
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT id, nome, valor_cred AS valorCred, sessao, url_renovacao AS urlRenovacao FROM servidores WHERE user_id = :userId AND nome LIKE :prefix LIMIT 2",
+        {
+          "userId": 7,
+          "prefix": "UNITV%"
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM clientes WHERE id = :id AND user_id = :userId FOR UPDATE",
+        {
+          "id": 42,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM transacoes WHERE user_id = :userId AND cliente_id = :id AND descricao = 'Renovação' AND created_at >= DATE_SUB(NOW(), INTERVAL 30 SECOND)",
+        {
+          "id": 42,
+          "userId": 7
+        }
+      ],
+      [
+        "debitar",
+        {
+          "userId": 7,
+          "servidor": "UNITV 30 DIAS",
+          "consumo": 4
+        }
+      ],
+      [
+        "conn.execute",
+        "UPDATE clientes SET pago_em = COALESCE(:pagoEm, :now), valor_pago = :valorPago, forma_pagamento = :formaPagamento, vencimento = :vencimento, plano = :plano, servidor = COALESCE(:servidorOrNull, servidor), valor = :valor, telas = :telas, creditos_gastos = :creditosGastos, custo_pagamento = :custoPagamento, observacao_pagamento = :observacaoPagamento, hora_vencimento = COALESCE(:horaVencimentoOrNull, hora_vencimento), status = 'Ativo' WHERE id = :id AND user_id = :userId",
+        {
+          "id": 42,
+          "userId": 7,
+          "pagoEm": "2026-03-10",
+          "now": "2026-03-10 12:00:00",
+          "valorPago": 30,
+          "formaPagamento": "PIX",
+          "vencimento": "2026-04-10",
+          "plano": "Mensal",
+          "servidorOrNull": "UNITV 30 DIAS",
+          "valor": 30,
+          "telas": 2,
+          "creditosGastos": 1,
+          "custoPagamento": 18,
+          "observacaoPagamento": null,
+          "horaVencimentoOrNull": null
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT *, valor_pago AS valorPago, custo_pagamento AS custoPagamento, forma_pagamento AS formaPagamento FROM clientes WHERE id = :id AND user_id = :userId LIMIT 1",
+        {
+          "id": 42,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT INTO transacoes (user_id, data, forma_pagamento, cliente_id, cliente_nome, descricao, plano, servidor, telas, creditos, custo, valor_venda, lucro) VALUES (:userId, :data, :formaPagamento, :clienteId, :clienteNome, :descricao, :plano, :servidor, :telas, :creditos, :custo, :valorVenda, :lucro)",
+        {
+          "userId": 7,
+          "clienteId": 42,
+          "clienteNome": "Ana",
+          "descricao": "Renovação",
+          "data": "2026-03-10",
+          "formaPagamento": "PIX",
+          "plano": "Mensal",
+          "servidor": "UNITV 30 DIAS",
+          "telas": 1,
+          "creditos": 4,
+          "custo": 9,
+          "valorVenda": 30,
+          "lucro": 21
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "verificarCreditos",
+        [
+          7,
+          "UNITV 30 DIAS",
+          50,
+          46
+        ]
+      ]
+    ]
+  },
+  "pagamento com mensagem": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-success",
+          "message": "Pagamento registrado com sucesso."
+        },
+        {
+          "type": "modal-success",
+          "message": "Mensagem enviada ao cliente pelo WhatsApp."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT id FROM transacoes WHERE user_id = :userId AND cliente_id = :id AND descricao = 'Renovação' AND created_at >= DATE_SUB(NOW(), INTERVAL 30 SECOND) ORDER BY id DESC LIMIT 1",
+        {
+          "userId": 7,
+          "id": 42
+        }
+      ],
+      [
+        "queryOne",
+        "SELECT credito_gastos AS creditoGastos FROM planos WHERE user_id = :userId AND nome = :nome LIMIT 1",
+        {
+          "userId": 7,
+          "nome": "Mensal"
+        }
+      ],
+      [
+        "queryOne",
+        "SELECT id, nome, valor_cred AS valorCred, sessao, url_renovacao AS urlRenovacao FROM servidores WHERE user_id = :userId AND nome = :nome LIMIT 1",
+        {
+          "userId": 7,
+          "nome": "Alpha"
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM clientes WHERE id = :id AND user_id = :userId FOR UPDATE",
+        {
+          "id": 42,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM transacoes WHERE user_id = :userId AND cliente_id = :id AND descricao = 'Renovação' AND created_at >= DATE_SUB(NOW(), INTERVAL 30 SECOND)",
+        {
+          "id": 42,
+          "userId": 7
+        }
+      ],
+      [
+        "debitar",
+        {
+          "userId": 7,
+          "servidor": "Alpha",
+          "consumo": 6
+        }
+      ],
+      [
+        "conn.execute",
+        "UPDATE clientes SET pago_em = COALESCE(:pagoEm, :now), valor_pago = :valorPago, forma_pagamento = :formaPagamento, vencimento = :vencimento, plano = :plano, servidor = COALESCE(:servidorOrNull, servidor), valor = :valor, telas = :telas, creditos_gastos = :creditosGastos, custo_pagamento = :custoPagamento, observacao_pagamento = :observacaoPagamento, hora_vencimento = COALESCE(:horaVencimentoOrNull, hora_vencimento), status = 'Ativo' WHERE id = :id AND user_id = :userId",
+        {
+          "id": 42,
+          "userId": 7,
+          "pagoEm": null,
+          "now": "2026-03-10 12:00:00",
+          "valorPago": 25,
+          "formaPagamento": null,
+          "vencimento": "2026-04-10",
+          "plano": "Mensal",
+          "servidorOrNull": "Alpha",
+          "valor": 10,
+          "telas": 1,
+          "creditosGastos": 3,
+          "custoPagamento": 3,
+          "observacaoPagamento": null,
+          "horaVencimentoOrNull": null
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT *, valor_pago AS valorPago, custo_pagamento AS custoPagamento, forma_pagamento AS formaPagamento FROM clientes WHERE id = :id AND user_id = :userId LIMIT 1",
+        {
+          "id": 42,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT INTO transacoes (user_id, data, forma_pagamento, cliente_id, cliente_nome, descricao, plano, servidor, telas, creditos, custo, valor_venda, lucro) VALUES (:userId, :data, :formaPagamento, :clienteId, :clienteNome, :descricao, :plano, :servidor, :telas, :creditos, :custo, :valorVenda, :lucro)",
+        {
+          "userId": 7,
+          "clienteId": 42,
+          "clienteNome": "Ana",
+          "descricao": "Renovação",
+          "data": "2026-03-10",
+          "formaPagamento": "PIX",
+          "plano": "Mensal",
+          "servidor": "UNITV 30 DIAS",
+          "telas": 1,
+          "creditos": 6,
+          "custo": 9,
+          "valorVenda": 30,
+          "lucro": 21
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT id, titulo, mensagem, media_tipo AS mediaTipo, media_path AS mediaPath FROM mensagens WHERE id = :mensagemId AND user_id = :userId LIMIT 1",
+        {
+          "mensagemId": 9,
+          "userId": 7
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-principal",
+          "para": "+55 11999990000",
+          "nome": "Ana",
+          "mensagem": {
+            "id": 9,
+            "titulo": "Modelo",
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": {
+            "pixChave": "pix@loja",
+            "pixNome": "Loja",
+            "pixTipo": "email"
+          },
+          "comConexao": true
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "verificarCreditos",
+        [
+          7,
+          "Alpha",
+          50,
+          44
+        ]
+      ]
+    ]
+  },
+  "pagamento de cliente que sumiu": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Cliente não encontrado."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT id FROM transacoes WHERE user_id = :userId AND cliente_id = :id AND descricao = 'Renovação' AND created_at >= DATE_SUB(NOW(), INTERVAL 30 SECOND) ORDER BY id DESC LIMIT 1",
+        {
+          "userId": 7,
+          "id": 42
+        }
+      ],
+      [
+        "queryOne",
+        "SELECT credito_gastos AS creditoGastos FROM planos WHERE user_id = :userId AND nome = :nome LIMIT 1",
+        {
+          "userId": 7,
+          "nome": "Mensal"
+        }
+      ],
+      [
+        "queryOne",
+        "SELECT id, nome, valor_cred AS valorCred, sessao, url_renovacao AS urlRenovacao FROM servidores WHERE user_id = :userId AND nome = :nome LIMIT 1",
+        {
+          "userId": 7,
+          "nome": "Alpha"
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.query",
+        "SELECT id FROM clientes WHERE id = :id AND user_id = :userId FOR UPDATE",
+        {
+          "id": 42,
+          "userId": 7
+        }
+      ],
+      [
+        "rollback"
+      ]
+    ]
+  },
+  "WhatsApp com dispositivo de outra conta": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Dispositivo indisponível para esta conta."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE sessao = :sessao AND user_id = :userId LIMIT 1",
+        {
+          "sessao": "alheio",
+          "userId": 7
+        }
+      ]
+    ]
+  },
+  "WhatsApp sem dispositivo": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Cadastre um dispositivo em WhatsApp antes de enviar mensagens."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ]
+    ]
+  },
+  "WhatsApp para cliente inexistente": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Cliente não encontrado."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM clientes WHERE id = :id AND user_id = :userId LIMIT 1",
+        {
+          "id": 42,
+          "userId": 7
+        }
+      ]
+    ]
+  },
+  "WhatsApp sem texto nem anexo": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Digite uma mensagem ou anexe uma mídia."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM clientes WHERE id = :id AND user_id = :userId LIMIT 1",
+        {
+          "id": 42,
+          "userId": 7
+        }
+      ]
+    ]
+  },
+  "WhatsApp com tipo de anexo sem arquivo": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Selecione o arquivo do anexo."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ]
+    ]
+  },
+  "WhatsApp com texto do modelo, entregue": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-success",
+          "message": "Mensagem entregue para Ana."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM clientes WHERE id = :id AND user_id = :userId LIMIT 1",
+        {
+          "id": 42,
+          "userId": 7
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT mensagem FROM mensagens WHERE id = :mensagemId AND user_id = :userId LIMIT 1",
+        {
+          "mensagemId": 9,
+          "userId": 7
+        }
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-principal",
+          "para": "+55 11999990000",
+          "nome": "Ana",
+          "mensagem": {
+            "mensagem": "Seu plano vence amanhã",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": {
+            "pixChave": "pix@loja",
+            "pixNome": "Loja",
+            "pixTipo": "email"
+          },
+          "comConexao": false
+        }
+      ],
+      [
+        "atividade",
+        {
+          "userId": 7,
+          "clientId": 42,
+          "type": "mensagem",
+          "title": "Mensagem entregue",
+          "detail": "Entrega confirmada pelo WhatsApp."
+        },
+        false
+      ]
+    ]
+  },
+  "WhatsApp escolhendo dispositivo, não entregue": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-success",
+          "message": "Mensagem enviada ao WhatsApp para Ana. A entrega ainda não foi confirmada."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE sessao = :sessao AND user_id = :userId LIMIT 1",
+        {
+          "sessao": "loja-2",
+          "userId": 7
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM clientes WHERE id = :id AND user_id = :userId LIMIT 1",
+        {
+          "id": 42,
+          "userId": 7
+        }
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-2",
+          "para": "+55 11999990000",
+          "nome": "Ana",
+          "mensagem": {
+            "mensagem": "Oi",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": {
+            "pixChave": "pix@loja",
+            "pixNome": "Loja",
+            "pixTipo": "email"
+          },
+          "comConexao": false
+        }
+      ],
+      [
+        "atividade",
+        {
+          "userId": 7,
+          "clientId": 42,
+          "type": "mensagem",
+          "title": "Mensagem enviada",
+          "detail": "Aceita pelo WhatsApp; entrega ao cliente ainda não confirmada.",
+          "whatsappSession": "loja-2",
+          "whatsappMessageId": "m1"
+        },
+        false
+      ]
+    ]
+  },
+  "WhatsApp pendente": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "O WhatsApp ainda não confirmou o envio. Confira a conversa antes de reenviar; a mensagem pode chegar depois."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM clientes WHERE id = :id AND user_id = :userId LIMIT 1",
+        {
+          "id": 42,
+          "userId": 7
+        }
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-principal",
+          "para": "+55 11999990000",
+          "nome": "Ana",
+          "mensagem": {
+            "mensagem": "Oi",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": {
+            "pixChave": "pix@loja",
+            "pixNome": "Loja",
+            "pixTipo": "email"
+          },
+          "comConexao": false
+        }
+      ]
+    ]
+  },
+  "WhatsApp com erro": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Não foi possível enviar para Ana: número inválido"
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "queryRows",
+        "SELECT * FROM clientes WHERE id = :id AND user_id = :userId LIMIT 1",
+        {
+          "id": 42,
+          "userId": 7
+        }
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-principal",
+          "para": "+55 11999990000",
+          "nome": "Ana",
+          "mensagem": {
+            "mensagem": "Oi",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": {
+            "pixChave": "pix@loja",
+            "pixNome": "Loja",
+            "pixTipo": "email"
+          },
+          "comConexao": false
+        }
+      ]
+    ]
+  },
+  "cadastro sem campos obrigatórios": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "error",
+          "message": "Preencha nome, WhatsApp, vencimento, plano e servidor."
+        }
+      ]
+    },
+    "log": []
+  },
+  "cadastro com situação inválida": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Situação do cliente inválida."
+        }
+      ]
+    },
+    "log": []
+  },
+  "cadastro com senha longa": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "A senha IPTV deve ter no máximo 190 caracteres."
+        }
+      ]
+    },
+    "log": []
+  },
+  "cadastro com data de pagamento inválida": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "error",
+          "message": "Data de pagamento inválida. Use dd/mm/aaaa."
+        }
+      ]
+    },
+    "log": []
+  },
+  "cadastro de teste já encerrado": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "O término do teste deve ser no futuro."
+        }
+      ]
+    },
+    "log": []
+  },
+  "cadastro de teste sem horário": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Informe a data e o horário de término do teste."
+        }
+      ]
+    },
+    "log": []
+  },
+  "cadastro com valor zero": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Informe um valor positivo e pelo menos uma tela para o primeiro servidor."
+        }
+      ]
+    },
+    "log": []
+  },
+  "cadastro sem aplicativo": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Selecione o aplicativo do primeiro servidor na aba Apps."
+        }
+      ]
+    },
+    "log": []
+  },
+  "cadastro sem dispositivo": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Selecione o dispositivo do primeiro servidor na aba Apps."
+        }
+      ]
+    },
+    "log": []
+  },
+  "cadastro repetido em 15s": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "success",
+          "message": "Cliente criado."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT id FROM clientes WHERE user_id = :userId AND telefone = :telefone AND created_at >= DATE_SUB(NOW(), INTERVAL 15 SECOND) ORDER BY id DESC LIMIT 1",
+        {
+          "userId": 7,
+          "telefone": "+55 (11) 98888-7777"
+        }
+      ]
+    ]
+  },
+  "cadastro sem pagamento": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "success",
+          "message": "Cliente criado."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT id FROM clientes WHERE user_id = :userId AND telefone = :telefone AND created_at >= DATE_SUB(NOW(), INTERVAL 15 SECOND) ORDER BY id DESC LIMIT 1",
+        {
+          "userId": 7,
+          "telefone": "+55 (11) 98888-7777"
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.execute",
+        "INSERT INTO clientes (user_id, nome, user, telefone, vencimento, plano, valor, status, servidor, telas, creditos_gastos, pago_em, valor_pago, forma_pagamento, custo_pagamento, observacao_pagamento, senha, email, captacao, aniversario, link_m3u, time_cliente, telefone_secundario, observacoes, data_inicio, hora_vencimento, pontos_fidelidade, enviar_boas_vindas, dispositivo, aplicativo, pagamento_token, plano_adicional) VALUES (:userId, :nome, :user, :telefone, :vencimento, :plano, :valor, :status, :servidor, :telas, :creditosGastos, :pagoEm, :valorPago, :formaPagamento, :custoPagamento, :observacaoPagamento, :senha, :email, :captacao, :aniversario, :linkM3u, :timeCliente, :telefoneSecundario, :observacoes, :dataInicio, :horaVencimento, :pontosFidelidade, :enviarBoasVindas, :dispositivo, :aplicativo, :pagamentoToken, :planoAdicional)",
+        {
+          "id": null,
+          "userId": 7,
+          "nome": "Bruno",
+          "user": "",
+          "telefone": "+55 (11) 98888-7777",
+          "vencimento": "2026-04-10",
+          "plano": "Mensal",
+          "valor": 30,
+          "status": "Ativo",
+          "servidor": "Alpha",
+          "telas": 1,
+          "creditosGastos": 1,
+          "pagoEm": null,
+          "valorPago": null,
+          "formaPagamento": null,
+          "custoPagamento": null,
+          "observacaoPagamento": null,
+          "senha": null,
+          "email": null,
+          "captacao": null,
+          "aniversario": null,
+          "linkM3u": null,
+          "timeCliente": null,
+          "telefoneSecundario": null,
+          "observacoes": null,
+          "dataInicio": null,
+          "horaVencimento": null,
+          "pontosFidelidade": 0,
+          "enviarBoasVindas": 0,
+          "dispositivo": null,
+          "aplicativo": null,
+          "pagamentoToken": "07070707070707070707070707070707",
+          "planoAdicional": null
+        }
+      ],
+      [
+        "commit"
+      ]
+    ]
+  },
+  "cadastro com pagamento e custo automático": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "success",
+          "message": "Cliente criado."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT id FROM clientes WHERE user_id = :userId AND telefone = :telefone AND created_at >= DATE_SUB(NOW(), INTERVAL 15 SECOND) ORDER BY id DESC LIMIT 1",
+        {
+          "userId": 7,
+          "telefone": "+55 11988887777"
+        }
+      ],
+      [
+        "queryOne",
+        "SELECT id, nome, valor_cred AS valorCred, sessao, url_renovacao AS urlRenovacao FROM servidores WHERE user_id = :userId AND nome = :nome LIMIT 1",
+        {
+          "userId": 7,
+          "nome": "Alpha"
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.execute",
+        "INSERT INTO clientes (user_id, nome, user, telefone, vencimento, plano, valor, status, servidor, telas, creditos_gastos, pago_em, valor_pago, forma_pagamento, custo_pagamento, observacao_pagamento, senha, email, captacao, aniversario, link_m3u, time_cliente, telefone_secundario, observacoes, data_inicio, hora_vencimento, pontos_fidelidade, enviar_boas_vindas, dispositivo, aplicativo, pagamento_token, plano_adicional) VALUES (:userId, :nome, :user, :telefone, :vencimento, :plano, :valor, :status, :servidor, :telas, :creditosGastos, :pagoEm, :valorPago, :formaPagamento, :custoPagamento, :observacaoPagamento, :senha, :email, :captacao, :aniversario, :linkM3u, :timeCliente, :telefoneSecundario, :observacoes, :dataInicio, :horaVencimento, :pontosFidelidade, :enviarBoasVindas, :dispositivo, :aplicativo, :pagamentoToken, :planoAdicional)",
+        {
+          "id": null,
+          "userId": 7,
+          "nome": "Bruno",
+          "user": "",
+          "telefone": "+55 11988887777",
+          "vencimento": "2026-04-10",
+          "plano": "Mensal",
+          "valor": 30,
+          "status": "Ativo",
+          "servidor": "Alpha",
+          "telas": 1,
+          "creditosGastos": 2,
+          "pagoEm": "2026-03-10 12:00:00",
+          "valorPago": 30,
+          "formaPagamento": "PIX",
+          "custoPagamento": 10,
+          "observacaoPagamento": null,
+          "senha": null,
+          "email": null,
+          "captacao": null,
+          "aniversario": null,
+          "linkM3u": null,
+          "timeCliente": null,
+          "telefoneSecundario": null,
+          "observacoes": null,
+          "dataInicio": null,
+          "horaVencimento": null,
+          "pontosFidelidade": 0,
+          "enviarBoasVindas": 0,
+          "dispositivo": null,
+          "aplicativo": null,
+          "pagamentoToken": "07070707070707070707070707070707",
+          "planoAdicional": null
+        }
+      ],
+      [
+        "conn.execute",
+        "UPDATE servidores SET creditos = creditos - :consumido WHERE user_id = :userId AND nome = :servidor",
+        {
+          "consumido": 2,
+          "userId": 7,
+          "servidor": "Alpha"
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT INTO transacoes (user_id, data, forma_pagamento, cliente_id, cliente_nome, descricao, plano, servidor, telas, creditos, custo, valor_venda, lucro) VALUES (:userId, :data, :formaPagamento, :clienteId, :clienteNome, :descricao, :plano, :servidor, :telas, :creditos, :custo, :valorVenda, :lucro)",
+        {
+          "userId": 7,
+          "clienteId": 501,
+          "clienteNome": "Bruno",
+          "descricao": "Cadastro",
+          "data": "2026-03-10",
+          "formaPagamento": "PIX",
+          "plano": "Mensal",
+          "servidor": "Alpha",
+          "telas": 1,
+          "creditos": 2,
+          "custo": 10,
+          "valorVenda": 30,
+          "lucro": 20
+        }
+      ],
+      [
+        "commit"
+      ]
+    ]
+  },
+  "cadastro com segundo servidor": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "success",
+          "message": "Cliente criado."
+        }
+      ]
+    },
+    "log": [
+      [
+        "validarPlanoAdicional",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "queryOne",
+        "SELECT id FROM clientes WHERE user_id = :userId AND telefone = :telefone AND created_at >= DATE_SUB(NOW(), INTERVAL 15 SECOND) ORDER BY id DESC LIMIT 1",
+        {
+          "userId": 7,
+          "telefone": "+55 (11) 98888-7777"
+        }
+      ],
+      [
+        "queryOne",
+        "SELECT id, nome, valor_cred AS valorCred, sessao, url_renovacao AS urlRenovacao FROM servidores WHERE user_id = :userId AND nome = :nome LIMIT 1",
+        {
+          "userId": 7,
+          "nome": "Alpha"
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.execute",
+        "INSERT INTO clientes (user_id, nome, user, telefone, vencimento, plano, valor, status, servidor, telas, creditos_gastos, pago_em, valor_pago, forma_pagamento, custo_pagamento, observacao_pagamento, senha, email, captacao, aniversario, link_m3u, time_cliente, telefone_secundario, observacoes, data_inicio, hora_vencimento, pontos_fidelidade, enviar_boas_vindas, dispositivo, aplicativo, pagamento_token, plano_adicional) VALUES (:userId, :nome, :user, :telefone, :vencimento, :plano, :valor, :status, :servidor, :telas, :creditosGastos, :pagoEm, :valorPago, :formaPagamento, :custoPagamento, :observacaoPagamento, :senha, :email, :captacao, :aniversario, :linkM3u, :timeCliente, :telefoneSecundario, :observacoes, :dataInicio, :horaVencimento, :pontosFidelidade, :enviarBoasVindas, :dispositivo, :aplicativo, :pagamentoToken, :planoAdicional)",
+        {
+          "id": null,
+          "userId": 7,
+          "nome": "Bruno",
+          "user": "",
+          "telefone": "+55 (11) 98888-7777",
+          "vencimento": "2026-04-10",
+          "plano": "Mensal",
+          "valor": 30,
+          "status": "Ativo",
+          "servidor": "Alpha",
+          "telas": 1,
+          "creditosGastos": 1,
+          "pagoEm": "2026-03-09",
+          "valorPago": 30,
+          "formaPagamento": null,
+          "custoPagamento": 5,
+          "observacaoPagamento": null,
+          "senha": null,
+          "email": null,
+          "captacao": null,
+          "aniversario": null,
+          "linkM3u": null,
+          "timeCliente": null,
+          "telefoneSecundario": null,
+          "observacoes": null,
+          "dataInicio": null,
+          "horaVencimento": null,
+          "pontosFidelidade": 0,
+          "enviarBoasVindas": 0,
+          "dispositivo": "TV Box",
+          "aplicativo": "IPTV Smarters",
+          "pagamentoToken": "07070707070707070707070707070707",
+          "planoAdicional": "{\"id\":\"a1\",\"plano\":\"Mensal\",\"servidor\":\"Beta\",\"telas\":2,\"valor\":20,\"user\":\"b2\"}"
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT credito_gastos AS creditoGastos FROM planos WHERE user_id = :userId AND nome = :nome",
+        {
+          "userId": 7,
+          "nome": "Mensal"
+        }
+      ],
+      [
+        "debitar",
+        {
+          "userId": 7,
+          "servidor": "Beta",
+          "consumo": 4
+        }
+      ],
+      [
+        "conn.query",
+        "SELECT valor_cred FROM servidores WHERE user_id = :userId AND nome = :nome",
+        {
+          "userId": 7,
+          "nome": "Beta"
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT INTO transacoes (user_id, data, forma_pagamento, cliente_id, cliente_nome, descricao, plano, servidor, telas, creditos, custo, valor_venda, lucro) VALUES (:userId, :data, :formaPagamento, :clienteId, :clienteNome, :descricao, :plano, :servidor, :telas, :creditos, :custo, :valorVenda, :lucro)",
+        {
+          "userId": 7,
+          "clienteId": 501,
+          "clienteNome": "Bruno",
+          "descricao": "Cadastro",
+          "data": "2026-03-10",
+          "formaPagamento": null,
+          "plano": "Mensal",
+          "servidor": "Beta",
+          "telas": 2,
+          "creditos": 4,
+          "custo": 16,
+          "valorVenda": 20,
+          "lucro": 4
+        }
+      ],
+      [
+        "conn.execute",
+        "UPDATE clientes SET valor_pago = :valor, custo_pagamento = :custo WHERE id = :id AND user_id = :userId",
+        {
+          "id": 501,
+          "userId": 7,
+          "valor": 50,
+          "custo": 21
+        }
+      ],
+      [
+        "debitar",
+        {
+          "userId": 7,
+          "servidor": "Alpha",
+          "consumo": 1
+        }
+      ],
+      [
+        "conn.execute",
+        "INSERT INTO transacoes (user_id, data, forma_pagamento, cliente_id, cliente_nome, descricao, plano, servidor, telas, creditos, custo, valor_venda, lucro) VALUES (:userId, :data, :formaPagamento, :clienteId, :clienteNome, :descricao, :plano, :servidor, :telas, :creditos, :custo, :valorVenda, :lucro)",
+        {
+          "userId": 7,
+          "clienteId": 501,
+          "clienteNome": "Bruno",
+          "descricao": "Cadastro",
+          "data": "2026-03-09",
+          "formaPagamento": null,
+          "plano": "Mensal",
+          "servidor": "Alpha",
+          "telas": 1,
+          "creditos": 1,
+          "custo": 5,
+          "valorVenda": 30,
+          "lucro": 25
+        }
+      ],
+      [
+        "commit"
+      ]
+    ]
+  },
+  "cadastro de teste com boas-vindas": {
+    "resultado": {
+      "redirect": "/clientes-em-teste",
+      "notices": [
+        {
+          "type": "success",
+          "message": "Cliente criado."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT id FROM clientes WHERE user_id = :userId AND telefone = :telefone AND created_at >= DATE_SUB(NOW(), INTERVAL 15 SECOND) ORDER BY id DESC LIMIT 1",
+        {
+          "userId": 7,
+          "telefone": "+55 (11) 98888-7777"
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.execute",
+        "INSERT INTO clientes (user_id, nome, user, telefone, vencimento, plano, valor, status, servidor, telas, creditos_gastos, pago_em, valor_pago, forma_pagamento, custo_pagamento, observacao_pagamento, senha, email, captacao, aniversario, link_m3u, time_cliente, telefone_secundario, observacoes, data_inicio, hora_vencimento, pontos_fidelidade, enviar_boas_vindas, dispositivo, aplicativo, pagamento_token, plano_adicional) VALUES (:userId, :nome, :user, :telefone, :vencimento, :plano, :valor, :status, :servidor, :telas, :creditosGastos, :pagoEm, :valorPago, :formaPagamento, :custoPagamento, :observacaoPagamento, :senha, :email, :captacao, :aniversario, :linkM3u, :timeCliente, :telefoneSecundario, :observacoes, :dataInicio, :horaVencimento, :pontosFidelidade, :enviarBoasVindas, :dispositivo, :aplicativo, :pagamentoToken, :planoAdicional)",
+        {
+          "id": null,
+          "userId": 7,
+          "nome": "Bruno",
+          "user": "",
+          "telefone": "+55 (11) 98888-7777",
+          "vencimento": "2099-01-01",
+          "plano": "Mensal",
+          "valor": 30,
+          "status": "Teste",
+          "servidor": "Alpha",
+          "telas": 1,
+          "creditosGastos": 1,
+          "pagoEm": null,
+          "valorPago": null,
+          "formaPagamento": null,
+          "custoPagamento": null,
+          "observacaoPagamento": null,
+          "senha": null,
+          "email": null,
+          "captacao": null,
+          "aniversario": null,
+          "linkM3u": null,
+          "timeCliente": null,
+          "telefoneSecundario": null,
+          "observacoes": null,
+          "dataInicio": null,
+          "horaVencimento": "18:30",
+          "pontosFidelidade": 0,
+          "enviarBoasVindas": 1,
+          "dispositivo": null,
+          "aplicativo": null,
+          "pagamentoToken": "07070707070707070707070707070707",
+          "planoAdicional": null
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "queryOne",
+        "SELECT id, titulo, mensagem, media_tipo AS mediaTipo, media_path AS mediaPath FROM mensagens WHERE id = :mensagemId AND user_id = :userId LIMIT 1",
+        {
+          "mensagemId": 9,
+          "userId": 7
+        }
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-principal",
+          "para": "+55 (11) 98888-7777",
+          "nome": "Bruno",
+          "mensagem": {
+            "id": 9,
+            "titulo": "Modelo",
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": {
+            "pixChave": "pix@loja",
+            "pixNome": "Loja",
+            "pixTipo": "email"
+          },
+          "comConexao": false
+        }
+      ]
+    ]
+  },
+  "boas-vindas sem dispositivo": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "error",
+          "message": "Cliente criado, mas não enviei a mensagem de boas-vindas: cadastre um dispositivo em WhatsApp antes."
+        },
+        {
+          "type": "success",
+          "message": "Cliente criado."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT id FROM clientes WHERE user_id = :userId AND telefone = :telefone AND created_at >= DATE_SUB(NOW(), INTERVAL 15 SECOND) ORDER BY id DESC LIMIT 1",
+        {
+          "userId": 7,
+          "telefone": "+55 (11) 98888-7777"
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.execute",
+        "INSERT INTO clientes (user_id, nome, user, telefone, vencimento, plano, valor, status, servidor, telas, creditos_gastos, pago_em, valor_pago, forma_pagamento, custo_pagamento, observacao_pagamento, senha, email, captacao, aniversario, link_m3u, time_cliente, telefone_secundario, observacoes, data_inicio, hora_vencimento, pontos_fidelidade, enviar_boas_vindas, dispositivo, aplicativo, pagamento_token, plano_adicional) VALUES (:userId, :nome, :user, :telefone, :vencimento, :plano, :valor, :status, :servidor, :telas, :creditosGastos, :pagoEm, :valorPago, :formaPagamento, :custoPagamento, :observacaoPagamento, :senha, :email, :captacao, :aniversario, :linkM3u, :timeCliente, :telefoneSecundario, :observacoes, :dataInicio, :horaVencimento, :pontosFidelidade, :enviarBoasVindas, :dispositivo, :aplicativo, :pagamentoToken, :planoAdicional)",
+        {
+          "id": null,
+          "userId": 7,
+          "nome": "Bruno",
+          "user": "",
+          "telefone": "+55 (11) 98888-7777",
+          "vencimento": "2026-04-10",
+          "plano": "Mensal",
+          "valor": 30,
+          "status": "Ativo",
+          "servidor": "Alpha",
+          "telas": 1,
+          "creditosGastos": 1,
+          "pagoEm": null,
+          "valorPago": null,
+          "formaPagamento": null,
+          "custoPagamento": null,
+          "observacaoPagamento": null,
+          "senha": null,
+          "email": null,
+          "captacao": null,
+          "aniversario": null,
+          "linkM3u": null,
+          "timeCliente": null,
+          "telefoneSecundario": null,
+          "observacoes": null,
+          "dataInicio": null,
+          "horaVencimento": null,
+          "pontosFidelidade": 0,
+          "enviarBoasVindas": 1,
+          "dispositivo": null,
+          "aplicativo": null,
+          "pagamentoToken": "07070707070707070707070707070707",
+          "planoAdicional": null
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ]
+    ]
+  },
+  "boas-vindas com modelo apagado": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "error",
+          "message": "Cliente criado, mas o template de boas-vindas selecionado não foi encontrado."
+        },
+        {
+          "type": "success",
+          "message": "Cliente criado."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT id FROM clientes WHERE user_id = :userId AND telefone = :telefone AND created_at >= DATE_SUB(NOW(), INTERVAL 15 SECOND) ORDER BY id DESC LIMIT 1",
+        {
+          "userId": 7,
+          "telefone": "+55 (11) 98888-7777"
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.execute",
+        "INSERT INTO clientes (user_id, nome, user, telefone, vencimento, plano, valor, status, servidor, telas, creditos_gastos, pago_em, valor_pago, forma_pagamento, custo_pagamento, observacao_pagamento, senha, email, captacao, aniversario, link_m3u, time_cliente, telefone_secundario, observacoes, data_inicio, hora_vencimento, pontos_fidelidade, enviar_boas_vindas, dispositivo, aplicativo, pagamento_token, plano_adicional) VALUES (:userId, :nome, :user, :telefone, :vencimento, :plano, :valor, :status, :servidor, :telas, :creditosGastos, :pagoEm, :valorPago, :formaPagamento, :custoPagamento, :observacaoPagamento, :senha, :email, :captacao, :aniversario, :linkM3u, :timeCliente, :telefoneSecundario, :observacoes, :dataInicio, :horaVencimento, :pontosFidelidade, :enviarBoasVindas, :dispositivo, :aplicativo, :pagamentoToken, :planoAdicional)",
+        {
+          "id": null,
+          "userId": 7,
+          "nome": "Bruno",
+          "user": "",
+          "telefone": "+55 (11) 98888-7777",
+          "vencimento": "2026-04-10",
+          "plano": "Mensal",
+          "valor": 30,
+          "status": "Ativo",
+          "servidor": "Alpha",
+          "telas": 1,
+          "creditosGastos": 1,
+          "pagoEm": null,
+          "valorPago": null,
+          "formaPagamento": null,
+          "custoPagamento": null,
+          "observacaoPagamento": null,
+          "senha": null,
+          "email": null,
+          "captacao": null,
+          "aniversario": null,
+          "linkM3u": null,
+          "timeCliente": null,
+          "telefoneSecundario": null,
+          "observacoes": null,
+          "dataInicio": null,
+          "horaVencimento": null,
+          "pontosFidelidade": 0,
+          "enviarBoasVindas": 1,
+          "dispositivo": null,
+          "aplicativo": null,
+          "pagamentoToken": "07070707070707070707070707070707",
+          "planoAdicional": null
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "queryOne",
+        "SELECT id, titulo, mensagem, media_tipo AS mediaTipo, media_path AS mediaPath FROM mensagens WHERE id = :mensagemId AND user_id = :userId LIMIT 1",
+        {
+          "mensagemId": 9,
+          "userId": 7
+        }
+      ]
+    ]
+  },
+  "boas-vindas com falha no envio": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "error",
+          "message": "Cliente criado, mas não enviei a mensagem de boas-vindas: desconectado."
+        },
+        {
+          "type": "success",
+          "message": "Cliente criado."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT id FROM clientes WHERE user_id = :userId AND telefone = :telefone AND created_at >= DATE_SUB(NOW(), INTERVAL 15 SECOND) ORDER BY id DESC LIMIT 1",
+        {
+          "userId": 7,
+          "telefone": "+55 (11) 98888-7777"
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.execute",
+        "INSERT INTO clientes (user_id, nome, user, telefone, vencimento, plano, valor, status, servidor, telas, creditos_gastos, pago_em, valor_pago, forma_pagamento, custo_pagamento, observacao_pagamento, senha, email, captacao, aniversario, link_m3u, time_cliente, telefone_secundario, observacoes, data_inicio, hora_vencimento, pontos_fidelidade, enviar_boas_vindas, dispositivo, aplicativo, pagamento_token, plano_adicional) VALUES (:userId, :nome, :user, :telefone, :vencimento, :plano, :valor, :status, :servidor, :telas, :creditosGastos, :pagoEm, :valorPago, :formaPagamento, :custoPagamento, :observacaoPagamento, :senha, :email, :captacao, :aniversario, :linkM3u, :timeCliente, :telefoneSecundario, :observacoes, :dataInicio, :horaVencimento, :pontosFidelidade, :enviarBoasVindas, :dispositivo, :aplicativo, :pagamentoToken, :planoAdicional)",
+        {
+          "id": null,
+          "userId": 7,
+          "nome": "Bruno",
+          "user": "",
+          "telefone": "+55 (11) 98888-7777",
+          "vencimento": "2026-04-10",
+          "plano": "Mensal",
+          "valor": 30,
+          "status": "Ativo",
+          "servidor": "Alpha",
+          "telas": 1,
+          "creditosGastos": 1,
+          "pagoEm": null,
+          "valorPago": null,
+          "formaPagamento": null,
+          "custoPagamento": null,
+          "observacaoPagamento": null,
+          "senha": null,
+          "email": null,
+          "captacao": null,
+          "aniversario": null,
+          "linkM3u": null,
+          "timeCliente": null,
+          "telefoneSecundario": null,
+          "observacoes": null,
+          "dataInicio": null,
+          "horaVencimento": null,
+          "pontosFidelidade": 0,
+          "enviarBoasVindas": 1,
+          "dispositivo": null,
+          "aplicativo": null,
+          "pagamentoToken": "07070707070707070707070707070707",
+          "planoAdicional": null
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "queryOne",
+        "SELECT id, titulo, mensagem, media_tipo AS mediaTipo, media_path AS mediaPath FROM mensagens WHERE id = :mensagemId AND user_id = :userId LIMIT 1",
+        {
+          "mensagemId": 9,
+          "userId": 7
+        }
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-principal",
+          "para": "+55 (11) 98888-7777",
+          "nome": "Bruno",
+          "mensagem": {
+            "id": 9,
+            "titulo": "Modelo",
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": {
+            "pixChave": "pix@loja",
+            "pixNome": "Loja",
+            "pixTipo": "email"
+          },
+          "comConexao": false
+        }
+      ]
+    ]
+  },
+  "boas-vindas com envio lançando erro": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "error",
+          "message": "Cliente criado, mas não enviei a mensagem de boas-vindas: timeout."
+        },
+        {
+          "type": "success",
+          "message": "Cliente criado."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT id FROM clientes WHERE user_id = :userId AND telefone = :telefone AND created_at >= DATE_SUB(NOW(), INTERVAL 15 SECOND) ORDER BY id DESC LIMIT 1",
+        {
+          "userId": 7,
+          "telefone": "+55 (11) 98888-7777"
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.execute",
+        "INSERT INTO clientes (user_id, nome, user, telefone, vencimento, plano, valor, status, servidor, telas, creditos_gastos, pago_em, valor_pago, forma_pagamento, custo_pagamento, observacao_pagamento, senha, email, captacao, aniversario, link_m3u, time_cliente, telefone_secundario, observacoes, data_inicio, hora_vencimento, pontos_fidelidade, enviar_boas_vindas, dispositivo, aplicativo, pagamento_token, plano_adicional) VALUES (:userId, :nome, :user, :telefone, :vencimento, :plano, :valor, :status, :servidor, :telas, :creditosGastos, :pagoEm, :valorPago, :formaPagamento, :custoPagamento, :observacaoPagamento, :senha, :email, :captacao, :aniversario, :linkM3u, :timeCliente, :telefoneSecundario, :observacoes, :dataInicio, :horaVencimento, :pontosFidelidade, :enviarBoasVindas, :dispositivo, :aplicativo, :pagamentoToken, :planoAdicional)",
+        {
+          "id": null,
+          "userId": 7,
+          "nome": "Bruno",
+          "user": "",
+          "telefone": "+55 (11) 98888-7777",
+          "vencimento": "2026-04-10",
+          "plano": "Mensal",
+          "valor": 30,
+          "status": "Ativo",
+          "servidor": "Alpha",
+          "telas": 1,
+          "creditosGastos": 1,
+          "pagoEm": null,
+          "valorPago": null,
+          "formaPagamento": null,
+          "custoPagamento": null,
+          "observacaoPagamento": null,
+          "senha": null,
+          "email": null,
+          "captacao": null,
+          "aniversario": null,
+          "linkM3u": null,
+          "timeCliente": null,
+          "telefoneSecundario": null,
+          "observacoes": null,
+          "dataInicio": null,
+          "horaVencimento": null,
+          "pontosFidelidade": 0,
+          "enviarBoasVindas": 1,
+          "dispositivo": null,
+          "aplicativo": null,
+          "pagamentoToken": "07070707070707070707070707070707",
+          "planoAdicional": null
+        }
+      ],
+      [
+        "commit"
+      ],
+      [
+        "queryRows",
+        "SELECT sessao FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC LIMIT 1",
+        {
+          "userId": 7
+        }
+      ],
+      [
+        "queryOne",
+        "SELECT id, titulo, mensagem, media_tipo AS mediaTipo, media_path AS mediaPath FROM mensagens WHERE id = :mensagemId AND user_id = :userId LIMIT 1",
+        {
+          "mensagemId": 9,
+          "userId": 7
+        }
+      ],
+      [
+        "whatsapp",
+        {
+          "sessao": "loja-principal",
+          "para": "+55 (11) 98888-7777",
+          "nome": "Bruno",
+          "mensagem": {
+            "id": 9,
+            "titulo": "Modelo",
+            "mensagem": "Olá {nome}",
+            "mediaTipo": null,
+            "mediaPath": null
+          },
+          "pix": {
+            "pixChave": "pix@loja",
+            "pixNome": "Loja",
+            "pixTipo": "email"
+          },
+          "comConexao": false
+        }
+      ]
+    ]
+  },
+  "editar cliente inexistente": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "modal-error",
+          "message": "Cliente não encontrado."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT plano_adicional FROM clientes WHERE id = :id AND user_id = :userId",
+        {
+          "id": 42,
+          "userId": 7
+        }
+      ]
+    ]
+  },
+  "editar cliente": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "success",
+          "message": "Cliente atualizado."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT plano_adicional FROM clientes WHERE id = :id AND user_id = :userId",
+        {
+          "id": 42,
+          "userId": 7
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.execute",
+        "UPDATE clientes SET nome = :nome, user = :user, telefone = :telefone, vencimento = :vencimento, plano = :plano, valor = :valor, status = :status, servidor = :servidor, telas = :telas, creditos_gastos = :creditosGastos, pago_em = COALESCE(:pagoEm, pago_em), valor_pago = COALESCE(:valorPagoOrNull, valor_pago), forma_pagamento = COALESCE(:formaPagamento, forma_pagamento), custo_pagamento = COALESCE(:custoPagamentoOrNull, custo_pagamento), observacao_pagamento = COALESCE(:observacaoPagamento, observacao_pagamento), senha = IF(:limparSenha = 1, NULL, COALESCE(:senha, senha)), email = COALESCE(:email, email), captacao = :captacao, telefone_secundario = :telefoneSecundario, observacoes = :observacoes, data_inicio = :dataInicio, hora_vencimento = :horaVencimento, pontos_fidelidade = COALESCE(:pontosFidelidadeOrNull, pontos_fidelidade), dispositivo = :dispositivo, aplicativo = :aplicativo, plano_adicional = :planoAdicional WHERE id = :id AND user_id = :userId",
+        {
+          "id": 42,
+          "userId": 7,
+          "nome": "Bruno",
+          "user": "",
+          "telefone": "+55 (11) 98888-7777",
+          "vencimento": "2026-04-10",
+          "plano": "Mensal",
+          "valor": 30,
+          "status": "Ativo",
+          "servidor": "Alpha",
+          "telas": 1,
+          "creditosGastos": 1,
+          "pagoEm": null,
+          "valorPago": 0,
+          "formaPagamento": null,
+          "custoPagamento": 7,
+          "observacaoPagamento": null,
+          "senha": null,
+          "email": null,
+          "captacao": null,
+          "aniversario": null,
+          "linkM3u": null,
+          "timeCliente": null,
+          "telefoneSecundario": null,
+          "observacoes": null,
+          "dataInicio": null,
+          "horaVencimento": null,
+          "pontosFidelidade": 5,
+          "enviarBoasVindas": 0,
+          "dispositivo": null,
+          "aplicativo": null,
+          "limparSenha": 1,
+          "planoAdicional": null,
+          "pontosFidelidadeOrNull": 5,
+          "valorPagoOrNull": null,
+          "custoPagamentoOrNull": 7
+        }
+      ],
+      [
+        "atividade",
+        {
+          "userId": 7,
+          "clientId": 42,
+          "type": "cadastro",
+          "title": "Cadastro atualizado",
+          "detail": "Dados do cadastro revisados pelo responsável."
+        },
+        true
+      ],
+      [
+        "commit"
+      ]
+    ]
+  },
+  "editar teste com término passado": {
+    "resultado": {
+      "redirect": "/clientes-em-teste",
+      "notices": [
+        {
+          "type": "success",
+          "message": "Cliente atualizado."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT plano_adicional FROM clientes WHERE id = :id AND user_id = :userId",
+        {
+          "id": 42,
+          "userId": 7
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.execute",
+        "UPDATE clientes SET nome = :nome, user = :user, telefone = :telefone, vencimento = :vencimento, plano = :plano, valor = :valor, status = :status, servidor = :servidor, telas = :telas, creditos_gastos = :creditosGastos, pago_em = COALESCE(:pagoEm, pago_em), valor_pago = COALESCE(:valorPagoOrNull, valor_pago), forma_pagamento = COALESCE(:formaPagamento, forma_pagamento), custo_pagamento = COALESCE(:custoPagamentoOrNull, custo_pagamento), observacao_pagamento = COALESCE(:observacaoPagamento, observacao_pagamento), senha = IF(:limparSenha = 1, NULL, COALESCE(:senha, senha)), email = COALESCE(:email, email), captacao = :captacao, telefone_secundario = :telefoneSecundario, observacoes = :observacoes, data_inicio = :dataInicio, hora_vencimento = :horaVencimento, pontos_fidelidade = COALESCE(:pontosFidelidadeOrNull, pontos_fidelidade), dispositivo = :dispositivo, aplicativo = :aplicativo, plano_adicional = :planoAdicional WHERE id = :id AND user_id = :userId",
+        {
+          "id": 42,
+          "userId": 7,
+          "nome": "Bruno",
+          "user": "",
+          "telefone": "+55 (11) 98888-7777",
+          "vencimento": "2020-01-01",
+          "plano": "Mensal",
+          "valor": 30,
+          "status": "Teste",
+          "servidor": "Alpha",
+          "telas": 1,
+          "creditosGastos": 1,
+          "pagoEm": null,
+          "valorPago": 0,
+          "formaPagamento": null,
+          "custoPagamento": 0,
+          "observacaoPagamento": null,
+          "senha": null,
+          "email": null,
+          "captacao": null,
+          "aniversario": null,
+          "linkM3u": null,
+          "timeCliente": null,
+          "telefoneSecundario": null,
+          "observacoes": null,
+          "dataInicio": null,
+          "horaVencimento": "10:00",
+          "pontosFidelidade": 0,
+          "enviarBoasVindas": 0,
+          "dispositivo": null,
+          "aplicativo": null,
+          "limparSenha": 0,
+          "planoAdicional": null,
+          "pontosFidelidadeOrNull": null,
+          "valorPagoOrNull": null,
+          "custoPagamentoOrNull": null
+        }
+      ],
+      [
+        "atividade",
+        {
+          "userId": 7,
+          "clientId": 42,
+          "type": "cadastro",
+          "title": "Cadastro atualizado",
+          "detail": "Dados do cadastro revisados pelo responsável."
+        },
+        true
+      ],
+      [
+        "commit"
+      ]
+    ]
+  },
+  "editar com planos do formulário": {
+    "resultado": {
+      "redirect": "/clientes",
+      "notices": [
+        {
+          "type": "success",
+          "message": "Cliente atualizado."
+        }
+      ]
+    },
+    "log": [
+      [
+        "queryOne",
+        "SELECT plano_adicional FROM clientes WHERE id = :id AND user_id = :userId",
+        {
+          "id": 42,
+          "userId": 7
+        }
+      ],
+      [
+        "validarPlanoAdicional",
+        {
+          "userId": 7,
+          "anterior": "{\"id\":\"a1\"}"
+        }
+      ],
+      [
+        "transação"
+      ],
+      [
+        "conn.execute",
+        "UPDATE clientes SET nome = :nome, user = :user, telefone = :telefone, vencimento = :vencimento, plano = :plano, valor = :valor, status = :status, servidor = :servidor, telas = :telas, creditos_gastos = :creditosGastos, pago_em = COALESCE(:pagoEm, pago_em), valor_pago = COALESCE(:valorPagoOrNull, valor_pago), forma_pagamento = COALESCE(:formaPagamento, forma_pagamento), custo_pagamento = COALESCE(:custoPagamentoOrNull, custo_pagamento), observacao_pagamento = COALESCE(:observacaoPagamento, observacao_pagamento), senha = IF(:limparSenha = 1, NULL, COALESCE(:senha, senha)), email = COALESCE(:email, email), captacao = :captacao, telefone_secundario = :telefoneSecundario, observacoes = :observacoes, data_inicio = :dataInicio, hora_vencimento = :horaVencimento, pontos_fidelidade = COALESCE(:pontosFidelidadeOrNull, pontos_fidelidade), dispositivo = :dispositivo, aplicativo = :aplicativo, plano_adicional = :planoAdicional WHERE id = :id AND user_id = :userId",
+        {
+          "id": 42,
+          "userId": 7,
+          "nome": "Bruno",
+          "user": "",
+          "telefone": "+55 (11) 98888-7777",
+          "vencimento": "2026-04-10",
+          "plano": "Mensal",
+          "valor": 30,
+          "status": "Ativo",
+          "servidor": "Alpha",
+          "telas": 1,
+          "creditosGastos": 1,
+          "pagoEm": null,
+          "valorPago": 0,
+          "formaPagamento": null,
+          "custoPagamento": 0,
+          "observacaoPagamento": null,
+          "senha": null,
+          "email": null,
+          "captacao": null,
+          "aniversario": null,
+          "linkM3u": null,
+          "timeCliente": null,
+          "telefoneSecundario": null,
+          "observacoes": null,
+          "dataInicio": null,
+          "horaVencimento": null,
+          "pontosFidelidade": 0,
+          "enviarBoasVindas": 0,
+          "dispositivo": "TV Box",
+          "aplicativo": "IPTV Smarters",
+          "limparSenha": 0,
+          "planoAdicional": "{\"id\":\"a1\",\"plano\":\"Mensal\",\"servidor\":\"Beta\",\"telas\":1,\"valor\":15}",
+          "pontosFidelidadeOrNull": null,
+          "valorPagoOrNull": null,
+          "custoPagamentoOrNull": null
+        }
+      ],
+      [
+        "atividade",
+        {
+          "userId": 7,
+          "clientId": 42,
+          "type": "cadastro",
+          "title": "Cadastro atualizado",
+          "detail": "Dados do cadastro revisados pelo responsável."
+        },
+        true
+      ],
+      [
+        "commit"
+      ]
+    ]
+  }
+}
