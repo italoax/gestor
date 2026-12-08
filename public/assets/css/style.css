@@ -182,21 +182,6 @@ body.modal-open {
   align-items: center;
   gap: 12px;
 }
-.avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--surface-2);
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  border: 1px solid var(--border);
-}
-.avatar.small {
-  width: 32px;
-  height: 32px;
-  font-size: 12px;
-}
 
 .nav {
   display: flex;
@@ -217,10 +202,6 @@ body.modal-open {
   flex-direction: column;
   gap: 4px;
 }
-.section-title {
-  margin: 0;
-  letter-spacing: 1px;
-}
 
 .grid {
   display: grid;
@@ -234,16 +215,6 @@ body.modal-open {
   padding: 16px;
   box-shadow: var(--shadow);
 }
-.stat-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: var(--muted);
-  font-size: 13px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: rgba(var(--tint), 0.04);
-}
 .stat-label {
   display: inline-flex;
   align-items: center;
@@ -255,15 +226,6 @@ body.modal-open {
 }
 .stat-value {
   color: var(--muted);
-}
-
-.card-title {
-  font-weight: 600;
-  margin-bottom: 8px;
-}
-.card-desc {
-  color: var(--muted);
-  font-size: 12px;
 }
 
 .toolbar {
@@ -394,10 +356,6 @@ input[data-date-mask]::-webkit-calendar-picker-indicator {
 .badge-muted {
   color: var(--muted);
 }
-.card-actions {
-  display: flex;
-  gap: 10px;
-}
 
 .switch {
   display: flex;
@@ -408,35 +366,8 @@ input[data-date-mask]::-webkit-calendar-picker-indicator {
 .switch input {
   display: none;
 }
-.qr-box {
-  display: grid;
-  gap: 10px;
-  justify-items: center;
-}
-.qr-placeholder {
-  width: 280px;
-  max-width: 100%;
-  min-height: 280px;
-  border: 1px dashed var(--border);
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-  text-align: center;
-  padding: 18px;
-}
-.qr-placeholder.success {
-  color: #7be8b7;
-  border-color: var(--green);
-}
 .ok {
   color: #4ad18a;
-}
-.bad {
-  color: #ff6b5f;
-}
-.credit {
-  color: #f2c94c;
 }
 .price {
   color: #44d18f;
@@ -947,10 +878,6 @@ button.login-link {
   border: 1px solid rgba(var(--accent-rgb), 0.6);
   color: #9fc3ff;
 }
-.login-btn.ghost {
-  background: rgba(var(--tint), 0.08);
-  color: rgba(226, 231, 238, 0.8);
-}
 
 @keyframes loginEnter {
   from {
@@ -976,9 +903,6 @@ button.login-link {
   .card {
     padding: 14px;
   }
-  .section-title {
-    font-size: 20px;
-  }
   .btn {
     padding: 9px 12px;
     border-radius: 10px;
@@ -999,17 +923,9 @@ button.login-link {
   .container {
     padding: 12px;
   }
-  .section-title {
-    font-size: 17px;
-    letter-spacing: 0.3px;
-  }
   .card {
     padding: 12px;
     border-radius: 10px;
-  }
-  .stat-top {
-    padding: 8px 10px;
-    font-size: 12px;
   }
   .toolbar {
     margin-bottom: 12px;
@@ -1099,12 +1015,6 @@ button.login-link {
   .page-clientes .table-clientes {
     min-width: 700px;
   }
-  .page-planos .card-actions {
-    flex-wrap: wrap;
-  }
-  .page-planos .card-actions .btn {
-    width: 100%;
-  }
   .modal-overlay {
     padding: 12px;
   }
@@ -1138,9 +1048,6 @@ button.login-link {
 @media (max-width: 600px) {
   .container {
     padding: 12px;
-  }
-  .section-title {
-    font-size: 18px;
   }
   .toolbar {
     flex-direction: column;
@@ -1361,11 +1268,6 @@ button.login-link {
 }
 
 @media (max-width: 400px) {
-  .avatar {
-    width: 34px;
-    height: 34px;
-    font-size: 12px;
-  }
   .brand {
     gap: 8px;
   }
@@ -1378,9 +1280,6 @@ button.login-link {
 @media (max-width: 375px) {
   .container {
     padding: 10px;
-  }
-  .section-title {
-    font-size: 16px;
   }
   .card {
     padding: 10px;
@@ -1420,9 +1319,6 @@ button.login-link {
 @media (max-width: 320px) {
   .container {
     padding: 8px;
-  }
-  .section-title {
-    font-size: 15px;
   }
   .card {
     padding: 9px;

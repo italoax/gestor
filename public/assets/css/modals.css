@@ -627,7 +627,7 @@ dialog.catalog-editor[open] {
   border-top: 1px solid var(--border);
 }
 :is(.modal-overlay, dialog.react-dialog, dialog.react-catalog-dialog)
-  :is(.modal-footer, .modal-actions)
+  :is(.modal-footer)
   .btn {
   min-height: 44px;
   min-width: 0;
@@ -839,7 +839,7 @@ dialog.catalog-editor[open] {
     padding: var(--modal-footer-padding);
   }
   :is(.modal-overlay, dialog.react-dialog, dialog.react-catalog-dialog)
-    :is(.modal-footer, .modal-actions)
+    :is(.modal-footer)
     .btn {
     flex: 1 1 120px;
     min-height: 46px;
