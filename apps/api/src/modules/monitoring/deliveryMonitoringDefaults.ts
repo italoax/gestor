@@ -89,9 +89,11 @@ async function whatsappState(
     if (!response.ok) return 'unknown';
     const data = await response.json();
     const state = String(data?.status || data?.state || '').toLowerCase();
+    // Mesmos estados que a tela do WhatsApp trata como conectado; sem eles o
+    // monitor via "desconhecido" e alertava com a sessão funcionando.
     if (
       data?.connected === true ||
-      ['connected', 'conectado', 'open'].includes(state)
+      ['connected', 'conectado', 'open', 'islogged', 'authenticated', 'ready'].includes(state)
     )
       return 'connected';
     if (

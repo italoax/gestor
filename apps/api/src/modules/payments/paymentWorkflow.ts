@@ -126,9 +126,9 @@ export function createPaymentWorkflow({
           mpId: providerPaymentId,
         },
       );
-      if (rows.length !== 1) throw new Error('Pagamento indispon?vel.');
+      if (rows.length !== 1) throw new Error('Pagamento indisponível.');
       approved = rows[0].status === 'approved';
-      // Entrega atrasada n?o reabre nem reaplica uma transi??o financeira.
+      // Entrega atrasada não reabre nem reaplica uma transição financeira.
       const refund =
         rows[0].status === 'approved' &&
         ['refunded', 'charged_back'].includes(
@@ -157,8 +157,8 @@ export function createPaymentWorkflow({
       );
       approved = norm === 'approved';
     });
-    // A implementa??o existente reivindica a notifica??o sob FOR UPDATE, com
-    // unicidade persistida; novas entregas recuperam falhas sem dupla renova??o.
+    // A implementação existente reivindica a notificação sob FOR UPDATE, com
+    // unicidade persistida; novas entregas recuperam falhas sem dupla renovação.
     if (approved)
       await notificarPagamento(
         pagamento.id,

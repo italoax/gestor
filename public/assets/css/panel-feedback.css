@@ -32,6 +32,13 @@
 .panel-notice[data-state='info'] {
   --notice-color: var(--primary, #a85fcb);
 }
+/* Avisos de novidades têm várias linhas: ícone e botão de fechar no topo. */
+.panel-notice[data-state='info'] {
+  align-items: start;
+}
+.panel-notice[data-state='info'] .panel-notice-copy p {
+  line-height: 1.6;
+}
 .panel-notice-icon {
   display: grid;
   place-items: center;

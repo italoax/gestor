@@ -14,6 +14,39 @@ const panels = [
   { name: 'Manager Apps', url: 'https://reseller.multi-player.app/' },
 ];
 
+// Códigos para digitar no app Downloader (Android TV / TV Box). Só informativo.
+const downloaderCodes = [
+  { name: 'UNITV', code: '1269805' },
+];
+
+function DownloaderCode({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code);
+    } catch {
+      return;
+    }
+    setCopied(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), 1800);
+  }
+  return (
+    <button
+      type="button"
+      className={`painel-link-code${copied ? ' is-copied' : ''}`}
+      onClick={() => void copy()}
+      title="Copiar código"
+      aria-label={copied ? `Código ${code} copiado` : `Copiar código ${code}`}
+    >
+      <span aria-live="polite">{copied ? 'Copiado!' : code}</span>
+      <Icon name={copied ? 'check' : 'copy'} />
+    </button>
+  );
+}
+
 const emptyFiles: ApkDownload[] = [];
 
 function ApkDownloads({ initialFiles = emptyFiles, csrfToken }: {
@@ -136,6 +169,30 @@ export function NoticesScreen({ data }: { data?: any }) {
     <NativePanel data={data} path="/avisos">
       <div className="container page-avisos" data-react-page="avisos">
         <ApkDownloads initialFiles={data.apkFiles} csrfToken={data.page.csrfToken} />
+        <section className="avisos-paineis" aria-labelledby="downloader-heading">
+          <div className="ui-catalog-heading">
+            <h2 id="downloader-heading">
+              Códigos do Downloader <span>{downloaderCodes.length}</span>
+            </h2>
+            <p className="muted">Digite o código no app Downloader do aparelho Android.</p>
+          </div>
+          <ul className="painel-links">
+            {downloaderCodes.map((item) => (
+              <li key={item.code}>
+                <div className="painel-link">
+                  <span className="aviso-icon">
+                    <Icon name="download" />
+                  </span>
+                  <span className="painel-link-info">
+                    <strong>{item.name}</strong>
+                    <span>Android TV, TV Box e Fire Stick</span>
+                  </span>
+                  <DownloaderCode code={item.code} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
         <section className="avisos-paineis" aria-labelledby="paineis-heading">
           <div className="ui-catalog-heading">
             <h2 id="paineis-heading">
@@ -161,7 +218,8 @@ export function NoticesScreen({ data }: { data?: any }) {
                     rel="noopener noreferrer"
                     aria-label={`Abrir ${panel.name} em nova aba`}
                   >
-                    Abrir ↗
+                    <span>Abrir</span>
+                    <Icon name="external" />
                   </a>
                 </div>
               </li>

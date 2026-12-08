@@ -272,9 +272,11 @@ export function createIncidentSynchronizer({
             'UPDATE automation_incidents SET resolved_at=:timestamp,last_seen=:timestamp WHERE id=:id AND user_id=:userId',
             { id: old.id, userId, timestamp },
           );
+          // O alerta descrevia um problema que já passou: some do sino em vez
+          // de ficar listado como lido.
           if (old.notification_id)
             await connection.execute(
-              "UPDATE notificacoes SET lida=1 WHERE id=:id AND user_id=:userId AND tipo='automacao' AND lida=0",
+              "DELETE FROM notificacoes WHERE id=:id AND user_id=:userId AND tipo='automacao'",
               { id: old.notification_id, userId },
             );
         }

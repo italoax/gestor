@@ -52,12 +52,15 @@ export async function initReleaseNotice(
         return;
       }
       showPanelNotice(
-        typeof release.description === 'string' && release.description.trim()
-          ? release.description
-          : changes.join('\n'),
+        changes.length > 1
+          ? changes.map((item: string) => `• ${item.trim()}`).join('\n')
+          : changes[0].trim(),
         false,
         {
-          title: typeof release.title === 'string' ? release.title : changes[0],
+          title:
+            typeof release.title === 'string' && release.title.trim()
+              ? release.title
+              : 'Novidades do painel',
           info: true,
           autoClose: false,
         },

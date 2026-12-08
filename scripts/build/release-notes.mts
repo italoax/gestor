@@ -47,27 +47,29 @@ export function readReleaseNotes(root = projectRoot) {
       });
     if (!history.length) throw new Error('Histórico indisponível.');
     const latest = history[0];
+    // Só vira aviso o que foi escrito para quem usa o painel: linhas
+    // "Aviso: ..." no corpo do commit. Sem elas nenhum aviso aparece; a
+    // mensagem técnica do commit nunca é mostrada ao usuário.
+    const changes = latest.description
+      .split(/\r?\n/)
+      .map((line) => line.match(/^\s*aviso:\s*(.+)$/i)?.[1]?.trim())
+      .filter((line): line is string => Boolean(line));
     return {
       ...latest,
-      changes: [
-        latest.title,
-        ...latest.description
-          .split('\n')
-          .map((line) => line.replace(/^\s*[-*]\s+/, '').trim())
-          .filter(Boolean),
-      ],
+      title: 'Novidades do painel',
+      description: changes.join('\n'),
+      changes,
       history,
     };
   } catch {
-    // Builds sem o histórico Git continuam exibindo um aviso útil.
+    // Builds sem o histórico Git não exibem aviso.
     return {
       version: 'release',
       date: null,
-      title: 'Atualização do painel',
+      title: 'Novidades do painel',
       category: 'Atualização do sistema',
-      description:
-        'Os detalhes desta atualização não foram incluídos na publicação.',
-      changes: ['Melhorias e correções disponíveis nesta versão do painel.'],
+      description: '',
+      changes: [],
     };
   }
 }

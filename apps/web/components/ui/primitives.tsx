@@ -158,6 +158,7 @@ const paths = {
       />
     </>
   ),
+  external: <path d="M14 4h6v6m0-6-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
   edit: <path d="m16 3 5 5-12 12H4v-5L16 3Zm-3 3 5 5" />,
   trash: <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" />,
 };
