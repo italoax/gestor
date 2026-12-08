@@ -26,14 +26,22 @@ export class ServersService {
               s.pix_tipo AS pixTipo, s.url_renovacao AS urlRenovacao
          FROM servidores s
          LEFT JOIN (
-           SELECT user_id, TRIM(servidor) AS servidor,
-                  COUNT(*) AS clientesTotal,
-                  SUM(status = 'Ativo') AS clientesAtivos,
-                  SUM(status = 'Inativo') AS clientesInativos
-             FROM clientes
-            WHERE user_id = :userId AND TRIM(COALESCE(servidor, '')) <> ''
-            GROUP BY user_id, TRIM(servidor)
-         ) contagem ON contagem.user_id = s.user_id AND contagem.servidor = TRIM(s.nome)
+           -- Clientes não arquivados com o servidor em qualquer uma das duas
+           -- contas; quem tem as duas contas no mesmo servidor conta uma vez só.
+           SELECT servidor,
+                  COUNT(DISTINCT id) AS clientesTotal,
+                  COUNT(DISTINCT CASE WHEN status = 'Ativo' THEN id END) AS clientesAtivos,
+                  COUNT(DISTINCT CASE WHEN status = 'Inativo' THEN id END) AS clientesInativos
+             FROM (
+               SELECT id, status, TRIM(servidor) AS servidor
+                 FROM clientes WHERE user_id = :userId AND arquivado = 0
+               UNION ALL
+               SELECT id, status, TRIM(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.servidor'))) COLLATE utf8mb4_unicode_ci
+                 FROM clientes WHERE user_id = :userId AND arquivado = 0 AND plano_adicional IS NOT NULL
+             ) usados
+            WHERE servidor IS NOT NULL AND servidor <> ''
+            GROUP BY servidor
+         ) contagem ON contagem.servidor = TRIM(s.nome)
         WHERE s.user_id = :userId
         ORDER BY s.id DESC`,
       { userId },

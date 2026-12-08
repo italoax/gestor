@@ -6658,3 +6658,19 @@ html[data-theme='light'] .transaction-details {
   opacity: 0.55;
   filter: grayscale(0.6);
 }
+/* Servidores: mesmo cartão dos outros catálogos, com o saldo abaixo do uso. */
+.page-app .ui-catalog .srv-details {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.page-app .ui-catalog .srv-card .catalog-card-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  gap: 10px;
+  padding: 12px 16px;
+}
+.page-app .ui-catalog .srv-card :is(.srv-act-form, .srv-act) {
+  width: 100%;
+}
+.page-app .ui-catalog .srv-card .srv-act.danger {
+  padding: 0;
+}

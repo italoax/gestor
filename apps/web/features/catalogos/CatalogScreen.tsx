@@ -67,7 +67,8 @@ const clientCount = (item: any) =>
 const compactCatalog = (catalog: unknown) =>
   catalog === 'aplicativos' ||
   catalog === 'dispositivos' ||
-  catalog === 'planos';
+  catalog === 'planos' ||
+  catalog === 'servidores';
 
 function DeleteForm({
   catalog,
@@ -552,28 +553,6 @@ export function CatalogScreen({ data }: { data?: any }) {
                           : 'Inativo'}
                     </span>
                   </div>
-                  {catalog === 'servidores' && (
-                    <>
-                      <div className="catalog-card-metrics srv-stats">
-                        <div className="srv-stat">
-                          <span>Créditos</span>
-                          <strong className="srv-cred">
-                            {number(item.creditos)}
-                          </strong>
-                        </div>
-                        <div className="srv-stat">
-                          <span>Clientes</span>
-                          <strong>{item.clientesTotal || 0}</strong>
-                        </div>
-                        <div className="srv-stat">
-                          <span>Custo por crédito</span>
-                          <strong data-value-tone="negative">
-                            {money(item.valorCred)}
-                          </strong>
-                        </div>
-                      </div>
-                    </>
-                  )}
                   {compactCatalog(catalog) && (
                     <div className="catalog-usage">
                       <div className="catalog-usage-count">
@@ -608,6 +587,29 @@ export function CatalogScreen({ data }: { data?: any }) {
                           <span title="Créditos usados por renovação">
                             <small>Créditos por renovação</small>
                             <strong>{number(item.creditos)}</strong>
+                          </span>
+                        </div>
+                      )}
+                      {catalog === 'servidores' && (
+                        <div className="catalog-usage-details srv-details">
+                          <span>
+                            <small>Créditos</small>
+                            <strong className="srv-cred">
+                              {number(item.creditos)}
+                            </strong>
+                          </span>
+                          <span>
+                            <small>Custo por crédito</small>
+                            <strong>{money(item.valorCred)}</strong>
+                          </span>
+                          <span title="Créditos × custo por crédito">
+                            <small>Saldo em reais</small>
+                            <strong>
+                              {money(
+                                Math.max(0, Number(item.creditos) || 0) *
+                                  (Number(item.valorCred) || 0),
+                              )}
+                            </strong>
                           </span>
                         </div>
                       )}
