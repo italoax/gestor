@@ -146,7 +146,6 @@
 .dash-performance-total { flex: 1 1 100px; min-width: 0; }
 .dash-performance-total span { display: block; margin-bottom: 4px; color: var(--muted); font-size: 14px; }
 .dash-performance-total strong { display: block; font-size: 17px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.page-app .dash .venc-card::after { display: none; }
 @media (max-width: 760px) {
   .dash-attention {
     padding: 16px;
@@ -189,11 +188,6 @@
   flex-direction: column;
   gap: 10px;
   min-width: 0;
-}
-.dash-action-hint {
-  margin-top: 8px;
-  color: var(--muted);
-  font-size: 12px;
 }
 .native-chart {
   display: block;
@@ -272,23 +266,10 @@
   opacity: 1;
   filter: none;
 }
-.page-app .dash :is(.fin-label, .dash-distribution-title, .chart-head strong) {
+.page-app .dash :is(.dash-distribution-title, .chart-head strong) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-}
-.page-app .dash .fin-label .ui-icon {
-  width: 18px;
-  height: 18px;
-}
-.page-app .dash .fin-card small:is(.pos, .neg) {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.page-app .dash .fin-card small .ui-icon {
-  width: 14px;
-  height: 14px;
 }
 .page-app .dash [data-dash-number] {
   display: inline-block;
@@ -300,8 +281,7 @@
     border-color 180ms ease,
     transform 180ms ease;
 }
-.page-app .dash .dash-attention-action > span,
-.page-app .dash .dash-action-hint > span {
+.page-app .dash .dash-attention-action > span {
   display: inline-block;
   transition: transform 180ms ease;
 }
@@ -398,7 +378,6 @@
   .page-app .dash .dash-action-link:hover .dash-icon-bar {
     animation: dash-icon-bars 260ms ease-out;
   }
-  .page-app .dash .dash-motion-card:hover .dash-action-hint > span,
   .page-app .dash .dash-attention-action:hover > span {
     transform: translateX(3px);
   }
@@ -510,15 +489,13 @@
   .page-app .dash .dash-motion-card,
   .page-app .dash .dash-attention-action,
   .page-app .dash .dash-attention-action > span,
-  .page-app .dash .dash-action-hint > span,
   .page-app .dash .dash-series-point {
     transition: none !important;
   }
   .page-app .dash .dash-motion-card:hover,
   .page-app .dash .dash-action-link:active,
   .page-app .dash .dash-attention-action:active,
-  .page-app .dash .dash-attention-action > span,
-  .page-app .dash .dash-action-hint > span {
+  .page-app .dash .dash-attention-action > span {
     transform: none !important;
   }
   .page-app .dash *,
