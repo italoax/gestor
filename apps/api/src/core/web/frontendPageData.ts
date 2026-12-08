@@ -184,6 +184,7 @@ export function nativePageData(
       'pages/integracao-pagamento',
       'pages/acessos-clientes',
       'pages/em-breve',
+      'pages/erros',
     ].includes(view)
   ) {
     const base = {
@@ -199,6 +200,13 @@ export function nativePageData(
       return {
         ...base,
         apkFiles: (data.apkFiles || []).map((item) => pick(item, ['id', 'name', 'version', 'fileName', 'size', 'createdAt', 'downloadPath'])),
+      };
+    if (view === 'pages/erros')
+      return {
+        ...base,
+        reports: (data.reports || []).map((item) =>
+          pick(item, ['id', 'source', 'message', 'stack', 'path', 'userAgent', 'userId', 'occurrences', 'firstSeen', 'lastSeen', 'recent']),
+        ),
       };
     if (view === 'pages/em-breve')
       return {

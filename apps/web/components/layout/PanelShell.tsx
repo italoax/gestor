@@ -162,6 +162,22 @@ function PanelFrame({
             );
           })}
           </div>)}
+          {data.user?.isAdmin && (
+            <div className="sidebar-group" role="group" aria-label="Sistema">
+              <span className="sidebar-group-label" aria-hidden="true">Sistema</span>
+              <Link
+                prefetch={false}
+                className={`sidebar-link${isActive('/admin/erros') ? ' active' : ''}`}
+                href="/admin/erros"
+                aria-current={isActive('/admin/erros') ? 'page' : undefined}
+              >
+                <span className="sidebar-ico">
+                  <Icon name="shield" />
+                </span>
+                <span className="sidebar-label">Erros do sistema</span>
+              </Link>
+            </div>
+          )}
         </nav>
         <div className="sidebar-foot">
           <form method="post" action="/logout" className="sidebar-logout-form">

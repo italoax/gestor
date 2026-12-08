@@ -7,7 +7,7 @@ export function panelShellData(
   return {
     currentPath,
     title: data.title,
-    user: { id: data.user.id, name: data.user.name },
+    user: { id: data.user.id, name: data.user.name, isAdmin: Boolean(data.user.isAdmin) },
     page: {
       csrfToken: data.page.csrfToken,
       releaseNoticeLoginId: data.page.releaseNoticeLoginId,

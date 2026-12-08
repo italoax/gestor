@@ -30,6 +30,8 @@ const pages = new Set([
   '/whatsapp',
   '/integracao-pagamento',
   '/minha-conta',
+  // Só para administradores: a trava de /admin fica no backend.
+  '/admin/erros',
   '/area-cliente',
   '/area-cliente/login',
 ]);

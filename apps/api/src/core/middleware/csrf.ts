@@ -11,6 +11,10 @@ const ROTAS_EXENTAS = [
   // não logado). Não tem como ter CSRF token. O token na URL já dá pertinência
   // ao cliente certo, e não há estado autenticado pra um CSRF abusar.
   /^\/pagar\/[^/]+\/(criar|status)(?:\/|$)/,
+  // Relato de erro do navegador: também vem do login e do pagamento, onde pode
+  // não haver token. Só grava texto limpo, aceita apenas a mesma origem
+  // (Sec-Fetch-Site/Origin) e tem limite por IP; não age em nome de ninguém.
+  /^\/api\/erros$/,
 ];
 function obterTokenDaSessao(req) {
   if (!req.session.csrfToken) {

@@ -5,6 +5,8 @@ import { runtimeStorage } from './core/runtime/runtimeStorage.ts';
 import { readDefaultSchedulerHealth } from './modules/monitoring/schedulerHealthDefaults.ts';
 import { createDeliveryWatchdog } from './modules/monitoring/deliveryMonitoringDefaults.ts';
 import { ensureDeliveryMonitoringSchema } from './modules/monitoring/deliveryMonitoringSchema.ts';
+import { ensureErrorReportsSchema, recordErrorReport } from './modules/monitoring/errorReports.ts';
+import { setErrorSink } from './core/lib/errorSink.ts';
 import { ensureClientHistorySchema } from './modules/clients/clientHistory.ts';
 import { ensureWhatsappDeliverySchema } from './modules/whatsapp/messageDeliveryStatus.ts';
 import { stopWhenSupervisorExits } from './core/runtime/supervisorLifecycle.ts';
@@ -130,6 +132,9 @@ try {
       await twoFactor.initialize();
       if (!env.localMode) await ensureDeliveryMonitoringSchema();
       await ensureWhatsappDeliverySchema();
+      // Erros do logger e das requisições passam a aparecer em /admin/erros.
+      await ensureErrorReportsSchema();
+      setErrorSink(recordErrorReport);
       await ensureClientHistorySchema(execute, queryRows);
       if (env.localMode && process.env.GESTOR_COMPACT_LOGS !== 'true') {
         console.log('Modo local: automações desativadas; sessões em memória.');

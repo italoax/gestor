@@ -1,5 +1,7 @@
 import { safeError } from './core/security/safeError.ts';
 import { ensureDeliveryMonitoringSchema } from './modules/monitoring/deliveryMonitoringSchema.ts';
+import { ensureErrorReportsSchema, recordErrorReport } from './modules/monitoring/errorReports.ts';
+import { setErrorSink } from './core/lib/errorSink.ts';
 import { ensureWhatsappDeliverySchema } from './modules/whatsapp/messageDeliveryStatus.ts';
 import { stopWhenSupervisorExits } from './core/runtime/supervisorLifecycle.ts';
 import express from 'express';
@@ -35,6 +37,9 @@ try {
       );
       if (!env.localMode) await ensureDeliveryMonitoringSchema();
       await ensureWhatsappDeliverySchema();
+      // Erros do logger e das requisições passam a aparecer em /admin/erros.
+      await ensureErrorReportsSchema();
+      setErrorSink(recordErrorReport);
     },
     checkDatabase: () => db.query({ sql: 'SELECT 1', timeout: 5000 }),
     startAutomations: () => jobs.start(),

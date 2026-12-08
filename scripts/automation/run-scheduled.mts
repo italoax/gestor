@@ -9,6 +9,11 @@ import { ensureWhatsappDeliverySchema } from '../../apps/api/src/modules/whatsap
 import { defaultDeliveryTracker } from '../../apps/api/src/modules/monitoring/deliveryMonitoringDefaults.ts';
 import { createDefaultSchedulerHeartbeat } from '../../apps/api/src/modules/monitoring/schedulerHealthDefaults.ts';
 import { appNowSql } from '../../shared/dates.ts';
+import {
+  ensureErrorReportsSchema,
+  recordErrorReport,
+} from '../../apps/api/src/modules/monitoring/errorReports.ts';
+import { flushErrorReports, setErrorSink } from '../../apps/api/src/core/lib/errorSink.ts';
 
 const heartbeat = createDefaultSchedulerHeartbeat();
 
@@ -30,6 +35,9 @@ try {
     heartbeat.checking();
     await ensureDeliveryMonitoringSchema();
     await ensureWhatsappDeliverySchema();
+    // Falhas desta rodada também aparecem em "Erros do sistema" no painel.
+    await ensureErrorReportsSchema();
+    setErrorSink(recordErrorReport);
 
     const [cobrancas, status] = await Promise.allSettled([
       executarCobrancasAutomaticasUmaVez(heartbeat, defaultDeliveryTracker),
@@ -65,6 +73,7 @@ try {
   console.error('[Cron automações] Falha fatal.', safeError(error));
   process.exitCode = 1;
 } finally {
+  await flushErrorReports();
   await db.end().catch((error) => {
     console.error('[Cron automações] Falha ao fechar MySQL.', safeError(error));
     process.exitCode = 1;

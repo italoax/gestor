@@ -40,6 +40,8 @@ export const loadSitePage = cache(async () => {
   }
   const data = await response.json();
   if (response.status === 404) notFound();
+  // Telas de admin para quem não é admin: "não encontrada", sem revelar a área.
+  if (response.status === 403 && pageUrl.pathname.startsWith('/admin/')) notFound();
   if (response.status >= 500)
     throw new Error('Não foi possível carregar esta página.');
   if (
@@ -64,6 +66,7 @@ export const loadSitePage = cache(async () => {
       'pages/pagar-erro',
       'pages/ix-streaming',
       'pages/em-breve',
+      'pages/erros',
     ].includes(data.view)
   )
     return { ...data, path: pageUrl.pathname };

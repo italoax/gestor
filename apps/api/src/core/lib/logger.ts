@@ -1,4 +1,5 @@
 import { safeError } from '../security/safeError.ts';
+import { reportError } from './errorSink.ts';
 // Logger estruturado minimalista (sem dependencia externa).
 // Formato: [2026-07-04 17:30:00 -03] [INFO ] [tag] mensagem {meta}
 // Nivel controlado por LOG_LEVEL (debug|info|warn|error), default "info".
@@ -42,7 +43,19 @@ function formatarMeta(meta) {
 function emitir(nivel, tag, msg, meta) {
   if (ORDEM[nivel] < ORDEM[nivelMinimo]) return;
   const linha = `[${agora()}] [${nivel.toUpperCase().padEnd(5)}] [${tag}] ${msg}${formatarMeta(meta)}`;
-  if (nivel === 'error') console.error(linha);
+  if (nivel === 'error') {
+    console.error(linha);
+    // Também vai para "Erros do sistema" no painel. Só detalhes de erros passam
+    // (por safeError); outros objetos podem conter dados de clientes.
+    const erro =
+      meta instanceof Error ||
+      (meta && typeof meta === 'object' && ('sql' in meta || 'stack' in meta));
+    reportError({
+      source: 'servidor',
+      message: `[${tag}] ${msg}`,
+      stack: erro ? JSON.stringify(safeError(meta)) : undefined,
+    });
+  }
   else if (nivel === 'warn') console.warn(linha);
   else console.log(linha);
 }

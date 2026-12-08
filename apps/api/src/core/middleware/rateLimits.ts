@@ -55,6 +55,11 @@ export function createRateLimiters({
     portalRateLimit: make('portal-ip', { windowMs: 15 * 60_000, limit: 10 }),
     aliasRateLimit: make('alias-ip', { windowMs: 60_000, limit: 60 }),
     criarPixRateLimit: make('pix-ip', { windowMs: 5 * 60_000, limit: 10 }),
+    // Relatos de erro do navegador: uma tela quebrando em loop não enche o banco.
+    errorReportRateLimit: make('error-report-ip', {
+      windowMs: 15 * 60_000,
+      limit: 60,
+    }),
     termsAcceptanceRateLimit: make('terms-acceptance-ip', {
       windowMs: 15 * 60_000,
       limit: 30,
@@ -70,6 +75,7 @@ export const {
   aliasRateLimit,
   criarPixRateLimit,
   termsAcceptanceRateLimit,
+  errorReportRateLimit,
 } = createRateLimiters({
   shared:
     process.env.NODE_ENV === 'production' ||

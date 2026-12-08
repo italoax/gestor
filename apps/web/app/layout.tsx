@@ -3,6 +3,7 @@ import { themeBootstrapSource } from '../../../shared/theme.ts';
 import { PwaProvider } from '../components/pwa/PwaProvider.tsx';
 import { publicAssetUrl } from '../lib/publicAssets.ts';
 import { isPublicInfoPage } from '../../../shared/pageRoutes.ts';
+import { ErrorReporter } from '../components/ErrorReporter.tsx';
 
 export const metadata = {
   title: 'Gestor IXTV',
@@ -70,6 +71,7 @@ export default async function RootLayout({
           href={publicAssetUrl('/assets/css/pwa.css')}
           precedence="pwa"
         />
+        <ErrorReporter />
         <PwaProvider>{children}</PwaProvider>
       </body>
     </html>
