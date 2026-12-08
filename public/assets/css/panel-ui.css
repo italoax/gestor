@@ -5828,6 +5828,15 @@ html[data-theme='light'] .transaction-details {
 .page-app .apk-copy-button { flex: none; gap: 7px; min-height: 36px; min-width: 118px; padding: 8px 11px; border-radius: 7px; font-size: 12px; white-space: nowrap; }
 .apk-copy-button .ui-icon { width: 16px; height: 16px; }
 .page-app .apk-share-control.is-copied .apk-copy-button { background: var(--button-success); border-color: var(--button-success); color: #fff; }
+/* iPhone: o download passa por "Preparando…" e "Salvar em Arquivos"; o estado fica visível e destacado. */
+.apk-download-action:not([data-stage='idle']) { border-color: color-mix(in srgb, var(--primary) 40%, transparent); background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--text); white-space: nowrap; }
+.apk-download-action[data-stage='loading'] { cursor: progress; }
+.apk-download-action[data-stage='loading'] .ui-icon { animation: apk-download-pulse 1s ease-in-out infinite alternate; }
+@keyframes apk-download-pulse { from { opacity: 1; } to { opacity: .35; } }
+.apk-action-short { display: none; }
+.apk-action-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.apk-download-action { position: relative; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .apk-download-action[data-stage='loading'] .ui-icon { animation: none; } }
 @media (max-width: 1000px) {
   .apk-file-card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; }
   .apk-file-actions { grid-column: 2; grid-row: 1; }
@@ -5837,12 +5846,16 @@ html[data-theme='light'] .transaction-details {
   .apk-upload-form fieldset { grid-template-columns: minmax(0, 1fr); }
   .apk-file-card { padding: 14px; }
   .apk-action-label { display: none; }
+  .apk-download-action:not([data-stage='idle']) .apk-action-short { display: inline; min-width: 3.2ch; font-variant-numeric: tabular-nums; }
+  .apk-download-action:not([data-stage='idle']) { padding-inline: 10px; }
   .apk-file-heading { align-items: flex-start; gap: 10px; }
   .apk-app-icon { width: 40px; height: 48px; border-radius: 10px; }
   .apk-file-title strong { font-size: 14px; }
   .apk-secondary-action { min-width: 36px; min-height: 40px; padding: 8px; }
   .apk-file-actions { align-self: start; gap: 2px; }
   .page-app .apk-copy-button { min-width: 110px; padding: 8px; }
+  /* 16px: abaixo disso o iPhone amplia a página ao tocar no campo do link. */
+  .apk-share-control input { font-size: 16px; }
 }
 
 /* Automação: cartão de regra com quando envia, mensagem formatada e ações numa linha. */
