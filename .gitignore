@@ -24,9 +24,9 @@ sessions/
 *.zip
 *.tar
 
-# Testes e auditorias executados localmente antes do commit
+# Testes e auditorias pontuais feitos só no computador local
+# (os testes automáticos ficam em tests/ e rodam no GitHub)
 /test/
-/.github/workflows/
 
 # SQL pontual gerado para uma recuperacao ja aplicada
 /SECURITY-SCHEMA-RECOVERY.sql
