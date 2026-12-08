@@ -39,6 +39,48 @@
 .page-erros .erro-head .badge {
   flex: none;
 }
+.page-erros .erro-copy {
+  position: absolute;
+  top: 8px;
+  right: 18px;
+  background: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.page-erros .erro-copy .ui-icon {
+  width: 14px;
+  height: 14px;
+}
+.page-erros .erro-copy.is-copied {
+  color: var(--green);
+}
+.page-erros .erro-stack {
+  position: relative;
+}
+.page-erros .erro-stack pre {
+  padding-right: 110px;
+}
+.page-erros .erro-resolve {
+  flex: none;
+  margin: 0 0 0 auto;
+}
+.page-erros .erro-resolve .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.page-erros .erro-resolve .btn:hover {
+  color: var(--green);
+}
+.page-erros .erro-resolve .ui-icon {
+  width: 14px;
+  height: 14px;
+}
 .page-erros .erro-message {
   overflow-wrap: anywhere;
   line-height: 1.4;

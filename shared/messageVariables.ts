@@ -8,7 +8,7 @@ export const messageVariables = [
   },
   {
     name: 'nome',
-    label: 'Nome completo',
+    label: 'Nome',
     group: 'Cliente',
     description: 'Nome completo do cliente.',
   },
@@ -20,15 +20,17 @@ export const messageVariables = [
   },
   {
     name: 'usuario',
-    label: 'Usuário do acesso',
+    label: 'Usuário',
     group: 'Cliente',
-    description: 'Usuário utilizado para acessar o serviço.',
+    description:
+      'Usuário da conta cobrada. Fica em branco quando as duas contas vão na mesma mensagem.',
   },
   {
     name: 'senha',
-    label: 'Senha do acesso',
+    label: 'Senha',
     group: 'Cliente',
-    description: 'Senha de acesso ao serviço.',
+    description:
+      'Senha da conta cobrada. Fica em branco quando as duas contas vão na mesma mensagem.',
   },
   {
     name: 'plano',
@@ -41,53 +43,56 @@ export const messageVariables = [
     label: 'Vencimento',
     group: 'Assinatura',
     description:
-      'Considera os dois acessos: mostra a data do acesso cobrado ou a data comum quando vencem juntos.',
+      'Data de vencimento da conta cobrada, ou a data das duas quando vencem juntas.',
   },
   {
     name: 'hora_vencimento',
-    label: 'Horário de término',
+    label: 'Horário',
     group: 'Assinatura',
-    description: 'Horário de vencimento do acesso ou de término do teste.',
+    description: 'Horário de vencimento da conta ou de término do teste.',
   },
   {
     name: 'valor',
-    label: 'Valor da cobrança',
+    label: 'Valor',
     group: 'Assinatura',
-    description: 'Valor da cobrança, formatado em reais.',
+    description:
+      'Valor da cobrança em reais. Com as duas contas na mesma mensagem, é a soma.',
   },
   {
     name: 'servidor',
     label: 'Servidor',
     group: 'Assinatura',
-    description: 'Nome do servidor do acesso.',
+    description:
+      'Servidor da conta. Com duas contas na mesma mensagem: os dois servidores, ou o servidor com "(2 contas)".',
   },
   {
     name: 'resumo_acessos',
-    label: 'Resumo dos acessos cobrados',
+    label: 'Resumo das contas',
     group: 'Assinatura',
-    description: 'Resumo dos acessos incluídos na cobrança.',
+    description:
+      'Lista cada conta cobrada com o valor e o total. Não mostra usuário nem senha.',
   },
   {
     name: 'link_cliente',
-    label: 'Link para renovar com Pix',
+    label: 'Link de renovação',
     group: 'Pagamentos',
     description: 'Link individual para o cliente renovar com Pix.',
   },
   {
     name: 'pix',
-    label: 'Somente a chave Pix',
+    label: 'Chave Pix',
     group: 'Pagamentos',
     description: 'Somente a chave Pix cadastrada em Minha conta.',
   },
   {
     name: 'pix_bloco',
-    label: 'Nome e chave Pix em texto',
+    label: 'Pix com nome',
     group: 'Pagamentos',
     description: 'Bloco de texto com o recebedor e a chave Pix.',
   },
   {
     name: 'cobranca_pix',
-    label: 'Cobrança Pix com o valor do cliente',
+    label: 'Cobrança Pix',
     group: 'Pagamentos',
     description:
       'Envia uma cobrança Pix com o valor do cliente. Use sem anexo.',

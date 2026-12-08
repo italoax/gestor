@@ -19,6 +19,29 @@ export function consumoRenovacao(telas, periodos, creditosPorPeriodo = 1) {
     throw new CreditosError('Consumo de créditos inválido.');
   return consumo;
 }
+// Nome de cada conta nos textos e mensagens. Com as duas no mesmo servidor
+// fica "UNITV · conta 1" e "UNITV · conta 2". Nunca leva usuário nem senha.
+export function nomesContas(
+  acessos: { servidor?: unknown }[],
+  ehPrincipal: (acesso: any) => boolean,
+): string[] {
+  const mesmo =
+    acessos.length === 2 && acessos[0].servidor === acessos[1].servidor;
+  return acessos.map((acesso) =>
+    mesmo
+      ? `${acesso.servidor} · conta ${ehPrincipal(acesso) ? 1 : 2}`
+      : String(acesso.servidor ?? ''),
+  );
+}
+// Servidores juntos para {servidor}: "UNITV + GENIAL" ou "UNITV (2 contas)".
+export function servidoresContas(acessos: { servidor?: unknown }[]): string {
+  if (acessos.length === 2 && acessos[0].servidor === acessos[1].servidor)
+    return `${acessos[0].servidor} (2 contas)`;
+  return acessos
+    .map((acesso) => acesso.servidor)
+    .filter(Boolean)
+    .join(' + ');
+}
 export function lerPlanoAdicional(value) {
   if (!value) return null;
   const parsed = typeof value === 'string' ? JSON.parse(value) : value;
@@ -44,6 +67,8 @@ export async function escolhasRenovacao(cliente, buscarPlano) {
     throw new Error(
       'Um dos planos não está mais no catálogo. Atualize o cadastro do cliente.',
     );
+  // A senha (guardada protegida) não entra nas opções nem nos dados do pagamento.
+  const { senha: _senhaAdicional, ...adicionalSemSenha } = adicional;
   const itens = [
     {
       ...principal,
@@ -55,8 +80,12 @@ export async function escolhasRenovacao(cliente, buscarPlano) {
       telas: Number(cliente.telas),
       user: cliente.user || '',
     },
-    { ...segundo, ...adicional, chave: adicional.id },
+    { ...segundo, ...adicionalSemSenha, chave: adicional.id },
   ];
+  // Duas contas no mesmo servidor: o nome do servidor sozinho não diz qual é qual.
+  const mesmoServidor = itens[0].servidor === itens[1].servidor;
+  const nomes = nomesContas(itens, (item) => item.chave === 'principal');
+  const nome = (item) => nomes[itens.indexOf(item)];
   const grupo = (selecao, label, selecionados) => {
     const opcoesPorItem = selecionados.map((item) =>
       opcoesRenovacao(item, item.valor),
@@ -73,7 +102,7 @@ export async function escolhasRenovacao(cliente, buscarPlano) {
             ? opcoesPorItem[0][i].label
             : selecionados
                 .map(
-                  (item, j) => `${item.servidor}: ${opcoesPorItem[j][i].label}`,
+                  (item, j) => `${nome(item)}: ${opcoesPorItem[j][i].label}`,
                 )
                 .join(' + '),
         valor:
@@ -85,9 +114,13 @@ export async function escolhasRenovacao(cliente, buscarPlano) {
     };
   };
   return [
-    grupo('ambos', 'Renovar os dois servidores', itens),
-    grupo('principal', `${itens[0].servidor} — ${itens[0].plano}`, [itens[0]]),
-    grupo('adicional', `${itens[1].servidor} — ${itens[1].plano}`, [itens[1]]),
+    grupo(
+      'ambos',
+      mesmoServidor ? 'Renovar as duas contas' : 'Renovar os dois servidores',
+      itens,
+    ),
+    grupo('principal', `${nome(itens[0])} — ${itens[0].plano}`, [itens[0]]),
+    grupo('adicional', `${nome(itens[1])} — ${itens[1].plano}`, [itens[1]]),
   ];
 }
 export function novoVencimentoPlano(vencimento, hoje, plano, periodos) {

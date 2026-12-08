@@ -50,7 +50,7 @@ export class ClientsService {
                 data_inicio AS dataInicio, hora_vencimento AS horaVencimento,
                 pontos_fidelidade AS pontosFidelidade,
                 enviar_boas_vindas AS enviarBoasVindas, dispositivo, aplicativo, arquivado,
-                plano_adicional
+                plano_adicional, (senha IS NOT NULL AND senha <> '') AS temSenha
            FROM clientes c WHERE ${listing.where} ORDER BY ${listing.order} LIMIT ${listing.size} OFFSET ${(page - 1) * listing.size}`,
         listing.params,
       ),
@@ -92,10 +92,17 @@ export class ClientsService {
       subtitle: verArquivados
         ? 'Clientes que você arquivou'
         : 'Gerencie todos os seus clientes',
-      clientes: clientes.map((c) => ({
-        ...c,
-        adicional: lerPlanoAdicional(c.plano_adicional),
-      })),
+      // Só diz se há senha salva; a senha em si nunca vai para a página.
+      clientes: clientes.map((c) => {
+        const adicional = lerPlanoAdicional(c.plano_adicional);
+        return {
+          ...c,
+          temSenha: Boolean(Number(c.temSenha)),
+          adicional: adicional
+            ? { ...adicional, temSenha: Boolean(adicional.senha) }
+            : null,
+        };
+      }),
       planos,
       servidores,
       mensagens,
@@ -123,15 +130,20 @@ export class ClientsService {
   history(userId: number, id: unknown) {
     return readClientHistory(this.db, userId, id);
   }
-  async password(userId: number, rawId: unknown) {
+  // conta 2 = a segunda conta do cliente (guardada em plano_adicional).
+  async password(userId: number, rawId: unknown, conta: 1 | 2 = 1) {
     const id = Number(rawId);
     if (!Number.isSafeInteger(id) || id < 1) return null;
     const client = await this.db.queryOne(
-      'SELECT senha FROM clientes WHERE id = :id AND user_id = :userId LIMIT 1',
+      'SELECT senha, plano_adicional FROM clientes WHERE id = :id AND user_id = :userId LIMIT 1',
       { id, userId },
     );
     if (!client) return null;
-    return { ok: true, senha: revealIptvPassword(client.senha, userId) };
+    const senha =
+      conta === 2
+        ? (lerPlanoAdicional(client.plano_adicional)?.senha ?? null)
+        : client.senha;
+    return { ok: true, senha: revealIptvPassword(senha, userId) };
   }
   async renewalOptions(userId: number, id: unknown) {
     const client = await this.db.queryOne(

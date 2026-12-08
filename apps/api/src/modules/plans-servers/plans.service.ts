@@ -17,11 +17,18 @@ export class PlansService {
               p.tipo, p.periodo, p.observacao, p.credito_gastos AS creditos, p.ativo
          FROM planos p
          LEFT JOIN (
-           SELECT user_id, TRIM(plano) AS plano, COUNT(*) AS clientes
-             FROM clientes
-            WHERE user_id = :userId AND TRIM(COALESCE(plano, '')) <> ''
-            GROUP BY user_id, TRIM(plano)
-         ) contagem ON contagem.user_id = p.user_id AND contagem.plano = TRIM(p.nome)
+           -- Clientes não arquivados com o plano em qualquer uma das duas contas;
+           -- quem tem o mesmo plano nas duas conta uma vez só.
+           SELECT plano, COUNT(DISTINCT id) AS clientes FROM (
+             SELECT id, TRIM(plano) AS plano
+               FROM clientes WHERE user_id = :userId AND arquivado = 0
+             UNION ALL
+             SELECT id, TRIM(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.plano'))) COLLATE utf8mb4_unicode_ci
+               FROM clientes WHERE user_id = :userId AND arquivado = 0 AND plano_adicional IS NOT NULL
+           ) usados
+           WHERE plano IS NOT NULL AND plano <> ''
+           GROUP BY plano
+         ) contagem ON contagem.plano = TRIM(p.nome)
         WHERE p.user_id = :userId
         ORDER BY p.id DESC`,
       { userId },

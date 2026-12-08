@@ -1,5 +1,6 @@
 import { dashboardState } from './dashboardCache.ts';
 import { loadDashboardAttention } from './dashboardAttention.ts';
+import { contasSql, rotuloConta } from './dashboardContas.ts';
 
 import {
   workflowResult,
@@ -84,6 +85,7 @@ export function createDashboardWorkflow({
             atrasados,
             serieFinanceira,
             serieNovos,
+            vencimentosRows,
           ] = await Promise.all([
             // Contagens de clientes/vencimentos — vêm da tabela de clientes.
             queryRows(
@@ -93,14 +95,11 @@ export function createDashboardWorkflow({
               // no badge vermelho da listagem.
               `SELECT
             COUNT(*) AS clientesTotal,
-            COALESCE(SUM(status = 'Ativo' AND vencimento >= :today), 0) AS ativos,
-            COALESCE(SUM(status = 'Ativo' AND vencimento < :today), 0) AS vencidos,
-            COALESCE(SUM(vencimento = :today), 0) AS venceHoje,
-            COALESCE(SUM(CASE WHEN vencimento = :today THEN valor ELSE 0 END), 0) AS venceHojeValor,
-            COALESCE(SUM(vencimento = DATE_ADD(:today, INTERVAL 1 DAY)), 0) AS venceAmanha,
-            COALESCE(SUM(CASE WHEN vencimento = DATE_ADD(:today, INTERVAL 1 DAY) THEN valor ELSE 0 END), 0) AS venceAmanhaValor,
-            COALESCE(SUM(vencimento = DATE_SUB(:today, INTERVAL 1 DAY)), 0) AS venceuOntem,
-            COALESCE(SUM(CASE WHEN vencimento = DATE_SUB(:today, INTERVAL 1 DAY) THEN valor ELSE 0 END), 0) AS venceuOntemValor,
+            -- Ativo em dia = todas as contas em dia; vencido = alguma conta vencida.
+            COALESCE(SUM(status = 'Ativo' AND vencimento >= :today
+              AND (plano_adicional IS NULL OR CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) AS DATE) >= :today)), 0) AS ativos,
+            COALESCE(SUM(status = 'Ativo' AND (vencimento < :today
+              OR CAST(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.vencimento')) AS DATE) < :today)), 0) AS vencidos,
             COALESCE(SUM(valor), 0) AS receitaPrevista
           FROM clientes
           WHERE user_id = :userId AND arquivado = 0 AND COALESCE(status, 'Ativo') <> 'Teste'`,
@@ -132,15 +131,17 @@ export function createDashboardWorkflow({
               { userId },
             ),
             queryRows(
-              `SELECT id, nome, telefone, vencimento, plano, valor, COALESCE(status, 'Ativo') AS status, DATEDIFF(vencimento, :today) AS dias
-           FROM clientes WHERE user_id = :userId AND arquivado = 0 AND COALESCE(status, 'Ativo') <> 'Teste' AND vencimento >= :today
-          ORDER BY vencimento ASC, nome ASC LIMIT 8`,
+              `SELECT id, nome, telefone, vencimento, plano, valor, COALESCE(status, 'Ativo') AS status, DATEDIFF(vencimento, :today) AS dias,
+                conta, servidor, duasContas, mesmoServidor
+           FROM ${contasSql} WHERE arquivado = 0 AND COALESCE(status, 'Ativo') <> 'Teste' AND vencimento >= :today
+          ORDER BY vencimento ASC, nome ASC, conta ASC LIMIT 8`,
               { userId, today },
             ),
             queryRows(
-              `SELECT id, nome, telefone, vencimento, plano, valor, DATEDIFF(vencimento, :today) AS dias
-           FROM clientes WHERE user_id = :userId AND arquivado = 0 AND COALESCE(status, 'Ativo') <> 'Teste' AND vencimento < :today
-          ORDER BY vencimento DESC, nome ASC LIMIT 8`,
+              `SELECT id, nome, telefone, vencimento, plano, valor, DATEDIFF(vencimento, :today) AS dias,
+                conta, servidor, duasContas, mesmoServidor
+           FROM ${contasSql} WHERE arquivado = 0 AND COALESCE(status, 'Ativo') <> 'Teste' AND vencimento < :today
+          ORDER BY vencimento DESC, nome ASC, conta ASC LIMIT 8`,
               { userId, today },
             ),
             // Série diária do mês atual — também vem de transações para refletir
@@ -161,14 +162,30 @@ export function createDashboardWorkflow({
               `SELECT DAY(created_at + INTERVAL -3 HOUR) AS dia, COUNT(*) AS total
            FROM clientes
           WHERE user_id = :userId
+            AND arquivado = 0
             AND COALESCE(status, 'Ativo') <> 'Teste'
             AND YEAR(created_at + INTERVAL -3 HOUR) = YEAR(:today)
             AND MONTH(created_at + INTERVAL -3 HOUR) = MONTH(:today)
           GROUP BY dia ORDER BY dia`,
               { userId, today },
             ),
+            // Vencimentos por conta: um cliente com duas contas conta duas vezes.
+            queryRows(
+              `SELECT
+            COALESCE(SUM(vencimento = :today), 0) AS venceHoje,
+            COALESCE(SUM(CASE WHEN vencimento = :today THEN valor ELSE 0 END), 0) AS venceHojeValor,
+            COALESCE(SUM(vencimento = DATE_ADD(:today, INTERVAL 1 DAY)), 0) AS venceAmanha,
+            COALESCE(SUM(CASE WHEN vencimento = DATE_ADD(:today, INTERVAL 1 DAY) THEN valor ELSE 0 END), 0) AS venceAmanhaValor,
+            COALESCE(SUM(vencimento = DATE_SUB(:today, INTERVAL 1 DAY)), 0) AS venceuOntem,
+            COALESCE(SUM(CASE WHEN vencimento = DATE_SUB(:today, INTERVAL 1 DAY) THEN valor ELSE 0 END), 0) AS venceuOntemValor
+          FROM ${contasSql}
+          WHERE arquivado = 0 AND COALESCE(status, 'Ativo') <> 'Teste'`,
+              { userId, today },
+            ),
           ]);
-          const raw = totalsRows[0] ?? {};
+          const raw = { ...(totalsRows[0] ?? {}), ...(vencimentosRows[0] ?? {}) };
+          for (const item of [...proximos, ...atrasados])
+            item.conta = rotuloConta(item);
           const fin = financeirasRows[0] ?? {};
           const recebidoHoje = num(fin.recebidoHoje),
             custoHoje = num(fin.custoHoje);

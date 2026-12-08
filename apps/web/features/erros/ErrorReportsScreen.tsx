@@ -1,6 +1,7 @@
 'use client';
-import { useState } from 'react';
-import { Icon } from '../../components/ui/primitives.tsx';
+import { useEffect, useRef, useState } from 'react';
+import { CsrfInput, Icon } from '../../components/ui/primitives.tsx';
+import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
 import { NativePanel } from '../../components/layout/NativePanel.tsx';
 import { publicAssetUrl } from '../../lib/publicAssets.ts';
 
@@ -26,7 +27,70 @@ const filters = [
 
 const vezes = (n: number) => (n === 1 ? '1 vez' : `${n.toLocaleString('pt-BR')} vezes`);
 
-function ErrorItem({ report }: { report: ErrorReport }) {
+async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Sem a API (endereço sem https): cai no jeito antigo.
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  }
+}
+
+function CopyButton({ text }: { text: string }) {
+  const [state, setState] = useState<'idle' | 'ok' | 'fail'>('idle');
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  async function copy() {
+    setState((await copyText(text)) ? 'ok' : 'fail');
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setState('idle'), 1800);
+  }
+  return (
+    <button
+      type="button"
+      className={`btn btn-muted erro-copy${state === 'ok' ? ' is-copied' : ''}`}
+      onClick={() => void copy()}
+      title="Copia o registro técnico desta caixa"
+    >
+      <Icon name={state === 'ok' ? 'check' : 'copy'} />
+      <span aria-live="polite">
+        {state === 'ok' ? 'Copiado' : state === 'fail' ? 'Não copiou' : 'Copiar'}
+      </span>
+    </button>
+  );
+}
+
+function ResolveForm({ report, token }: { report: ErrorReport; token?: string }) {
+  const submit = useNativeSubmit(
+    'Apagar este erro da lista? Se ele acontecer de novo, volta a aparecer.',
+  );
+  return (
+    <form
+      className="erro-resolve"
+      method="post"
+      action={`/admin/erros/${report.id}/apagar`}
+      onSubmit={submit}
+    >
+      <CsrfInput token={token} />
+      <button type="submit" className="btn btn-muted" title="Já foi resolvido: apaga da lista">
+        <Icon name="check" />
+        <span>Resolvido</span>
+      </button>
+    </form>
+  );
+}
+
+function ErrorItem({ report, token }: { report: ErrorReport; token?: string }) {
   return (
     <li className="erro-item" data-recent={report.recent ? '' : undefined}>
       <div className="erro-head">
@@ -34,6 +98,7 @@ function ErrorItem({ report }: { report: ErrorReport }) {
           {report.source === 'servidor' ? 'Servidor' : 'Navegador'}
         </span>
         <strong className="erro-message">{report.message}</strong>
+        <ResolveForm report={report} token={token} />
       </div>
       <p className="erro-meta muted">
         <span>Última vez: {report.lastSeen}</span>
@@ -59,7 +124,12 @@ function ErrorItem({ report }: { report: ErrorReport }) {
               </>
             )}
           </dl>
-          {report.stack && <pre>{report.stack}</pre>}
+          {report.stack && (
+            <div className="erro-stack">
+              <pre>{report.stack}</pre>
+              <CopyButton text={report.stack} />
+            </div>
+          )}
         </details>
       )}
     </li>
@@ -107,7 +177,7 @@ export function ErrorReportsScreen({ data }: { data?: any }) {
         ) : (
           <ul className="erros-list">
             {visible.map((report) => (
-              <ErrorItem key={report.id} report={report} />
+              <ErrorItem key={report.id} report={report} token={data.page?.csrfToken} />
             ))}
           </ul>
         )}

@@ -119,7 +119,8 @@ test('avisos de vencimento juntam os acessos que vencem no mesmo dia', () => {
   const juntos = avisos[0];
   assert.equal(juntos.servidor, 'Alpha + Beta');
   assert.equal(juntos.plano, 'Mensal');
-  assert.equal(juntos.user, 'ana1 / ana2');
+  // Com as duas contas juntas, a mensagem não leva usuário de nenhuma.
+  assert.equal(juntos.user, '');
   // Somado em centavos: 19,90 + 15,10 = 35,00 exatos.
   assert.equal(juntos.valor, 35);
   // Com vários acessos, nenhuma senha vai na mensagem.

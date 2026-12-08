@@ -53,6 +53,22 @@ const normalize = (value) =>
 const active = (item) =>
   item.ativo == null ? item.status !== 'Inativo' : Boolean(Number(item.ativo));
 
+// Tom de cor fixo para cada nome: o mesmo app sempre tem a mesma cor.
+function nameHue(name: unknown) {
+  let hash = 0;
+  for (const char of String(name ?? ''))
+    hash = (hash * 31 + char.charCodeAt(0)) % 360;
+  return hash;
+}
+
+// Planos chamam a contagem de "clientes"; apps e aparelhos, de "clientesTotal".
+const clientCount = (item: any) =>
+  Number(item.clientesTotal ?? item.clientes) || 0;
+const compactCatalog = (catalog: unknown) =>
+  catalog === 'aplicativos' ||
+  catalog === 'dispositivos' ||
+  catalog === 'planos';
+
 function DeleteForm({
   catalog,
   item,
@@ -86,7 +102,7 @@ function DeleteForm({
         title={`Excluir ${item.nome}`}
       >
         <Icon name="trash" />
-        Excluir
+        {compactCatalog(catalog) ? null : 'Excluir'}
       </button>
     </form>
   );
@@ -405,6 +421,8 @@ export function CatalogScreen({ data }: { data?: any }) {
   const config = configs[catalog];
   const [search, setSearch] = useState('');
   const [editor, setEditor] = useState(null);
+  // O item mais usado enche a barra; os outros ficam proporcionais a ele.
+  const maxClients = Math.max(0, ...items.map((item) => clientCount(item)));
   const filtered = items.filter((item) =>
     normalize(
       [
@@ -467,169 +485,198 @@ export function CatalogScreen({ data }: { data?: any }) {
             </div>
           )}
           <div className={`catalog-grid ${config.grid}`}>
-            {filtered.map((item) => (
-              <article
-                className={`catalog-card ${config.card} ${catalog === 'servidores' ? (Number(item.creditos) <= 0 ? 'srv-no-balance' : '') : !active(item) ? (catalog === 'planos' ? 'plano-inativo' : catalog === 'aplicativos' ? 'app-inativo' : 'device-inativo') : ''}`}
-                key={item.id}
-                data-catalog-item={item.id}
-                data-credit-balance={
-                  catalog === 'servidores'
-                    ? Number(item.creditos) <= 0
-                      ? 'empty'
-                      : Number(item.creditos) <= 3
-                        ? 'low'
-                        : 'available'
-                    : undefined
-                }
-              >
-                <div
-                  className={`catalog-card-head ${
-                    catalog === 'planos'
-                      ? 'plano-head'
-                      : catalog === 'servidores'
-                        ? 'srv-head'
-                        : 'disp-card-top'
-                  }`}
+            {filtered.map((item) => {
+              const clients = clientCount(item);
+              const share = maxClients ? clients / maxClients : 0;
+              return (
+                <article
+                  className={`catalog-card ${config.card} ${catalog === 'servidores' ? (Number(item.creditos) <= 0 ? 'srv-no-balance' : '') : !active(item) ? (catalog === 'planos' ? 'plano-inativo' : catalog === 'aplicativos' ? 'app-inativo' : 'device-inativo') : ''}`}
+                  key={item.id}
+                  data-catalog-item={item.id}
+                  data-credit-balance={
+                    catalog === 'servidores'
+                      ? Number(item.creditos) <= 0
+                        ? 'empty'
+                        : Number(item.creditos) <= 3
+                          ? 'low'
+                          : 'available'
+                      : undefined
+                  }
                 >
-                  <span className="catalog-card-icon">
-                    <Icon name={config.icon} />
-                  </span>
-                  <div className="catalog-card-title">
-                    <strong>{item.nome}</strong>
-                    {catalog === 'servidores' && item.identificador && (
-                      <small>{item.identificador}</small>
-                    )}
-                  </div>
-                  <span
-                    className={`catalog-card-status ${
-                      catalog === 'servidores'
-                        ? 'srv-balance-badge'
-                        : `badge ${active(item) ? 'badge-green' : 'badge-muted'}`
-                    }`}
-                  >
-                    {catalog === 'servidores'
-                      ? Number(item.creditos) > 0
-                        ? Number(item.creditos) <= 3
-                          ? 'Saldo baixo'
-                          : 'Com saldo'
-                        : 'Sem saldo'
-                      : active(item)
-                        ? 'Ativo'
-                        : 'Inativo'}
-                  </span>
-                </div>
-                {catalog === 'planos' && (
-                  <div className="catalog-card-metrics plano-metrics">
-                    <div>
-                      <span>Duração</span>
-                      <strong>
-                        {item.periodo}{' '}
-                        {String(item.tipo).toLowerCase() === 'meses'
-                          ? Number(item.periodo) === 1
-                            ? 'mês'
-                            : 'meses'
-                          : Number(item.periodo) === 1
-                            ? 'dia'
-                            : 'dias'}
-                      </strong>
-                    </div>
-                    <div>
-                      <span title="Créditos usados por renovação">
-                        Créditos
-                      </span>
-                      <strong>{number(item.creditos)}</strong>
-                    </div>
-                    <div>
-                      <span>Clientes</span>
-                      <strong>{item.clientes || 0}</strong>
-                    </div>
-                  </div>
-                )}
-                {catalog === 'servidores' && (
-                  <>
-                    <div className="catalog-card-metrics srv-stats">
-                      <div className="srv-stat">
-                        <span>Créditos</span>
-                        <strong className="srv-cred">
-                          {number(item.creditos)}
-                        </strong>
-                      </div>
-                      <div className="srv-stat">
-                        <span>Clientes</span>
-                        <strong>{item.clientesTotal || 0}</strong>
-                      </div>
-                      <div className="srv-stat">
-                        <span>Custo por crédito</span>
-                        <strong data-value-tone="negative">
-                          {money(item.valorCred)}
-                        </strong>
-                      </div>
-                    </div>
-                  </>
-                )}
-                {catalog === 'aplicativos' && (
                   <div
-                    className="catalog-card-summary app-valor"
-                    data-defined={Number(item.valorRenovacao) > 0}
-                  >
-                    <span>Valor de renovação</span>
-                    <strong>
-                      {Number(item.valorRenovacao) > 0
-                        ? money(item.valorRenovacao)
-                        : 'Não definido'}
-                    </strong>
-                  </div>
-                )}
-                {(item.descricao ||
-                  item.observacao ||
-                  item.observacaoServidor) && (
-                  <p
-                    className={`catalog-card-description ${
+                    className={`catalog-card-head ${
                       catalog === 'planos'
-                        ? 'plano-desc'
+                        ? 'plano-head'
                         : catalog === 'servidores'
-                          ? 'srv-note'
-                          : catalog === 'aplicativos'
-                            ? 'app-desc'
-                            : 'device-desc'
+                          ? 'srv-head'
+                          : 'disp-card-top'
                     }`}
                   >
-                    {item.descricao ||
-                      item.observacao ||
-                      item.observacaoServidor}
-                  </p>
-                )}
-                <div
-                  className={`catalog-card-actions ${
-                    catalog === 'planos'
-                      ? 'plano-actions'
-                      : catalog === 'servidores'
-                        ? 'srv-actions'
-                        : 'disp-actions'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    className={
-                      catalog === 'servidores'
-                        ? 'srv-act'
-                        : catalog === 'planos'
-                          ? 'btn btn-muted plano-edit'
-                          : 'btn btn-muted disp-edit'
-                    }
-                    aria-label={`Editar ${item.nome}`}
-                    onClick={() => setEditor({ item })}
+                    {compactCatalog(catalog) ? (
+                      <span
+                        className="catalog-card-icon catalog-card-initial"
+                        style={{ '--item-hue': nameHue(item.nome) } as any}
+                        aria-hidden="true"
+                      >
+                        {String(item.nome || '?')
+                          .trim()
+                          .charAt(0)
+                          .toUpperCase()}
+                      </span>
+                    ) : (
+                      <span className="catalog-card-icon">
+                        <Icon name={config.icon} />
+                      </span>
+                    )}
+                    <div className="catalog-card-title">
+                      <strong>{item.nome}</strong>
+                      {catalog === 'servidores' && item.identificador && (
+                        <small>{item.identificador}</small>
+                      )}
+                    </div>
+                    <span
+                      className={`catalog-card-status ${
+                        catalog === 'servidores'
+                          ? 'srv-balance-badge'
+                          : `badge ${active(item) ? 'badge-green' : 'badge-muted'}`
+                      }`}
+                    >
+                      {catalog === 'servidores'
+                        ? Number(item.creditos) > 0
+                          ? Number(item.creditos) <= 3
+                            ? 'Saldo baixo'
+                            : 'Com saldo'
+                          : 'Sem saldo'
+                        : active(item)
+                          ? 'Ativo'
+                          : 'Inativo'}
+                    </span>
+                  </div>
+                  {catalog === 'servidores' && (
+                    <>
+                      <div className="catalog-card-metrics srv-stats">
+                        <div className="srv-stat">
+                          <span>Créditos</span>
+                          <strong className="srv-cred">
+                            {number(item.creditos)}
+                          </strong>
+                        </div>
+                        <div className="srv-stat">
+                          <span>Clientes</span>
+                          <strong>{item.clientesTotal || 0}</strong>
+                        </div>
+                        <div className="srv-stat">
+                          <span>Custo por crédito</span>
+                          <strong data-value-tone="negative">
+                            {money(item.valorCred)}
+                          </strong>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                  {compactCatalog(catalog) && (
+                    <div className="catalog-usage">
+                      <div className="catalog-usage-count">
+                        <strong>{number(clients)}</strong>
+                        <span>{clients === 1 ? 'cliente' : 'clientes'}</span>
+                        {clients > 0 && clients === maxClients && (
+                          <em className="catalog-usage-top">Mais usado</em>
+                        )}
+                      </div>
+                      <div
+                        className="catalog-usage-bar"
+                        role="presentation"
+                        title={`${clients} de ${maxClients} (o mais usado)`}
+                      >
+                        <i style={{ width: `${Math.round(share * 100)}%` }} />
+                      </div>
+                      {catalog === 'planos' && (
+                        <div className="catalog-usage-details">
+                          <span>
+                            <small>Duração</small>
+                            <strong>
+                              {item.periodo}{' '}
+                              {String(item.tipo).toLowerCase() === 'meses'
+                                ? Number(item.periodo) === 1
+                                  ? 'mês'
+                                  : 'meses'
+                                : Number(item.periodo) === 1
+                                  ? 'dia'
+                                  : 'dias'}
+                            </strong>
+                          </span>
+                          <span title="Créditos usados por renovação">
+                            <small>Créditos por renovação</small>
+                            <strong>{number(item.creditos)}</strong>
+                          </span>
+                        </div>
+                      )}
+                      {catalog === 'aplicativos' && (
+                        <div
+                          className="catalog-usage-price"
+                          data-defined={Number(item.valorRenovacao) > 0}
+                        >
+                          <span>Valor de renovação</span>
+                          <strong>
+                            {Number(item.valorRenovacao) > 0
+                              ? money(item.valorRenovacao)
+                              : 'Não definido'}
+                          </strong>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {(item.descricao ||
+                    item.observacao ||
+                    item.observacaoServidor) && (
+                    <p
+                      className={`catalog-card-description ${
+                        catalog === 'planos'
+                          ? 'plano-desc'
+                          : catalog === 'servidores'
+                            ? 'srv-note'
+                            : catalog === 'aplicativos'
+                              ? 'app-desc'
+                              : 'device-desc'
+                      }`}
+                    >
+                      {item.descricao ||
+                        item.observacao ||
+                        item.observacaoServidor}
+                    </p>
+                  )}
+                  <div
+                    className={`catalog-card-actions ${
+                      catalog === 'planos'
+                        ? 'plano-actions'
+                        : catalog === 'servidores'
+                          ? 'srv-actions'
+                          : 'disp-actions'
+                    }`}
                   >
-                    <Icon name="edit" /> Editar
-                  </button>
-                  <DeleteForm
-                    catalog={catalog}
-                    item={item}
-                    token={data.page.csrfToken}
-                  />
-                </div>
-              </article>
-            ))}
+                    <button
+                      type="button"
+                      className={
+                        catalog === 'servidores'
+                          ? 'srv-act'
+                          : catalog === 'planos'
+                            ? 'btn btn-muted plano-edit'
+                            : 'btn btn-muted disp-edit'
+                      }
+                      aria-label={`Editar ${item.nome}`}
+                      onClick={() => setEditor({ item })}
+                    >
+                      <Icon name="edit" /> Editar
+                    </button>
+                    <DeleteForm
+                      catalog={catalog}
+                      item={item}
+                      token={data.page.csrfToken}
+                    />
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
         {editor && (

@@ -215,6 +215,16 @@ export function ClientsList({
               : 'Nenhum cliente encontrado. Ajuste a busca ou os filtros.'}
           </div>
         </div>
+        {!verTestes && (
+          <Link
+            className="btn btn-muted cli-archived-link"
+            href={verArquivados ? '/clientes' : '/clientes?arquivados=1'}
+            prefetch={false}
+          >
+            <Icon name="archive" />
+            {verArquivados ? 'Voltar aos clientes' : 'Arquivados'}
+          </Link>
+        )}
         <button
           className="btn btn-primary cli-new-btn"
           type="button"

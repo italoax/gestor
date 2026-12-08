@@ -513,17 +513,6 @@ dialog.catalog-editor[open] {
   font-size: 20px;
   white-space: nowrap;
 }
-.client-plan-panel .server-extra {
-  margin-top: 14px;
-}
-.client-plan-panel .server-extra summary {
-  cursor: pointer;
-  font-size: 13px;
-  color: var(--muted);
-}
-.client-plan-panel .server-extra > .form-grid {
-  margin-top: 14px;
-}
 @media (max-width: 480px) {
   .client-plan-panel .server-options {
     grid-template-columns: 1fr;
@@ -1245,9 +1234,6 @@ dialog.catalog-editor[open] {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-#modal-add-cliente .server-extra > .client-fields {
-  margin-top: 12px;
-}
 #modal-add-cliente .server-total {
   margin: 14px 0;
   font-size: 13px;
@@ -1546,4 +1532,28 @@ dialog:is(.react-catalog-dialog, .react-dialog)[open] {
 }
 .page-app dialog.react-dialog > .dialog-tabs .tab-btn:has(.is-error):not(.active) {
   color: var(--modal-error-color);
+}
+/* Segunda conta do cliente (pode ser no mesmo servidor da primeira). */
+.client-plan-panel .server-add-account {
+  margin-top: 10px;
+  min-height: 40px;
+}
+.client-plan-panel .server-access-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.client-plan-panel .server-access-head [data-adicional-titulo] {
+  margin: 0 !important;
+}
+.client-plan-panel .server-remove-account {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.client-plan-panel .server-login {
+  margin-top: 12px;
 }

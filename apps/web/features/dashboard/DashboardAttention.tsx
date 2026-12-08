@@ -274,7 +274,7 @@ export function DashboardAttention({
                 >
                   <ul>
                     {group.clients.map((client) => (
-                      <li key={client.id}>
+                      <li key={`${client.id}-${client.conta || ''}`}>
                         <Link
                           href={`/clientes?cliente=${encodeURIComponent(client.id)}`}
                           prefetch={false}
@@ -287,7 +287,13 @@ export function DashboardAttention({
                           </span>
                           <span className="dash-attention-client">
                             <strong>{client.nome}</strong>
-                            {client.plano && <small>{client.plano}</small>}
+                            {(client.plano || client.conta) && (
+                              <small>
+                                {[client.plano, client.conta]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </small>
+                            )}
                           </span>
                           <span className="dash-attention-value">
                             {formatMoney(client.valor)}

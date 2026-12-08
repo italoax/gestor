@@ -24,6 +24,11 @@ export function useClientForm(trial = false) {
   const ref = useRef(null);
   const [servers, setServers] = useState([]);
   const [editing, setEditing] = useState(false);
+  // Se cada conta já tem senha salva (para mostrar •••• e buscar ao clicar em Mostrar).
+  const [savedPasswords, setSavedPasswords] = useState({
+    main: false,
+    additional: false,
+  });
   const [clientId, setClientId] = useState('');
   const [status, setStatus] = useState(trial ? 'Teste' : 'Ativo');
   const [tab, setTab] = useState('dados');
@@ -122,6 +127,7 @@ export function useClientForm(trial = false) {
       'telas',
       'vencimento',
       'user',
+      'senha',
       'aplicativo',
       'dispositivo',
     ])
@@ -141,6 +147,7 @@ export function useClientForm(trial = false) {
   function reset() {
     setServers([]);
     setEditing(false);
+    setSavedPasswords({ main: false, additional: false });
     setClientId('');
     setStatus(trial ? 'Teste' : 'Ativo');
     setTab('dados');
@@ -218,7 +225,8 @@ export function useClientForm(trial = false) {
       extra = JSON.parse(button.dataset.adicional || 'null');
     } catch {}
     const selected = [button.dataset.servidor || ''];
-    if (extra?.servidor && extra.servidor !== selected[0]) {
+    // A segunda conta pode ser do mesmo servidor (ex.: duas contas UNITV).
+    if (extra?.servidor && selected[0]) {
       selected.push(extra.servidor);
       for (const name of [
         'plano',
@@ -244,6 +252,10 @@ export function useClientForm(trial = false) {
     if (fallback?.dataset.fallback)
       fallback.dataset.creditos = button.dataset.creditos || '0';
     setEditing(true);
+    setSavedPasswords({
+      main: button.dataset.temSenha === '1',
+      additional: Boolean(extra?.temSenha),
+    });
     setClientId(button.dataset.id || '');
     setStatus(button.dataset.status || 'Ativo');
     restorePreferences();
@@ -256,34 +268,54 @@ export function useClientForm(trial = false) {
       true,
     );
   }
+  // Até duas contas por cliente; as duas podem ser do mesmo servidor.
   function toggleServer(name, checked) {
     const form = ref.current;
     let next = [...servers];
     if (checked) {
-      if (next.includes(name) || next.length >= (editing ? 2 : 1)) return;
+      if (next.includes(name) || next.length >= 2) return;
       next.push(name);
       if (next.length === 2 && !form.elements.adicional_plano.value)
         setField('adicional_plano', form.elements.plano.value);
     } else {
-      if (next[0] === name && next.length === 2) {
-        for (const field of [
-          'plano',
-          'valor',
-          'telas',
-          'user',
-          'aplicativo',
-          'dispositivo',
-          'vencimento',
-        ])
-          setField(field, form.elements['adicional_' + field].value);
-        const value = Number(form.elements.valor.value);
-        form.dataset.valorPorTela = String(
-          value / Math.max(1, Number(form.elements.telas.value) || 1),
-        );
-      }
+      // Desmarcar a primeira conta: a segunda (de outro servidor) passa a ser a principal.
+      if (next[0] === name && next.length === 2 && next[1] !== name)
+        promoteAdditional();
       next = next.filter((server) => server !== name);
       clearAdditional();
     }
+    applyServers(next);
+  }
+  function addSameServerAccount() {
+    const form = ref.current;
+    if (servers.length !== 1) return;
+    clearAdditional();
+    setField('adicional_plano', form.elements.plano.value);
+    applyServers([servers[0], servers[0]]);
+  }
+  function removeAdditional() {
+    if (servers.length !== 2) return;
+    clearAdditional();
+    applyServers(servers.slice(0, 1));
+  }
+  function promoteAdditional() {
+    const form = ref.current;
+    for (const field of [
+      'plano',
+      'valor',
+      'telas',
+      'user',
+      'aplicativo',
+      'dispositivo',
+      'vencimento',
+    ])
+      setField(field, form.elements['adicional_' + field].value);
+    const value = Number(form.elements.valor.value);
+    form.dataset.valorPorTela = String(
+      value / Math.max(1, Number(form.elements.telas.value) || 1),
+    );
+  }
+  function applyServers(next: string[]) {
     setServers(next);
     setErrors((current) =>
       Object.fromEntries(
@@ -381,6 +413,7 @@ export function useClientForm(trial = false) {
     servers,
     additional,
     editing,
+    savedPasswords,
     clientId,
     status,
     setStatus,
@@ -397,6 +430,14 @@ export function useClientForm(trial = false) {
     template,
     reset,
     toggleServer,
+    addSameServerAccount,
+    removeAdditional,
+    // Título de cada conta; no mesmo servidor, "UNITV · conta 1" e "UNITV · conta 2".
+    accountTitle: (index: 0 | 1) => {
+      const name = servers[index];
+      if (!name) return index === 0 ? 'Primeiro servidor' : 'Segundo servidor';
+      return servers[0] === servers[1] ? `${name} · conta ${index + 1}` : name;
+    },
     onChange,
     onInput,
     onSubmit,

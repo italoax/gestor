@@ -5935,7 +5935,8 @@ html[data-theme='light'] .transaction-details {
 }
 .page-app .msg-editor-preview {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  /* título, botões de exemplo (1 ou 2 contas) e o chat */
+  grid-template-rows: auto auto minmax(0, 1fr);
   gap: 8px;
   min-height: 0;
 }
@@ -6316,4 +6317,344 @@ html[data-theme='light'] .transaction-details {
 .page-app .input-combo > .input:focus {
   position: relative;
   z-index: 1;
+}
+/* Variável que já está no texto da mensagem. */
+.page-app .msg-field-chip.is-used {
+  border-color: color-mix(in srgb, var(--primary) 60%, var(--border));
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
+}
+.page-app .msg-field-chip.is-pix.is-used {
+  border-color: color-mix(in srgb, var(--green, #22c55e) 60%, var(--border));
+  background: color-mix(in srgb, var(--green, #22c55e) 20%, transparent);
+}
+.page-app .msg-field-used {
+  margin-right: 4px;
+  font-size: 11px;
+}
+
+/* ---- Editor de mensagem: escrita, campos e prévia ---- */
+.page-app .msg-editor-compose-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 6px 12px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+}
+.page-app .msg-editor-compose-foot code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  font-size: 11px;
+}
+/* Campos: o nome do grupo numa coluna e os botões ao lado, alinhados. */
+.page-app .msg-editor-fields > p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.page-app .msg-editor-group {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+.page-app .msg-editor-group > span {
+  width: auto;
+  padding-top: 7px;
+}
+.page-app .msg-editor-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* Prévia: seletor do exemplo e moldura de conversa do WhatsApp. */
+.page-app .msg-editor-preview {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  align-content: start;
+}
+.page-app .msg-editor-preview-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.page-app .msg-editor-preview-head small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.page-app .msg-editor-accounts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2, var(--surface));
+}
+.page-app .msg-editor-accounts button {
+  min-height: 0;
+  height: auto;
+  padding: 7px 6px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+.page-app .msg-editor-accounts button:is(:hover, :focus-visible) {
+  color: var(--text);
+}
+.page-app .msg-editor-accounts button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.page-app .msg-editor-accounts button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--primary) 22%, var(--surface));
+  color: var(--text);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+}
+.page-app .msg-editor-phone {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.page-app .msg-editor-phone-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #202c33;
+  color: #e9edef;
+}
+:root[data-theme='light'] .page-app .msg-editor-phone-head {
+  background: #008069;
+  color: #fff;
+}
+.page-app .msg-editor-phone-head > span:last-child {
+  display: grid;
+  line-height: 1.2;
+}
+.page-app .msg-editor-phone-head strong {
+  font-size: 13px;
+}
+.page-app .msg-editor-phone-head small {
+  opacity: 0.7;
+  font-size: 11px;
+}
+.page-app .msg-editor-phone-avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #6a7175;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+.page-app .msg-editor-phone .msg-editor-chat {
+  border: 0;
+  border-radius: 0;
+}
+.page-app .msg-editor-notes {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.page-app .msg-editor-notes li {
+  padding: 6px 10px;
+  border-left: 3px solid color-mix(in srgb, var(--primary) 60%, var(--border));
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--primary) 7%, transparent);
+}
+@media (max-width: 520px) {
+  .page-app .msg-editor-group {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .page-app .msg-editor-group > span {
+    padding-top: 0;
+  }
+}
+/* Lista de clientes: busca, botão de arquivados e novo cliente na mesma linha. */
+.page-app .ui-toolbar:has(> .cli-archived-link) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.page-app .ui-toolbar > .cli-archived-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2, var(--surface));
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+.page-app .ui-toolbar > .cli-archived-link:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+  background: color-mix(in srgb, var(--primary) 10%, var(--surface-2, var(--surface)));
+  text-decoration: none;
+}
+.page-app .ui-toolbar > .cli-archived-link svg {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  .page-app .ui-toolbar:has(> .cli-archived-link) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .page-app .ui-toolbar:has(> .cli-archived-link) > .cliente-search {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- Aplicativos e dispositivos: inicial colorida, uso e ações ---- */
+.page-app .ui-catalog .catalog-card-initial {
+  --item-hue: 270;
+  border-radius: 12px;
+  color: hsl(var(--item-hue) 85% 78%);
+  background: hsl(var(--item-hue) 55% 45% / 0.22);
+  box-shadow: inset 0 0 0 1px hsl(var(--item-hue) 60% 60% / 0.25);
+  font-size: 17px;
+  font-weight: 800;
+}
+:root[data-theme='light'] .page-app .ui-catalog .catalog-card-initial {
+  color: hsl(var(--item-hue) 60% 35%);
+  background: hsl(var(--item-hue) 70% 92%);
+}
+.page-app .ui-catalog .catalog-usage {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface-2) 35%, transparent);
+}
+.page-app .ui-catalog .catalog-usage-count {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.page-app .ui-catalog .catalog-usage-count strong {
+  color: var(--text);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.page-app .ui-catalog .catalog-usage-count span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.page-app .ui-catalog .catalog-usage-top {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--yellow, #f5b301) 16%, transparent);
+  color: var(--yellow, #f5b301);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.page-app .ui-catalog .catalog-usage-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  overflow: hidden;
+}
+.page-app .ui-catalog .catalog-usage-bar i {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--primary) 55%, #ffffff));
+  transition: width 400ms ease;
+}
+.page-app .ui-catalog .catalog-usage-price {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed color-mix(in srgb, var(--border) 80%, transparent);
+  font-size: 13px;
+}
+.page-app .ui-catalog .catalog-usage-price span {
+  color: var(--muted);
+}
+.page-app .ui-catalog .catalog-usage-price strong {
+  color: var(--text);
+  font-weight: 700;
+}
+.page-app .ui-catalog .catalog-usage-price[data-defined='false'] strong {
+  color: var(--muted);
+  font-weight: 500;
+}
+/* Ações: Editar largo e a lixeira só com o ícone. */
+.page-app .ui-catalog .disp-card .catalog-card-actions {
+  grid-template-columns: minmax(0, 1fr) 44px;
+}
+.page-app .ui-catalog .disp-card .catalog-card-actions .disp-del-form button {
+  padding: 0;
+}
+/* Item inativo fica apagado, sem esconder as ações. */
+.page-app .ui-catalog :is(.app-inativo, .device-inativo) .catalog-usage,
+.page-app .ui-catalog :is(.app-inativo, .device-inativo) .catalog-card-initial {
+  opacity: 0.55;
+  filter: grayscale(0.6);
+}
+/* Planos: duração e créditos abaixo do uso. */
+.page-app .ui-catalog .catalog-usage-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed color-mix(in srgb, var(--border) 80%, transparent);
+}
+.page-app .ui-catalog .catalog-usage-details > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.page-app .ui-catalog .catalog-usage-details small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.page-app .ui-catalog .catalog-usage-details strong {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.page-app .ui-catalog .plano-card .catalog-card-actions {
+  grid-template-columns: minmax(0, 1fr) 44px;
+}
+.page-app .ui-catalog .plano-card .catalog-card-actions .plano-del-form button {
+  padding: 0;
+}
+.page-app .ui-catalog .plano-inativo :is(.catalog-usage, .catalog-card-initial) {
+  opacity: 0.55;
+  filter: grayscale(0.6);
 }

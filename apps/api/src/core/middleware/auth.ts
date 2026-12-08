@@ -41,8 +41,14 @@ export function createAdminAuthorization(
       }
       // Mantem a flag da sessao em dia pro sidebar refletir.
       if (req.session.user) req.session.user.isAdmin = true;
+      // Apagar um erro já resolvido da lista não precisa de login recente:
+      // é só limpeza (os eventos de segurança ficam em outra tabela).
+      const lowRiskWrite = /^\/admin\/erros\/\d+\/apagar$/.test(
+        req.originalUrl.split('?')[0],
+      );
       if (
         !['GET', 'HEAD', 'OPTIONS'].includes(req.method) &&
+        !lowRiskWrite &&
         (!req.session.security?.authenticatedAt ||
           now() -
             (req.session.security.recentAuthAt ??

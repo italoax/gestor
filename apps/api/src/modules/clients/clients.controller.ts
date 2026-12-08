@@ -109,6 +109,7 @@ export class ClientsController {
     const result = await this.clients.password(
       request.session.user.id,
       request.params.id,
+      request.query.conta === '2' ? 2 : 1,
     );
     return result
       ? response.json(result)

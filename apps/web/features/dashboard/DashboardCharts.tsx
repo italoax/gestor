@@ -145,27 +145,50 @@ export function SeriesChart({
           <details className="native-chart-data">
             <summary>Ver dados do gráfico</summary>
             <div className="table-wrap">
-              <table className="table">
+              <table className="native-chart-table">
                 <thead>
                   <tr>
-                    <th>Dia</th>
+                    <th scope="col">Dia</th>
                     {series.map((item) => (
-                      <th key={item.label}>{item.label}</th>
+                      <th scope="col" key={item.label}>
+                        {item.label}
+                      </th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {labels.map((label, index) => (
-                    <tr key={index}>
-                      <td>{label}</td>
-                      {series.map((item) => (
-                        <td key={item.label}>
-                          {format(item.values[index] || 0)}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
+                  {labels.map((label, index) => {
+                    // Dias sem movimento ficam apagados; os com valor se destacam.
+                    const empty = series.every(
+                      (item) => !Number(item.values[index]),
+                    );
+                    return (
+                      <tr key={index} data-empty={empty || undefined}>
+                        <th scope="row">{label}</th>
+                        {series.map((item) => (
+                          <td key={item.label}>
+                            {format(item.values[index] || 0)}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
                 </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">Total</th>
+                    {series.map((item) => (
+                      <td key={item.label}>
+                        {format(
+                          item.values.reduce(
+                            (sum, value) => sum + (Number(value) || 0),
+                            0,
+                          ),
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                </tfoot>
               </table>
             </div>
           </details>

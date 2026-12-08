@@ -103,10 +103,23 @@ export function matchesClientFilters(
     return false;
 
   const due = normalizeDateInput(formatDateInput(client.vencimento));
+  // Cada conta do cliente tem o seu vencimento: os filtros de data olham as duas.
+  const dues = [
+    due,
+    client.adicional?.vencimento
+      ? normalizeDateInput(formatDateInput(client.adicional.vencimento))
+      : '',
+  ].filter(Boolean);
   const active = ['ativo', 'teste'].includes(normalizeSearch(client.status));
-  if (filters.situacao === 'ativos' && !(active && due && due >= today))
+  if (
+    filters.situacao === 'ativos' &&
+    !(active && due && dues.every((d) => d >= today))
+  )
     return false;
-  if (filters.situacao === 'vencidos' && !(active && due && due < today))
+  if (
+    filters.situacao === 'vencidos' &&
+    !(active && dues.some((d) => d < today))
+  )
     return false;
   if (
     filters.situacao === 'inativos' &&
@@ -114,7 +127,15 @@ export function matchesClientFilters(
   )
     return false;
   if (!filters.vencimento) return true;
-  if (!due) return false;
+  return dues.some((d) => matchesDuePeriod(d, filters, today, active));
+}
+
+function matchesDuePeriod(
+  due: string,
+  filters: ClientFilters,
+  today: string,
+  active: boolean,
+) {
   const days = Math.round((Date.parse(due) - Date.parse(today)) / 86400000);
   switch (filters.vencimento) {
     case 'hoje':

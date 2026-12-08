@@ -4,6 +4,23 @@ export function regraPorVencimento(regra) {
   );
 }
 
+// Dias entre o envio e o vencimento da conta (0 = vence no dia, -2 = venceu
+// há 2 dias). null quando a regra não depende do vencimento.
+export function diasDoVencimentoDaRegra(regra): number | null {
+  const tipo = String(regra.tipo).toLowerCase().trim();
+  if (tipo === 'fim do teste') return 0;
+  if (!regraPorVencimento(regra)) return null;
+  if (regraEmMinutos(regra)) return 0;
+  const dias = Math.abs(Number(regra.periodo) || 0);
+  return tipo === 'vence hoje'
+    ? 0
+    : tipo === 'vencidos'
+      ? -dias
+      : tipo === 'vencimento'
+        ? dias
+        : Number(regra.periodo) || 0;
+}
+
 export function consultaReservaTesteAnterior(regra, cliente) {
   return {
     sql: `SELECT id FROM cobrancas_envios WHERE cobranca_id = :ruleId
@@ -46,7 +63,7 @@ export function consultaDestinatariosCobranca(
     FROM clientes WHERE user_id = :userId
     UNION ALL
     SELECT id, user_id, nome, telefone, CAST(${json('vencimento')} AS DATE),
-      CAST(${json('valor')} AS DECIMAL(12,2)), ${json('plano')}, ${json('servidor')}, ${json('user')}, NULL,
+      CAST(${json('valor')} AS DECIMAL(12,2)), ${json('plano')}, ${json('servidor')}, ${json('user')}, ${json('senha')},
       pagamento_token, pagamento_curto, status, arquivado, created_at, hora_vencimento, ${json('id')}, 1
     FROM clientes WHERE user_id = :userId AND plano_adicional IS NOT NULL) acessos`;
   const tipo = String(regra.tipo).toLowerCase().trim();
@@ -108,15 +125,7 @@ export function consultaDestinatariosCobranca(
       reason: 'Vencimento fora do período da regra',
       dateBased: true,
     });
-    const dias = Math.abs(Number(regra.periodo) || 0);
-    params.periodoAlvo =
-      tipo === 'vence hoje'
-        ? 0
-        : tipo === 'vencidos'
-          ? -dias
-          : tipo === 'vencimento'
-            ? dias
-            : Number(regra.periodo) || 0;
+    params.periodoAlvo = diasDoVencimentoDaRegra(regra) ?? 0;
   }
   if (regra.filtroServidor) {
     conditions.push({
@@ -171,10 +180,7 @@ export function contextoAvisoCobranca(acessos) {
   if (acessos.length === 1) return { ...acessos[0] };
   return {
     ...acessos[0],
-    servidor: acessos
-      .map((a) => a.servidor)
-      .filter(Boolean)
-      .join(' + '),
+    servidor: servidoresContas(acessos),
     plano: [...new Set(acessos.map((a) => a.plano).filter(Boolean))].join(
       ' + ',
     ),
@@ -183,22 +189,26 @@ export function contextoAvisoCobranca(acessos) {
         (total, a) => total + Math.round(Number(a.valor || 0) * 100),
         0,
       ) / 100,
-    user: acessos
-      .map((a) => a.user)
-      .filter(Boolean)
-      .join(' / '),
+    // Mensagem com as duas contas: sem usuário nem senha de nenhuma delas.
+    user: '',
     senha: null,
   };
 }
 export function mensagemCobrancaPorAcesso(template, cliente) {
   if ((cliente.acessosCobranca?.length || 0) > 0) {
     const money = (valor) => formatMoney(valor);
+    const acessos = cliente.acessosCobranca;
+    const mesmoServidor =
+      acessos.length === 2 && acessos[0].servidor === acessos[1].servidor;
+    const nomes = nomesContas(acessos, (a) => a.acessoChave === 'principal');
     const resumo =
-      (cliente.acessosCobranca.length > 1
-        ? 'Os dois servidores abaixo vencem em {vencimento}:\n'
-        : 'O servidor abaixo vence em {vencimento}:\n') +
-      cliente.acessosCobranca
-        .map((a) => `${a.servidor} — ${money(Number(a.valor || 0))}`)
+      (acessos.length < 2
+        ? 'O servidor abaixo vence em {vencimento}:\n'
+        : mesmoServidor
+          ? 'As duas contas abaixo vencem em {vencimento}:\n'
+          : 'Os dois servidores abaixo vencem em {vencimento}:\n') +
+      acessos
+        .map((a, i) => `${nomes[i]} — ${money(Number(a.valor || 0))}`)
         .join('\n') +
       `\nTotal: ${money(Number(contextoAvisoCobranca(cliente.acessosCobranca).valor))}`;
     if (/\{\s*resumo_acessos\s*\}/i.test(template))
@@ -210,3 +220,7 @@ export function mensagemCobrancaPorAcesso(template, cliente) {
 import { lerCampanha } from './campanhas.ts';
 import { appNowSql, appTodayIso } from '../../../../../shared/dates.ts';
 import { formatMoney } from '../../../../../shared/format.ts';
+import {
+  nomesContas,
+  servidoresContas,
+} from '../../../../../shared/clients/renewal.ts';

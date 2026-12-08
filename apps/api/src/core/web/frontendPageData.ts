@@ -25,8 +25,15 @@ const catalogs = {
     'clientesTotal',
     'observacaoServidor',
   ],
-  aplicativos: ['id', 'nome', 'descricao', 'status', 'valorRenovacao'],
-  dispositivos: ['id', 'nome', 'descricao', 'status'],
+  aplicativos: [
+    'id',
+    'nome',
+    'descricao',
+    'status',
+    'valorRenovacao',
+    'clientesTotal',
+  ],
+  dispositivos: ['id', 'nome', 'descricao', 'status', 'clientesTotal'],
 };
 
 // Contratos pequenos para telas já convertidas. Não serializar account inteiro:
@@ -363,8 +370,15 @@ export function nativePageData(
             'mediaTipo',
             'mediaPath',
             'usadaEm',
+            'diasVencimento',
           ]),
         ),
+        exemplo: {
+          servidores: (data.exemplo?.servidores || [])
+            .slice(0, 2)
+            .map((nome) => String(nome)),
+          plano: String(data.exemplo?.plano || ''),
+        },
       };
     if (view === 'pages/transacoes')
       return {
@@ -551,7 +565,7 @@ function dashboardPageData(base, data) {
     estados: geography(data.estados, 'uf'),
     paises: geography(data.paises, 'code'),
     proximos: (data.proximos || []).map((item) =>
-      pick(item, ['id', 'nome', 'plano', 'dias', 'status']),
+      pick(item, ['id', 'nome', 'plano', 'dias', 'status', 'conta']),
     ),
   };
 }

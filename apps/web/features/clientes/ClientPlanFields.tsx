@@ -16,7 +16,7 @@ export function ClientPlanFields({ clientForm, planos, servidores }: {
     >
       <div className="server-selection">
         <span>
-          {clientForm.editing ? 'Servidores (até 2) *' : 'Servidor *'}
+          Servidores (até 2 contas) *
         </span>
         <details
           open
@@ -29,8 +29,10 @@ export function ClientPlanFields({ clientForm, planos, servidores }: {
             aria-invalid={Boolean(clientForm.errors.servidor)}
             aria-describedby="cliente-error-servidor"
           >
-            {clientForm.servers.join(' + ') ||
-              'Selecione os servidores'}
+            {(clientForm.servers.length === 2 &&
+            clientForm.servers[0] === clientForm.servers[1]
+              ? `${clientForm.servers[0]} (2 contas)`
+              : clientForm.servers.join(' + ')) || 'Selecione os servidores'}
           </summary>
           <div data-servidores-opcoes="" className="server-options">
             {[
@@ -45,8 +47,7 @@ export function ClientPlanFields({ clientForm, planos, servidores }: {
                   value={name}
                   checked={clientForm.servers.includes(name)}
                   disabled={
-                    clientForm.servers.length >=
-                      (clientForm.editing ? 2 : 1) &&
+                    clientForm.servers.length >= 2 &&
                     !clientForm.servers.includes(name)
                   }
                   onChange={(event) =>
@@ -61,6 +62,15 @@ export function ClientPlanFields({ clientForm, planos, servidores }: {
             ))}
           </div>
         </details>
+        {clientForm.servers.length === 1 && (
+          <button
+            type="button"
+            className="btn btn-muted server-add-account"
+            onClick={clientForm.addSameServerAccount}
+          >
+            + Outra conta em {clientForm.servers[0]}
+          </button>
+        )}
         <select
           hidden
           name="servidor"
@@ -109,8 +119,9 @@ export function ClientPlanFields({ clientForm, planos, servidores }: {
         hidden={!hasServer}
       >
         <h4 id="primary-server-title" data-principal-titulo="">
-          {clientForm.servers[0] || 'Primeiro servidor'}
+          {clientForm.accountTitle(0)}
         </h4>
+
         <div className="client-access-fields">
           <label className="field full">
             <span>Plano *</span>
@@ -271,16 +282,95 @@ export function ClientPlanFields({ clientForm, planos, servidores }: {
             </small>
           </label>
         </div>
+        <div className="client-fields server-login">
+          <label className="field">
+            <span>Usuário</span>
+            <input
+              className={
+                clientForm.errors.user ? 'input input-error' : 'input'
+              }
+              name="user"
+              placeholder="usuario123"
+              autoComplete="off"
+              data-1p-ignore=""
+              data-lpignore="true"
+              data-bwignore=""
+            />
+          </label>
+          <div
+            className="field password-field"
+            data-password-field=""
+            data-password-saved-url={
+              clientForm.savedPasswords.main && clientForm.clientId
+                ? `/api/clientes/${encodeURIComponent(clientForm.clientId)}/senha`
+                : undefined
+            }
+          >
+            <label htmlFor="cliente-senha">
+              {clientForm.editing ? 'Senha IPTV' : 'Senha'}
+            </label>
+            <div className="password-control">
+              <input
+                id="cliente-senha"
+                className={
+                  clientForm.errors.senha ? 'input input-error' : 'input'
+                }
+                type="password"
+                name="senha"
+                maxLength={190}
+                placeholder={clientForm.savedPasswords.main ? '••••••••' : undefined}
+                autoComplete="off"
+                data-1p-ignore=""
+                data-lpignore="true"
+                data-bwignore=""
+              />
+              <button
+                type="button"
+                data-password-toggle=""
+                aria-label="Mostrar senha"
+                title="Mostrar senha"
+                aria-controls="cliente-senha"
+                aria-pressed="false"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  aria-hidden="true"
+                >
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <span data-password-toggle-label="">Mostrar</span>
+              </button>
+            </div>
+            <span
+              data-password-feedback=""
+              role="status"
+              aria-live="polite"
+            ></span>
+          </div>
+        </div>
       </section>
       <section
         className="server-access-card"
         data-plano-adicional=""
         hidden={!clientForm.additional}
       >
-        <label className="field full">
-          <span data-adicional-titulo="">
-            {clientForm.servers[1] || 'Segundo servidor'}
-          </span>
+        <div className="server-access-head">
+          <h4 data-adicional-titulo="">{clientForm.accountTitle(1)}</h4>
+          <button
+            type="button"
+            className="btn btn-muted server-remove-account"
+            onClick={clientForm.removeAdditional}
+          >
+            Remover
+          </button>
+        </div>
+        <label className="field full" hidden>
           <select
             hidden
             name="adicional_servidor"
@@ -441,24 +531,75 @@ export function ClientPlanFields({ clientForm, planos, servidores }: {
             </small>
           </label>
         </div>
-        <details className="server-extra">
-          <summary>Acesso</summary>
-          <div className="client-fields">
-            <label className="field">
-              <span>Usuário</span>
+        <div className="client-fields server-login">
+          <label className="field">
+            <span>Usuário</span>
+            <input
+              className="input"
+              name="adicional_user"
+              maxLength={120}
+              placeholder="usuario123"
+              autoComplete="off"
+              data-1p-ignore=""
+              data-lpignore="true"
+              data-bwignore=""
+              disabled={!clientForm.additional}
+            />
+          </label>
+          <div
+            className="field password-field"
+            data-password-field=""
+            data-password-saved-url={
+              clientForm.savedPasswords.additional && clientForm.clientId
+                ? `/api/clientes/${encodeURIComponent(clientForm.clientId)}/senha?conta=2`
+                : undefined
+            }
+          >
+            <label htmlFor="cliente-adicional-senha">Senha</label>
+            <div className="password-control">
               <input
-                className={
-                  clientForm.errors.adicional_user
-                    ? 'input input-error'
-                    : 'input'
-                }
-                name="adicional_user"
-                maxLength={120}
+                id="cliente-adicional-senha"
+                className="input"
+                type="password"
+                name="adicional_senha"
+                maxLength={190}
+                placeholder={clientForm.savedPasswords.additional ? '••••••••' : undefined}
+                autoComplete="off"
+                data-1p-ignore=""
+                data-lpignore="true"
+                data-bwignore=""
                 disabled={!clientForm.additional}
               />
-            </label>
+              <button
+                type="button"
+                data-password-toggle=""
+                aria-label="Mostrar senha"
+                title="Mostrar senha"
+                aria-controls="cliente-adicional-senha"
+                aria-pressed="false"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  aria-hidden="true"
+                >
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <span data-password-toggle-label="">Mostrar</span>
+              </button>
+            </div>
+            <span
+              data-password-feedback=""
+              role="status"
+              aria-live="polite"
+            ></span>
           </div>
-        </details>
+        </div>
       </section>
       <div className="server-total">
         <span>Total por renovação</span>

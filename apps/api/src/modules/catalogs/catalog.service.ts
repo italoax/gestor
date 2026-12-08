@@ -39,10 +39,37 @@ export class CatalogService {
     const columns = config.comValorRenovacao
       ? 'id, nome, descricao, valor_renovacao AS valorRenovacao, status'
       : 'id, nome, descricao, status';
-    const items = await db.queryRows(
-      `SELECT ${columns} FROM ${name} WHERE user_id = :userId ORDER BY nome ASC`,
-      { userId },
+    const [rows, contagem] = await Promise.all([
+      db.queryRows(
+        `SELECT ${columns} FROM ${name} WHERE user_id = :userId ORDER BY nome ASC`,
+        { userId },
+      ),
+      // Clientes (não arquivados) que usam cada item em qualquer uma das duas
+      // contas; quem usa o mesmo item nas duas conta uma vez só.
+      db.queryRows(
+        `SELECT nome, COUNT(DISTINCT id) AS total FROM (
+           SELECT id, TRIM(\`${config.singular}\`) AS nome
+             FROM clientes WHERE user_id = :userId AND arquivado = 0
+           UNION ALL
+           SELECT id, TRIM(JSON_UNQUOTE(JSON_EXTRACT(plano_adicional, '$.${config.singular}'))) COLLATE utf8mb4_unicode_ci
+             FROM clientes WHERE user_id = :userId AND arquivado = 0 AND plano_adicional IS NOT NULL
+         ) usados
+         WHERE nome IS NOT NULL AND nome <> ''
+         GROUP BY nome`,
+        { userId },
+      ),
+    ]);
+    const clientesPorNome = new Map(
+      contagem.map((row) => [
+        String(row.nome).trim().toLowerCase(),
+        Number(row.total) || 0,
+      ]),
     );
+    const items = rows.map((item: Record<string, any>): Record<string, any> => ({
+      ...item,
+      clientesTotal:
+        clientesPorNome.get(String(item.nome).trim().toLowerCase()) ?? 0,
+    }));
     return {
       title: config.titulo,
       subtitle: config.subtitulo,

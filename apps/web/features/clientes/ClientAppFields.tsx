@@ -14,7 +14,7 @@ export function ClientAppFields({ clientForm, dispositivos, aplicativos }: {
     >
       <section className="cli-apps-card">
         <strong data-app-principal="">
-          {clientForm.servers[0] || 'Primeiro servidor'}
+          {clientForm.accountTitle(0)}
         </strong>
         <div className="client-app-fields">
           <label className="field">
@@ -105,7 +105,7 @@ export function ClientAppFields({ clientForm, dispositivos, aplicativos }: {
         hidden={!clientForm.additional}
       >
         <strong data-app-segundo="">
-          {clientForm.servers[1] || 'Segundo servidor'}
+          {clientForm.accountTitle(1)}
         </strong>
         <div className="client-app-fields">
           <label className="field">

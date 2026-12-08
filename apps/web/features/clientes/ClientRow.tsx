@@ -36,6 +36,16 @@ function ExpiryDate({
   );
 }
 
+// Cliente com duas contas em que só uma venceu: a situação continua a da
+// primeira conta, e este aviso mostra que a outra precisa de renovação.
+function oneAccountOverdue(c: any, now: Date) {
+  if (!c.adicional || c.status !== 'Ativo') return false;
+  const overdue = [c.vencimento, c.adicional.vencimento].filter(
+    (date) => statusByVencimento(c.status, date, now).type === 'vencido',
+  ).length;
+  return overdue === 1;
+}
+
 type ClientRowProps = {
   c?: any;
   planos?: any;
@@ -119,6 +129,7 @@ const ClientRowContent = memo(function ClientRowContent({
   verArquivados,
 }: ClientRowProps) {
   const cStatus = statusByVencimento(c.status, c.vencimento, sortNow, c.horaVencimento);
+  const contaVencida = oneAccountOverdue(c, sortNow);
   const servidorAtual = servidores.find((s) => s.nome === c.servidor);
   const planoAtual = planos.find((p) => p.nome === c.plano);
   return (
@@ -167,6 +178,9 @@ const ClientRowContent = memo(function ClientRowContent({
             <span className={`cli-m-pill cli-m-status status-${cStatus.type}`}>
               {cStatus.label || cStatus.type}
             </span>
+            {contaVencida && (
+              <span className="cli-account-overdue">1 conta vencida</span>
+            )}
             <span className="cli-m-dot">·</span>
             <span className="cli-m-venc">
               <Icon name="calendar" />
@@ -261,6 +275,9 @@ const ClientRowContent = memo(function ClientRowContent({
       </td>
       <td className="cli-status">
         <StatusBadge status={cStatus} />
+        {contaVencida && (
+          <small className="cli-account-overdue">1 conta vencida</small>
+        )}
       </td>
       <td className="col-acoes">
         <div className="cli-m-footer">
@@ -353,6 +370,19 @@ const ClientRowContent = memo(function ClientRowContent({
                 </span>
                 <span>Acesso do cliente</span>
               </button>
+              {!verArquivados && (
+                <button
+                  className="cli-menu-item"
+                  type="button"
+                  data-act="archive"
+                  role="menuitem"
+                >
+                  <span className="cli-menu-icon">
+                    <Icon name="archive" />
+                  </span>
+                  <span>Arquivar</span>
+                </button>
+              )}
               {verArquivados && (
                 <button
                   className="cli-menu-item"
@@ -409,6 +439,7 @@ const ClientRowContent = memo(function ClientRowContent({
               className="edit-cliente"
               type="button"
               data-adicional={JSON.stringify(c.adicional || null)}
+              data-tem-senha={c.temSenha ? '1' : '0'}
               data-id={c.id}
               data-nome={c.nome}
               data-user={c.user}
@@ -450,6 +481,22 @@ const ClientRowContent = memo(function ClientRowContent({
               <input type="hidden" name="origem_teste" value={c.status === 'Teste' ? '1' : '0'} />
               <button type="submit"></button>
             </form>
+            {!verArquivados && (
+              <form
+                method="post"
+                action="/clientes"
+                className="archive-cliente"
+              >
+                <CsrfInput token={csrfToken} />
+                <input
+                  type="hidden"
+                  name="action"
+                  defaultValue="arquivar_cliente"
+                />
+                <input type="hidden" name="id" defaultValue={c.id} />
+                <button type="submit"></button>
+              </form>
+            )}
             {verArquivados && (
               <form
                 method="post"

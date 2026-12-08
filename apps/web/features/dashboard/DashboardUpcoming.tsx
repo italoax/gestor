@@ -33,12 +33,12 @@ export function DashboardUpcoming({ items = [] }: { items?: any[] }) {
               </h3>
               <ul className="dash-due-list">
                 {group.clients.map((item) => (
-                  <li key={item.id}>
+                  <li key={`${item.id}-${item.conta || ''}`}>
                     <Link
                       className="dash-due-item"
                       href={`/clientes?cliente=${encodeURIComponent(item.id)}`}
                       prefetch={false}
-                      aria-label={`${item.nome}${item.plano ? `, plano ${item.plano}` : ''}${item.status === 'Inativo' ? ', inativo' : ''}, vence ${Number(item.dias) <= 0 ? 'hoje' : Number(item.dias) === 1 ? 'amanhã' : `em ${item.dias} dias`}. Ver cliente.`}
+                      aria-label={`${item.nome}${item.conta ? `, ${item.conta}` : ''}${item.plano ? `, plano ${item.plano}` : ''}${item.status === 'Inativo' ? ', inativo' : ''}, vence ${Number(item.dias) <= 0 ? 'hoje' : Number(item.dias) === 1 ? 'amanhã' : `em ${item.dias} dias`}. Ver cliente.`}
                     >
                       <span className="dash-due-avatar" aria-hidden="true">
                         {String(item.nome || '?').trim().charAt(0).toUpperCase()}
@@ -46,7 +46,7 @@ export function DashboardUpcoming({ items = [] }: { items?: any[] }) {
                       <span className="dash-due-name">
                         <strong>{item.nome}</strong>
                         <small>
-                          {[item.plano, item.status === 'Inativo' ? 'Inativo' : '']
+                          {[item.plano, item.conta, item.status === 'Inativo' ? 'Inativo' : '']
                             .filter(Boolean)
                             .join(' · ') || 'Sem plano'}
                         </small>

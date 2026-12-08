@@ -3,6 +3,8 @@ export interface DashboardDueClient {
   nome: string;
   plano: string | null;
   valor: number;
+  /** Qual conta vence, quando o cliente tem duas (ex.: "UNITV · conta 2"). */
+  conta?: string | null;
 }
 
 export interface DashboardAttention {

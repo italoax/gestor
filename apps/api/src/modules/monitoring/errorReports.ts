@@ -97,6 +97,13 @@ export async function listErrorReports(limit = 200) {
   }));
 }
 
+// Apaga um erro já resolvido. Se ele voltar a acontecer, reaparece na lista.
+export async function deleteErrorReport(id: number) {
+  if (!Number.isSafeInteger(id) || id <= 0) return;
+  await ensureErrorReportsSchema();
+  await execute('DELETE FROM error_reports WHERE id = ?', [id]);
+}
+
 // POST /api/erros (público: erros também acontecem no login e no pagamento)
 // e GET /admin/erros (a trava de admin em /admin já foi aplicada antes).
 export function installErrorReportRoutes(app, rateLimit) {
@@ -127,6 +134,14 @@ export function installErrorReportRoutes(app, rateLimit) {
         subtitle: 'Falhas do servidor e das telas nos últimos 30 dias',
         reports: await listErrorReports(),
       });
+    } catch (error) {
+      next(error);
+    }
+  });
+  app.post('/admin/erros/:id/apagar', async (req, res, next) => {
+    try {
+      await deleteErrorReport(Number(req.params.id));
+      res.redirect(303, '/admin/erros');
     } catch (error) {
       next(error);
     }

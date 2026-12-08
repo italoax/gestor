@@ -855,3 +855,16 @@
     right: 12px;
   }
 }
+/* Cliente com duas contas e só uma vencida. */
+.page-app .page-clientes .cli-account-overdue {
+  display: block;
+  margin-top: 6px;
+  color: var(--danger, #f87171);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.page-app .page-clientes .cli-m-meta .cli-account-overdue {
+  display: inline;
+  margin-top: 0;
+}

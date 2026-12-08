@@ -218,16 +218,77 @@
   font-size: 12px;
 }
 .native-chart-data summary {
-  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 4px;
   color: var(--muted);
-  min-height: 44px;
-  align-content: center;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
+.native-chart-data summary:hover {
+  color: var(--text);
+}
+/* Tabela dos dados: compacta, sem rolagem lateral, cabeçalho e total fixos. */
 .native-chart-data .table-wrap {
-  max-height: 260px;
-  overflow: auto;
-  margin-top: 8px;
+  max-height: 240px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  margin-top: 4px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
+}
+.native-chart-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.native-chart-table :is(th, td) {
+  padding: 6px 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  text-align: right;
+  white-space: nowrap;
+}
+.native-chart-table :is(th:first-child) {
+  text-align: left;
+}
+.native-chart-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-2, var(--surface));
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.native-chart-table tbody th {
+  font-weight: 600;
+}
+.native-chart-table tbody tr[data-empty] {
+  color: var(--muted);
+  opacity: 0.6;
+}
+.native-chart-table tbody tr:not([data-empty]) td {
+  color: var(--text);
+  font-weight: 700;
+}
+.native-chart-table tbody tr:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.native-chart-table tfoot :is(th, td) {
+  position: sticky;
+  bottom: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 0;
+  background: var(--surface-2, var(--surface));
+  font-weight: 700;
 }
 
 /* Microinterações locais. Conteúdo e cores vêm dos dados e tokens existentes. */
@@ -862,4 +923,48 @@
     animation: none;
     transition: none;
   }
+}
+
+/* Próximos vencimentos mais compacto: colunas da mesma altura, mas com a
+   lista limitada a 4 clientes; o restante rola dentro da coluna. */
+.page-app .dash .dash-due-board {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+.page-app .dash .dash-due-col {
+  padding: 8px;
+  border-radius: 10px;
+}
+.page-app .dash .dash-due-head {
+  margin-bottom: 4px;
+  font-size: 11px;
+}
+.page-app .dash .dash-due-head b {
+  min-width: 20px;
+  padding: 0 6px;
+  font-size: 11px;
+}
+.page-app .dash .dash-due-list {
+  max-height: 152px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.page-app .dash .dash-due-item {
+  gap: 8px;
+  min-height: 36px;
+  padding: 3px 4px;
+  border-radius: 7px;
+}
+.page-app .dash .dash-due-avatar {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+.page-app .dash .dash-due-name strong {
+  font-size: 12px;
+}
+.page-app .dash .dash-due-name small,
+.page-app .dash .dash-due-days {
+  font-size: 11px;
 }

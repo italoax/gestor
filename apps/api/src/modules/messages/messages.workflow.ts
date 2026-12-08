@@ -3,6 +3,7 @@ import {
   raiseWorkflowError,
 } from '../../core/web/workflowReply.ts';
 import { normalizeMessageVariables } from '../../../../../shared/messageVariables.ts';
+import { diasDoVencimentoDaRegra } from '../automation/cobrancaDestinatarios.ts';
 export function createMessagesWorkflow({
   execute,
   queryRows,
@@ -110,7 +111,8 @@ export function createMessagesWorkflow({
             ),
             // Regras que usam cada mensagem: avisa antes de apagar uma em uso.
             queryRows(
-              `SELECT mensagem_id AS mensagemId, titulo FROM cobrancas
+              `SELECT mensagem_id AS mensagemId, titulo, tipo, periodo, tipo_periodo AS tipoPeriodo
+                 FROM cobrancas
                 WHERE user_id = :userId AND mensagem_id IS NOT NULL ORDER BY titulo ASC`,
               { userId },
             ).catch(() => []), // contas novas podem ainda não ter a tabela de regras
@@ -124,15 +126,39 @@ export function createMessagesWorkflow({
             mensagens,
             [...regras, ...renovacao],
           ]);
+          // A prévia do editor usa os servidores e um plano de verdade da conta.
+          const [servidores, planos] = await Promise.all([
+            queryRows(
+              'SELECT nome FROM servidores WHERE user_id = :userId ORDER BY nome ASC LIMIT 2',
+              { userId },
+            ).catch(() => []),
+            queryRows(
+              'SELECT nome FROM planos WHERE user_id = :userId AND ativo = 1 ORDER BY nome ASC LIMIT 1',
+              { userId },
+            ).catch(() => []),
+          ]);
           reply.render('pages/mensagens', {
             title: 'Mensagens',
             subtitle: 'Templates de mensagem para envio automático e manual',
+            exemplo: {
+              servidores: servidores.map((row) => String(row.nome)),
+              plano: planos[0]?.nome ? String(planos[0].nome) : '',
+            },
             mensagens: mensagens.map((item) => ({
               ...item,
               mensagem: normalizeMessageVariables(item.mensagem),
               usadaEm: regras
                 .filter((regra) => Number(regra.mensagemId) === Number(item.id))
                 .map((regra) => String(regra.titulo)),
+              // Data do exemplo na prévia: a da primeira regra que usa a mensagem.
+              diasVencimento:
+                regras
+                  .filter(
+                    (regra) =>
+                      Number(regra.mensagemId) === Number(item.id) && regra.tipo,
+                  )
+                  .map((regra) => diasDoVencimentoDaRegra(regra))
+                  .find((dias) => dias !== null) ?? null,
             })),
           });
         } catch (error) {

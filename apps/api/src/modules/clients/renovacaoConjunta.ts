@@ -10,6 +10,7 @@ import {
   novoVencimentoPlano,
 } from '../../../../../shared/clients/renewal.ts';
 import { normalizeDateInput } from '../../../../../shared/format.ts';
+import { protectIptvPassword } from '../../core/security/storedSecrets.ts';
 export async function validarPlanoAdicional(body, userId, anterior) {
   if (body.tem_plano_adicional !== '1') return null;
   if (!String(body.adicional_aplicativo || '').trim())
@@ -26,6 +27,12 @@ export async function validarPlanoAdicional(body, userId, anterior) {
   const valor = Number(body.adicional_valor);
   const telas = Number(body.adicional_telas);
   const vencimento = normalizeDateInput(body.adicional_vencimento);
+  // Senha em branco mantém a salva (igual à senha da primeira conta).
+  const senhaDigitada = String(body.adicional_senha ?? '');
+  if (senhaDigitada.length > 190)
+    throw new CreditosError(
+      'A senha da segunda conta deve ter no máximo 190 caracteres.',
+    );
   if (
     !plano ||
     !servidor ||
@@ -69,6 +76,9 @@ export async function validarPlanoAdicional(body, userId, anterior) {
     user: String(body.adicional_user || '')
       .trim()
       .slice(0, 120),
+    senha: senhaDigitada.trim()
+      ? protectIptvPassword(senhaDigitada, userId)
+      : (salvo?.senha ?? null),
   };
 }
 export async function renovarPlanosDoCliente(userId, clienteId, pedido) {

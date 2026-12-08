@@ -1,6 +1,6 @@
 'use client';
 import { showPanelNotice } from '../../lib/browser/panel-feedback.ts';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { CsrfInput, Icon } from '../../components/ui/primitives.tsx';
 import { NativePanel } from '../../components/layout/NativePanel.tsx';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
@@ -18,22 +18,79 @@ const normalize = (value) =>
     .toLowerCase();
 
 // Dados de exemplo para a prévia mostrar a mensagem como o cliente recebe.
-function sampleValues(): Record<string, string> {
+// Servidores e plano são os cadastrados na conta; nome e valor são genéricos.
+// "two": duas contas no mesmo servidor; "servers": uma conta em cada servidor.
+// Nos dois casos as contas vencem no mesmo dia e o cliente recebe uma mensagem
+// só (sem usuário nem senha no resumo).
+type SampleAccounts = 'one' | 'two' | 'servers';
+type SampleData = {
+  servidores?: string[];
+  plano?: string;
+  // Dias entre o envio e o vencimento (0 = hoje, 1 = amanhã, -2 = venceu há 2 dias).
+  dueOffset?: number;
+};
+// Sem regra usando a mensagem, a data do exemplo segue o próprio texto.
+function dueOffsetFromText(text: string) {
+  const plain = text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  if (/\b(venceu|vencid[oa]s?|atrasad[oa])\b/.test(plain)) return -1;
+  if (/\bamanha\b/.test(plain)) return 1;
+  if (/\bhoje\b/.test(plain)) return 0;
+  return 3;
+}
+function sampleValues(
+  accounts: SampleAccounts = 'one',
+  real: SampleData = {},
+): Record<string, string> {
+  const server1 = real.servidores?.[0] || 'Servidor 1';
+  const server2 = real.servidores?.[1] || 'Servidor 2';
   const now = new Date();
   const hour = now.getHours();
-  const due = new Date(now.getTime() + 3 * 86_400_000);
+  const due = new Date(now.getTime() + (real.dueOffset ?? 3) * 86_400_000);
+  const dueText = due.toLocaleDateString('pt-BR');
+  if (accounts === 'two')
+    return {
+      ...sampleValues('one', real),
+      usuario: '',
+      senha: '',
+      valor: 'R$70,00',
+      servidor: `${server1} (2 contas)`,
+      resumo_acessos:
+        `As duas contas abaixo vencem em ${dueText}:\n` +
+        `${server1} · conta 1 — R$35,00\n` +
+        `${server1} · conta 2 — R$35,00\n` +
+        'Total: R$70,00',
+    };
+  if (accounts === 'servers')
+    return {
+      ...sampleValues('one', real),
+      usuario: '',
+      senha: '',
+      valor: 'R$70,00',
+      servidor: `${server1} + ${server2}`,
+      resumo_acessos:
+        `Os dois servidores abaixo vencem em ${dueText}:\n` +
+        `${server1} — R$35,00\n` +
+        `${server2} — R$35,00\n` +
+        'Total: R$70,00',
+    };
   return {
     saudacao: hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite',
     nome: 'Maria Souza',
     primeiro_nome: 'Maria',
     usuario: 'maria2024',
     senha: '483920',
-    plano: 'Mensal',
+    plano: real.plano || 'Mensal',
     vencimento: due.toLocaleDateString('pt-BR'),
     hora_vencimento: '23:59',
     valor: 'R$35,00',
-    servidor: 'Servidor 1',
-    resumo_acessos: 'Mensal · vence ' + due.toLocaleDateString('pt-BR'),
+    servidor: server1,
+    resumo_acessos:
+      `O servidor abaixo vence em ${dueText}:\n` +
+      `${server1} — R$35,00\n` +
+      'Total: R$35,00',
     link_cliente: 'https://ixtv.com.br/r/abc123',
     pix: 'pix@seudominio.com',
     pix_bloco: '*Seu Nome*\nE-mail: pix@seudominio.com',
@@ -41,8 +98,12 @@ function sampleValues(): Record<string, string> {
   };
 }
 
-function fillSample(text: string) {
-  const values = sampleValues();
+function fillSample(
+  text: string,
+  accounts: SampleAccounts = 'one',
+  real: SampleData = {},
+) {
+  const values = sampleValues(accounts, real);
   return text
     .replace(/\{([a-z_]+)\}/g, (field, name) =>
       Object.hasOwn(values, name) ? values[name] : field,
@@ -83,13 +144,24 @@ function DeleteMessage({ item, token }: { item?: any; token?: string }) {
 export function MessageEditor({
   item,
   token,
+  sample,
   onClose,
 }: {
   item?: any;
   token?: string;
+  sample?: SampleData;
   onClose?: (...args: any[]) => any;
 }) {
   const [text, setText] = useState(normalizeMessageVariables(item?.mensagem));
+  const [accounts, setAccounts] = useState<SampleAccounts>('one');
+  const ruleOffset =
+    typeof item?.diasVencimento === 'number' ? item.diasVencimento : null;
+  const exampleData = {
+    ...sample,
+    dueOffset: ruleOffset ?? dueOffsetFromText(text),
+  };
+  const preview = fillSample(text, accounts, exampleData);
+  const examples = sampleValues(accounts, exampleData);
   const textarea = useRef<HTMLTextAreaElement>(null);
   // Coloca o campo onde está o cursor, sem precisar digitar o código.
   function insert(value: string) {
@@ -114,6 +186,33 @@ export function MessageEditor({
       field?.setSelectionRange(start + 1, start + 1 + selected.length);
     });
   }
+  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (!(event.ctrlKey || event.metaKey)) return;
+    const key = event.key.toLowerCase();
+    const mark =
+      key === 'b'
+        ? '*'
+        : key === 'i'
+          ? '_'
+          : key === 'x' && event.shiftKey
+            ? '~'
+            : '';
+    if (!mark) return;
+    event.preventDefault();
+    wrap(mark);
+  }
+  // Avisos que ajudam a entender a prévia do exemplo escolhido.
+  const twoAccounts = accounts !== 'one';
+  const previewNotes = [
+    twoAccounts &&
+      /\{(usuario|senha)\}/.test(text) &&
+      'Com as duas contas na mesma mensagem, usuário e senha ficam em branco.',
+    twoAccounts &&
+      !text.includes('{resumo_acessos}') &&
+      'Dica: use "Resumo das contas" para listar cada conta e o total.',
+    text.includes('{cobranca_pix}') &&
+      'A cobrança Pix chega como um botão de copiar o código. Use sem anexo.',
+  ].filter(Boolean) as string[];
   const onSubmit = useNativeSubmit();
   return (
     <NativeDialog
@@ -210,60 +309,129 @@ export function MessageEditor({
                 name="mensagem"
                 placeholder="Digite a mensagem..."
                 value={text}
+                onKeyDown={onKeyDown}
                 onChange={(event) =>
                   setText((event.target as HTMLTextAreaElement).value)
                 }
               />
+              <div className="msg-editor-compose-foot">
+                <span>
+                  <code>*negrito*</code> <code>_itálico_</code>{' '}
+                  <code>~riscado~</code>
+                </span>
+                <span>{text.length} caracteres</span>
+              </div>
             </div>
             <div className="msg-editor-fields" aria-label="Campos da mensagem">
               <p>
-                <strong>Inserir campo</strong> — no envio vira o dado do
-                cliente. Passe o mouse para ver o que é.
+                <strong>Inserir campo</strong>
+                <span>
+                  Clique para colocar no cursor. Passe o mouse para ver um
+                  exemplo.
+                </span>
               </p>
               {['Cliente', 'Assinatura', 'Pagamentos'].map((group) => (
                 <div className="msg-editor-group" key={group}>
                   <span>{group}</span>
-                  {messageVariables
-                    .filter((variable) => variable.group === group)
-                    .map(({ name, description }) => (
-                      <button
-                        key={name}
-                        type="button"
-                        className={`msg-field-chip${name === 'cobranca_pix' ? ' is-pix' : ''}`}
-                        title={description}
-                        aria-label={`Inserir ${name}: ${description}`}
-                        onClick={() => insert(`{${name}}`)}
-                      >
-                        {name.replace(/_/g, ' ')}
-                      </button>
-                    ))}
+                  <div className="msg-editor-chips">
+                    {messageVariables
+                      .filter((variable) => variable.group === group)
+                      .map(({ name, label, description }) => {
+                        const used = text.includes(`{${name}}`);
+                        const example = examples[name]
+                          ? `\nExemplo: ${examples[name].replace(/\n/g, ' · ')}`
+                          : '';
+                        return (
+                          <button
+                            key={name}
+                            type="button"
+                            className={`msg-field-chip${name === 'cobranca_pix' ? ' is-pix' : ''}${used ? ' is-used' : ''}`}
+                            title={`{${name}}: ${description}${example}`}
+                            aria-label={`Inserir ${label}: ${description}${used ? ' Já está na mensagem.' : ''}`}
+                            onClick={() => insert(`{${name}}`)}
+                          >
+                            {used && (
+                              <span
+                                className="msg-field-used"
+                                aria-hidden="true"
+                              >
+                                ✓
+                              </span>
+                            )}
+                            {label}
+                          </button>
+                        );
+                      })}
+                  </div>
                 </div>
               ))}
             </div>
           </div>
           <aside className="msg-editor-preview" aria-label="Como o cliente vê">
-            <span className="msg-editor-preview-label">
-              Como o cliente vê <small>· dados de exemplo</small>
-            </span>
-            <div className="msg-editor-chat" aria-live="polite">
-              <div className="msg-editor-bubble">
-                {fillSample(text) ? (
-                  <WhatsAppText text={fillSample(text)} />
-                ) : (
-                  <span className="muted">A prévia aparece aqui.</span>
-                )}
-                <time>12:00 ✓✓</time>
-                {/* A cobrança Pix chega como botão na própria mensagem. */}
-                {text.includes('{cobranca_pix}') && (
-                  <span className="msg-editor-pix-btn">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z" />
-                    </svg>
-                    Copiar código Pix
-                  </span>
-                )}
+            <div className="msg-editor-preview-head">
+              <span className="msg-editor-preview-label">
+                Como o cliente vê
+              </span>
+              <small>Dados de exemplo</small>
+            </div>
+            <div
+              className="msg-editor-accounts"
+              role="group"
+              aria-label="Exemplo de cliente"
+              title="Escolha o tipo de cliente do exemplo"
+            >
+              {(
+                [
+                  ['one', '1 conta'],
+                  ['two', '2 contas, mesmo servidor'],
+                  ['servers', '2 servidores'],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={accounts === value}
+                  onClick={() => setAccounts(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="msg-editor-phone">
+              <div className="msg-editor-phone-head" aria-hidden="true">
+                <span className="msg-editor-phone-avatar">M</span>
+                <span>
+                  <strong>Maria Souza</strong>
+                  <small>WhatsApp</small>
+                </span>
+              </div>
+              <div className="msg-editor-chat" aria-live="polite">
+                <div className="msg-editor-bubble">
+                  {preview ? (
+                    <WhatsAppText text={preview} />
+                  ) : (
+                    <span className="muted">A prévia aparece aqui.</span>
+                  )}
+                  <time>12:00 ✓✓</time>
+                  {/* A cobrança Pix chega como botão na própria mensagem. */}
+                  {text.includes('{cobranca_pix}') && (
+                    <span className="msg-editor-pix-btn">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z" />
+                      </svg>
+                      Copiar código Pix
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
+            {previewNotes.length > 0 && (
+              <ul className="msg-editor-notes">
+                {previewNotes.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
+            )}
           </aside>
         </div>
       </form>
@@ -414,6 +582,7 @@ export function MessagesScreen({ data }: { data?: any }) {
         <MessageEditor
           {...editor}
           token={data.page.csrfToken}
+          sample={data.exemplo}
           onClose={() => setEditor(null)}
         />
       )}

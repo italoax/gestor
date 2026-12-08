@@ -4,6 +4,10 @@ import type {
   ClientMutationDeps,
   ClientMutationHelpers,
 } from './clientMutationContext.ts';
+import {
+  nomesContas,
+  servidoresContas,
+} from '../../../../../shared/clients/renewal.ts';
 
 export function createPlanRenewalAction(
   { renovarPlanosDoCliente, lerPlanoAdicional, verificarCreditosServidor }: ClientMutationDeps,
@@ -21,10 +25,14 @@ export function createPlanRenewalAction(
       antesDeConfirmar: mensagemId
         ? async ({ cliente, itens, total }, connection) => {
             const adicional = lerPlanoAdicional(cliente.plano_adicional);
+            const nomes = nomesContas(
+              itens,
+              (item) => item.chave === 'principal',
+            );
             const resumo = itens
-              .map((item) => {
+              .map((item, i) => {
                 const [ano, mes, dia] = item.vencimento.split('-');
-                return `${item.servidor} — renovado até ${dia}/${mes}/${ano}`;
+                return `${nomes[i]} — renovado até ${dia}/${mes}/${ano}`;
               })
               .join('\n');
             await confirmarMensagemRenovacao(
@@ -34,23 +42,24 @@ export function createPlanRenewalAction(
                 valor: total,
                 resumo_acessos: resumo,
                 acessosCobranca: itens,
-                servidor: itens.map((item) => item.servidor).join(' + '),
+                servidor: servidoresContas(itens),
                 plano: [...new Set(itens.map((item) => item.plano))].join(
                   ' + ',
                 ),
                 vencimento: itens[0].vencimento,
-                user: itens
-                  .map((item) =>
-                    item.chave === 'principal'
+                // Uma conta: o usuário dela. As duas juntas: sem usuário.
+                user:
+                  itens.length !== 1
+                    ? ''
+                    : itens[0].chave === 'principal'
                       ? cliente.user
-                      : adicional?.user,
-                  )
-                  .filter(Boolean)
-                  .join(' / '),
+                      : (adicional?.user ?? ''),
                 senha:
-                  itens.length === 1 && itens[0].chave === 'principal'
-                    ? cliente.senha
-                    : null,
+                  itens.length !== 1
+                    ? null
+                    : itens[0].chave === 'principal'
+                      ? cliente.senha
+                      : (adicional?.senha ?? null),
               },
               mensagemId,
               connection,

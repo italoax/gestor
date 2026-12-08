@@ -51,28 +51,45 @@ export function clientListing(
       if (filters[field]) params[field] = filters[field];
     conditions.push(`((${access(false)}) OR (${access(true)}))`);
   }
+  // Cada conta do cliente tem o seu vencimento: os filtros de data olham as duas.
+  const dueExtra = `CAST(${extra('vencimento')} AS DATE)`;
+  const eitherDue = (test: (column: string) => string) =>
+    `(${test('c.vencimento')} OR (${dueExtra} IS NOT NULL AND ${test(dueExtra)}))`;
   if (filters.situacao === 'ativos')
-    conditions.push(testes ? `${expiration} > :agora` : "c.status = 'Ativo' AND c.vencimento >= :today");
+    conditions.push(
+      testes
+        ? `${expiration} > :agora`
+        : `c.status = 'Ativo' AND c.vencimento >= :today AND (${dueExtra} IS NULL OR ${dueExtra} >= :today)`,
+    );
   if (filters.situacao === 'vencidos')
-    conditions.push(testes ? `${expiration} <= :agora` : "c.status = 'Ativo' AND c.vencimento < :today");
+    conditions.push(
+      testes
+        ? `${expiration} <= :agora`
+        : `c.status = 'Ativo' AND ${eitherDue((due) => `${due} < :today`)}`,
+    );
   if (filters.situacao === 'inativos') conditions.push("c.status = 'Inativo'");
   const periods = {
-    hoje: 'c.vencimento = :today',
-    amanha: 'c.vencimento = DATE_ADD(:today, INTERVAL 1 DAY)',
-    ontem: 'c.vencimento = DATE_SUB(:today, INTERVAL 1 DAY)',
-    'atrasados-7':
-      `c.status = '${activeStatus}' AND c.vencimento < DATE_SUB(:today, INTERVAL 7 DAY)`,
+    hoje: eitherDue((due) => `${due} = :today`),
+    amanha: eitherDue((due) => `${due} = DATE_ADD(:today, INTERVAL 1 DAY)`),
+    ontem: eitherDue((due) => `${due} = DATE_SUB(:today, INTERVAL 1 DAY)`),
+    'atrasados-7': `c.status = '${activeStatus}' AND ${eitherDue(
+      (due) => `${due} < DATE_SUB(:today, INTERVAL 7 DAY)`,
+    )}`,
   };
   if (periods[filters.vencimento]) conditions.push(periods[filters.vencimento]);
-  if (filters.vencimento === 'periodo')
-    for (const [key, operator] of [
-      ['de', '>='],
-      ['ate', '<='],
-    ])
-      if (filters[key]) {
-        params[key] = filters[key];
-        conditions.push(`c.vencimento ${operator} :${key}`);
-      }
+  if (filters.vencimento === 'periodo') {
+    const range = (due: string) =>
+      [
+        ['de', '>='],
+        ['ate', '<='],
+      ]
+        .filter(([key]) => filters[key])
+        .map(([key, operator]) => `${due} ${operator} :${key}`)
+        .join(' AND ');
+    for (const key of ['de', 'ate'])
+      if (filters[key]) params[key] = filters[key];
+    if (filters.de || filters.ate) conditions.push(eitherDue(range));
+  }
   const urgency = testes
     ? `-TIMESTAMPDIFF(MINUTE, :agora, ${expiration})`
     : "CASE WHEN c.status = 'Inativo' THEN -1000000 WHEN c.vencimento IS NULL THEN -100000 ELSE -DATEDIFF(c.vencimento, :today) END";
