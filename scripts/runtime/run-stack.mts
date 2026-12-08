@@ -10,6 +10,7 @@ import { projectRoot } from '../../shared/server/paths.ts';
 import { startNextFrontend } from '../../apps/api/src/core/http/serveNext.ts';
 import { createInternalSockets } from '../../apps/api/src/core/http/internalSockets.ts';
 import { requestInternal } from '../../shared/server/backendTransport.ts';
+import { describeRuntimeEvent, startupLine } from '../../shared/server/startupLog.ts';
 import { safeError } from '../../apps/api/src/core/security/safeError.ts';
 import {
   childProcessResources,
@@ -104,18 +105,21 @@ export async function runStack(listener?: PublicListener) {
       !['child.error', 'fatal-error', 'worker.start-failed'].includes(event)
     )
       return;
-    console.log(
-      '[Runtime]',
-      JSON.stringify({
-        event,
-        pid: process.pid,
-        parentPid: process.ppid,
-        uptimeSeconds: Math.round(process.uptime()),
-        rssMiB: Math.round(process.memoryUsage().rss / 1048576),
-        threads: currentThreadCount(),
-        ...details,
-      }),
-    );
+    const data = {
+      pid: process.pid,
+      parentPid: process.ppid,
+      uptimeSeconds: Math.round(process.uptime()),
+      rssMiB: Math.round(process.memoryUsage().rss / 1048576),
+      threads: currentThreadCount(),
+      ...details,
+    };
+    // No terminal local (logs compactos) só erros chegam aqui: mantém o JSON.
+    if (compactLogs) console.log('[Runtime]', JSON.stringify({ event, ...data }));
+    else
+      startupLine(
+        describeRuntimeEvent(event, data),
+        event.includes('error') || event.endsWith('failed') ? 'err' : 'out',
+      );
   }
   runtimeLog('start', {
     workerEnabled,
@@ -287,12 +291,12 @@ export async function runStack(listener?: PublicListener) {
 
   try {
     if (listener) await listener.ready;
-    console.log(
+    (compactLogs ? console.log : startupLine)(
       compactLogs
         ? '[Gestor IXTV] Preparando arquivos e iniciando o backend...'
         : listener
-          ? 'Inicialização: servidor público aberto; iniciando o backend.'
-          : 'Inicialização: iniciando o backend de desenvolvimento.',
+          ? '  Servidor público aberto; iniciando o backend'
+          : '  Iniciando o backend de desenvolvimento',
     );
     if (development) {
       await import('../build/build-assets.mts');
@@ -334,10 +338,10 @@ export async function runStack(listener?: PublicListener) {
       });
       await probe.body?.cancel();
       runtimeEnv.NEXT_BACKEND_URL = backendUrl;
-      console.log(
+      (compactLogs ? console.log : startupLine)(
         endpoint.socketPath
-          ? 'Inicialização: backend confirmou o canal interno.'
-          : `Inicialização: backend confirmou a escuta em ${backendUrl}.`,
+          ? '  Backend respondeu pelo canal interno'
+          : `  Backend respondeu em ${backendUrl}`,
       );
     }
     // Em produção, o aviso do filho ocorre após initialize(), bootstrap e listen().
@@ -385,10 +389,10 @@ export async function runStack(listener?: PublicListener) {
       await shutdown(1);
     } else {
       if (stopping) return;
-      console.log(
+      (compactLogs ? console.log : startupLine)(
         compactLogs
           ? '[Gestor IXTV] Iniciando a interface...'
-          : 'Inicialização: preparando a interface Next.js.',
+          : '  Preparando a interface (Next.js)',
       );
       if (development) {
         launch('Next.js', [
@@ -419,9 +423,7 @@ export async function runStack(listener?: PublicListener) {
           return;
         }
         frontend = started;
-        console.log(
-          'Inicialização: interface Next.js pronta; site disponível.',
-        );
+        startupLine('  Interface pronta');
       }
       if (separateWorker) await startWorker();
       if (!stopping && compactLogs) {
@@ -435,14 +437,14 @@ export async function runStack(listener?: PublicListener) {
               : '[Automações] Desativadas na configuração.',
           );
       } else if (!stopping)
-        console.log(
+        startupLine(
           !workerEnabled
-            ? `Gestor IXTV: ${runtimeEnv.APP_URL} — Next.js e NestJS; automações desativadas pela configuração, worker não iniciado.`
+            ? `✓ Site no ar: ${runtimeEnv.APP_URL} (automações desligadas na configuração)`
             : inlineAutomations
-              ? `Gestor IXTV: ${runtimeEnv.APP_URL} — Next.js e NestJS; automações integradas ao backend.`
+              ? `✓ Site no ar: ${runtimeEnv.APP_URL} (automações no backend)`
               : workerReady
-                ? `Gestor IXTV: ${runtimeEnv.APP_URL} — Next.js, NestJS e worker ativos.`
-                : `Gestor IXTV: ${runtimeEnv.APP_URL} — site ativo; worker indisponível, consulte os logs.`,
+                ? `✓ Site no ar: ${runtimeEnv.APP_URL} (automações no worker)`
+                : `! Site no ar: ${runtimeEnv.APP_URL}, mas o worker das automações não iniciou; veja as linhas acima`,
         );
     }
   } catch (error) {

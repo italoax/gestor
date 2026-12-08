@@ -44,6 +44,8 @@ import {
 } from './modules/backup/backupScheduler.ts';
 import { rodarBackupAgendado } from './modules/backup/backup.ts';
 import { appTodayIso } from '../../../shared/dates.ts';
+import { startupLine } from '../../../shared/server/startupLog.ts';
+import { createAutomationLeader } from './core/runtime/automationLeader.ts';
 import { createLogger } from './core/lib/logger.ts';
 import { createTransactionHistoryRetention } from './modules/transactions/transactionHistoryRetention.ts';
 
@@ -69,14 +71,39 @@ const inlineAutomations = createInlineAutomations({
   load: async () =>
     (await import('./bootstrap/automation-jobs.ts')).createAutomationJobs(),
   onReady: () =>
-    console.log(
-      '[Automações] Prontas no processo do backend; nenhum worker adicional.',
-    ),
+    process.env.GESTOR_COMPACT_LOGS === 'true'
+      ? console.log('[Automações] Prontas no processo do backend.')
+      : startupLine('  Automações prontas no backend'),
   onError: (error) =>
     console.error(
       '[Automações] Falha ao iniciar no backend:',
       safeError(error),
     ),
+});
+function runAutomations() {
+  // O backup acompanha o backend, independentemente dos envios automáticos.
+  startBackupScheduler();
+  transactionRetention.start();
+  if (!env.localMode) deliveryWatchdog.start();
+  void inlineAutomations.start();
+}
+async function stopRunningAutomations() {
+  await Promise.all([
+    stopBackupScheduler(),
+    transactionRetention.stop(),
+    deliveryWatchdog.stop(),
+    inlineAutomations.stop(),
+  ]);
+}
+// Com duas cópias do site no ar, só a que segura a trava roda as automações.
+const automationLeader = createAutomationLeader({
+  connect: () => db.getConnection(),
+  start: runAutomations,
+  stop: stopRunningAutomations,
+  log: (text) =>
+    process.env.GESTOR_COMPACT_LOGS === 'true'
+      ? console.log(text.trim())
+      : startupLine(text),
 });
 let backend: Awaited<ReturnType<typeof createBackend>> | undefined;
 try {
@@ -143,19 +170,14 @@ try {
     checkDatabase: () => db.query({ sql: 'SELECT 1', timeout: 5000 }),
     schedulerStatus: readDefaultSchedulerHealth,
     startAutomations() {
-      // O backup acompanha o backend, independentemente dos envios automáticos.
-      startBackupScheduler();
-      transactionRetention.start();
-      if (!env.localMode) deliveryWatchdog.start();
-      void inlineAutomations.start();
+      // O site local usa o banco de produção: ele nunca disputa a trava, senão
+      // poderia segurá-la e deixar a produção sem automações.
+      if (env.localMode) runAutomations();
+      else void automationLeader.start();
     },
     async stopAutomations() {
-      await Promise.all([
-        stopBackupScheduler(),
-        transactionRetention.stop(),
-        deliveryWatchdog.stop(),
-        inlineAutomations.stop(),
-      ]);
+      if (env.localMode) await stopRunningAutomations();
+      else await automationLeader.stop();
     },
     closeSessionStores,
     closeDatabase: () => db.end(),
@@ -174,11 +196,8 @@ try {
     process.send?.({ type: 'listening', socketPath: address });
   if (address && typeof address === 'object')
     process.send?.({ type: 'listening', port: address.port });
-  console.log(
-    process.env.GESTOR_COMPACT_LOGS === 'true'
-      ? '[Backend] Pronto.'
-      : `[Backend] Pronto em ${env.appUrl || `http://localhost:${env.port}`}`,
-  );
+  if (process.env.GESTOR_COMPACT_LOGS === 'true') console.log('[Backend] Pronto.');
+  else startupLine('  Backend pronto');
 } catch (error) {
   const databaseLimit =
     (error as { code?: string })?.code === 'ER_USER_LIMIT_REACHED';

@@ -4,11 +4,18 @@ import { projectRoot } from '../../shared/server/paths.ts';
 import { pruneGenerated } from '../lib/prune-generated.mts';
 
 // Atualize o contrato das rotas antes do tsc, inclusive em um checkout limpo.
-execFileSync(
-  process.execPath,
-  ['node_modules/next/dist/bin/next', 'typegen', 'apps/web'],
-  { cwd: projectRoot, stdio: 'inherit' },
-);
+// A saída de sucesso ("Generating route types...") fica oculta; numa falha
+// ela é mostrada inteira.
+try {
+  execFileSync(
+    process.execPath,
+    ['node_modules/next/dist/bin/next', 'typegen', 'apps/web'],
+    { cwd: projectRoot, stdio: ['ignore', 'pipe', 'inherit'] },
+  );
+} catch (error: any) {
+  process.stdout.write(String(error.stdout || ''));
+  throw error;
+}
 // Builds anteriores também podem ter criado um arquivo por página. O typegen
 // atualiza o índice, mas não remove essas saídas quando uma página é excluída.
 for (const output of ['.next/types/app', '.next/dev/types/app']) {
