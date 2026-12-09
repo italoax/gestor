@@ -5,6 +5,7 @@ import { env } from '../../core/config/env.ts';
 import { resolveStoragePaths } from '../../core/config/storagePaths.ts';
 import { automationsEnabled } from '../../core/security/automationPolicy.ts';
 import { db, queryRows, execute, withTransaction } from '../../core/db/mysql.ts';
+import { withNamedLock } from '../../core/db/namedLock.ts';
 import { ensureDeliveryMonitoringSchema } from './deliveryMonitoringSchema.ts';
 import { readDefaultSchedulerHealth } from './schedulerHealthDefaults.ts';
 import { enviarPushParaUsuario } from '../push/push.ts';
@@ -117,18 +118,10 @@ async function whatsappState(
 export async function checkDeliveryMonitoring({ external = false } = {}) {
   if (!automationsEnabled(env)) return { disabled: true, users: 0 };
   await ensureDeliveryMonitoringSchema();
-  const connection = await db.getConnection();
   const lock =
     'gestor-monitor-' +
     createHash('sha256').update(env.db.name).digest('hex').slice(0, 24);
-  let locked = false;
-  try {
-    const [rows]: any = await connection.query(
-      'SELECT GET_LOCK(:lock,0) AS acquired',
-      { lock },
-    );
-    locked = Number(rows[0]?.acquired) === 1;
-    if (!locked) return { busy: true, users: 0 };
+  const result = await withNamedLock(() => db.getConnection(), lock, async () => {
     const users = await queryRows(
       "SELECT user_id AS userId FROM cobrancas WHERE status IN ('Ativo','Pausada') UNION SELECT user_id AS userId FROM automation_incidents WHERE resolved_at IS NULL",
     );
@@ -158,13 +151,8 @@ export async function checkDeliveryMonitoring({ external = false } = {}) {
       await fs.rename(temporary, file);
     }
     return { users: users.length };
-  } finally {
-    if (locked)
-      await connection
-        .query('SELECT RELEASE_LOCK(:lock)', { lock })
-        .catch(() => undefined);
-    connection.release();
-  }
+  });
+  return result.acquired ? result.value! : { busy: true, users: 0 };
 }
 
 export function createDeliveryWatchdog({

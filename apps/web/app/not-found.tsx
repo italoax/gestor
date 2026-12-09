@@ -2,7 +2,7 @@
 // rotas, e um <link rel="stylesheet"> aqui fazia cada página pública
 // pré-carregar o CSS inteiro do painel sem usar.
 const notFoundStyle = `
-.not-found{--nf-bg:#14161b;--nf-surface:#1d2027;--nf-border:#2c313b;--nf-text:#f1f3f8;--nf-muted:#a4acba;--nf-primary:#7b3596;
+.not-found{--nf-bg:#111014;--nf-surface:#1a191e;--nf-border:#2e2c34;--nf-text:#f1f3f8;--nf-muted:#aca8b6;--nf-primary:#7b3596;
   min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--nf-bg);color:var(--nf-text);
   font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 :root[data-theme='light'] .not-found{--nf-bg:#f3f4f8;--nf-surface:#fff;--nf-border:#e2e5ec;--nf-text:#171f2d;--nf-muted:#5b6577;--nf-primary:#783393}

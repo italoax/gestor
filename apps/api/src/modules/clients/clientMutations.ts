@@ -24,8 +24,8 @@ export function createClientMutationWorkflow(dependencies: ClientMutationDeps) {
       ((_userId, _body, run, _file?: MessageAttachmentFile) =>
         run(dependencies.enviarMensagemModelo)),
   };
-  const { crypto, execute, queryOne, withTransaction, CreditosError, recordClientActivity, runClientOperation } = deps;
-  const createTrial = createTrialWorkflow({ crypto, queryOne, withTransaction, recordClientActivity, CreditosError });
+  const { crypto, execute, queryOne, withTransaction, CreditosError, recordClientActivity, runClientOperation, appTodayIso } = deps;
+  const createTrial = createTrialWorkflow({ crypto, queryOne, withTransaction, recordClientActivity, CreditosError, appTodayIso });
   const helpers = createClientMutationHelpers(deps);
   // Map (e não objeto) para que "constructor" ou "__proto__" vindos do
   // formulário nunca virem uma ação.

@@ -1,8 +1,7 @@
 import { protectIptvPassword } from '../../core/security/storedSecrets.ts';
 import { normalizeDateInput } from '../../../../../shared/format.ts';
-import { appTodayIso } from '../../../../../shared/dates.ts';
 
-export function createTrialWorkflow({ crypto, queryOne, withTransaction, recordClientActivity, CreditosError }) {
+export function createTrialWorkflow({ crypto, queryOne, withTransaction, recordClientActivity, CreditosError, appTodayIso }) {
   return async (userId: number, body: Record<string, unknown>) => {
     const text = (field: string, max = 190) => {
       const value = String(body[field] ?? '').trim();

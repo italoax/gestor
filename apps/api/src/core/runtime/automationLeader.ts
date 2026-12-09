@@ -23,7 +23,9 @@ export function createAutomationLeader({
   stop,
   lockName = 'ixtv:automations-leader',
   retryMs = 60_000,
-  keepAliveMs = 60_000,
+  // O MySQL remoto derruba conexões ociosas em 20s (ver poolLifecycle.ts), e a
+  // conexão da trava fica fora da pool, sem o ping dela: precisa de um próprio.
+  keepAliveMs = 10_000,
   log = (_text: string) => {},
 }: {
   connect: () => Promise<LeaderConnection>;
@@ -63,12 +65,14 @@ export function createAutomationLeader({
     try {
       await connection!.query('SELECT 1');
       schedule(keepAliveMs, keepAlive);
-    } catch {
+    } catch (error) {
       // A conexão caiu e a trava foi junto. As automações já iniciadas não
       // podem ser reiniciadas; seguem rodando protegidas pelas travas de cada
       // agendador, e esta cópia tenta voltar a segurar a trava.
       drop();
-      log('! Conexão da trava das automações caiu; tentando recuperar.');
+      log(
+        `! Conexão da trava das automações caiu (${(error as Error)?.message || error}); tentando recuperar.`,
+      );
       schedule(5_000, tryLead);
     }
   }

@@ -24,7 +24,7 @@ export const viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   // Igual ao fundo do tema padrão (escuro); o tema escolhido ajusta depois.
-  themeColor: '#14161b',
+  themeColor: '#111014',
 };
 
 export default async function RootLayout({

@@ -1,16 +1,16 @@
 /* Tokens do painel e da autenticação (tema escuro). Site público e portal têm paletas próprias. */
 :is(.page-app, .login-page) {
   color-scheme: dark;
-  --bg: #14161b;
-  --surface: #1d2027;
-  --surface-2: #262b34;
-  --surface-3: #303744;
-  --input-bg: #181b21;
-  --navigation-bg: #181b21;
-  --border: #3b424f;
-  --control-border: #535b69;
+  --bg: #111014;
+  --surface: #1a191e;
+  --surface-2: #232228;
+  --surface-3: #2e2c34;
+  --input-bg: #151418;
+  --navigation-bg: #151418;
+  --border: #35333c;
+  --control-border: #4d4a56;
   --text: #f1f3f8;
-  --muted: #b5bdcb;
+  --muted: #b8b4c2;
   --primary: #cc98eb;
   --primary-strong: #dcb6f3;
   --accent-bright: #dcb6f3;
@@ -31,19 +31,19 @@
   --blue: var(--info);
   --purple: var(--primary);
   --tint: 255, 255, 255;
-  --surf-a: 29, 32, 39;
+  --surf-a: 26, 25, 30;
   --accent-rgb: 204, 152, 235;
   --focus: #cc98eb;
   --chart-1: #cba0ec;
   --chart-2: #ff98a4;
   --chart-3: #6adea4;
   --chart-4: #f3c66c;
-  --chart-grid: #414956;
+  --chart-grid: #3b3942;
   --chart-map-low: #283a4b;
   --chart-map-high: #90bdff;
-  --map-empty: #333b48;
-  --shadow: 0 8px 24px rgb(0 0 0 / 16%);
-  --shadow-sm: 0 2px 8px rgb(0 0 0 / 10%);
+  --map-empty: #302e36;
+  --shadow: 0 10px 28px rgb(0 0 0 / 38%);
+  --shadow-sm: 0 2px 8px rgb(0 0 0 / 24%);
   --radius-card: 14px;
   --radius-control: 10px;
   --radius-dialog: 18px;
@@ -113,8 +113,9 @@
   --tone-info: var(--info);
   --tone-purple: var(--primary);
 }
+/* O fundo fica no body para o brilho animado (.fx-backdrop) aparecer atrás do conteúdo. */
 :root[data-theme] .page-app :is(.app-shell, .app-main, .app-content) {
-  background: var(--bg);
+  background: transparent;
 }
 :root[data-theme] .page-app :is(.sidebar, .topbar2, .mobile-dock) {
   background: var(--navigation-bg);
@@ -148,7 +149,6 @@
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-sm);
 }
-:root[data-theme] .page-app .fx-backdrop,
 :root[data-theme] .page-app .fx-scroll-line {
   display: none;
 }
@@ -265,7 +265,17 @@
   transition:
     background-color 140ms ease,
     border-color 140ms ease,
-    color 140ms ease;
+    color 140ms ease,
+    box-shadow 200ms ease,
+    scale 120ms ease;
+}
+:root[data-theme] :is(.page-app, .login-page) .btn:active:not(:disabled) {
+  scale: 0.97;
+}
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme] .page-app .btn-primary:hover:not(:disabled) {
+    box-shadow: 0 8px 22px -8px rgba(var(--accent-rgb), 0.6);
+  }
 }
 :root[data-theme] :is(.page-app, .login-page) :is(.btn-primary) {
   background: var(--button-primary);
@@ -751,7 +761,7 @@
 }
 /* Tema escuro: o mesmo acabamento do claro, com tons ajustados ao fundo. */
 :root:not([data-theme='light']) .page-app .input:hover:not(:focus, :disabled) {
-  border-color: #6f7889;
+  border-color: #6b6775;
 }
 :root:not([data-theme='light']) .page-app .input:focus {
   border-color: var(--primary);
@@ -774,4 +784,14 @@
 }
 :root[data-theme='light'] .page-app .panel-search:focus-within {
   border-color: var(--primary);
+}
+/* Busca: um único anel de foco, na caixa; o campo interno não ganha borda nem sombra. */
+:root[data-theme] .page-app .panel-search:focus-within {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+:root[data-theme] .page-app .panel-search .input:is(:focus, :hover) {
+  border: 0;
+  box-shadow: none;
+  outline: none;
 }

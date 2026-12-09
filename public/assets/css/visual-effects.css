@@ -222,6 +222,94 @@ body.page-app .app-content .fx-spotlight {
     translate: 2px 0;
   }
 }
+/* Entrada de cada tela do painel: as seções sobem em sequência.
+   O dashboard tem a própria entrada (native-dashboard.css). Diálogos ficam de
+   fora, porque a animação recomeçaria sempre que eles abrissem. */
+.page-app
+  .app-content
+  > .container:not(.dash)
+  > :not(dialog, .modal-overlay, link, style, script) {
+  animation: fx-rise 420ms var(--fx-ease) backwards;
+}
+.page-app .app-content > .container:not(.dash) > :nth-child(2) {
+  animation-delay: 50ms;
+}
+.page-app .app-content > .container:not(.dash) > :nth-child(3) {
+  animation-delay: 100ms;
+}
+.page-app .app-content > .container:not(.dash) > :nth-child(4) {
+  animation-delay: 150ms;
+}
+.page-app .app-content > .container:not(.dash) > :nth-child(n + 5) {
+  animation-delay: 200ms;
+}
+
+/* Cards dos catálogos entram em cascata e sobem ao passar o ponteiro. */
+.page-app
+  .app-content
+  :is(
+    .catalog-card,
+    .disp-card,
+    .plano-card,
+    .srv-card,
+    .msg-card,
+    .int-pag-card,
+    .wa-device,
+    .auto-rule
+  ) {
+  --fx-i: 0;
+  animation: fx-rise 380ms var(--fx-ease) backwards;
+  animation-delay: calc(120ms + var(--fx-i) * 45ms);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    translate 0.3s var(--fx-ease);
+}
+.page-app .app-content :is(.catalog-card, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card, .wa-device, .auto-rule):nth-child(2) { --fx-i: 1; }
+.page-app .app-content :is(.catalog-card, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card, .wa-device, .auto-rule):nth-child(3) { --fx-i: 2; }
+.page-app .app-content :is(.catalog-card, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card, .wa-device, .auto-rule):nth-child(4) { --fx-i: 3; }
+.page-app .app-content :is(.catalog-card, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card, .wa-device, .auto-rule):nth-child(5) { --fx-i: 4; }
+.page-app .app-content :is(.catalog-card, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card, .wa-device, .auto-rule):nth-child(6) { --fx-i: 5; }
+.page-app .app-content :is(.catalog-card, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card, .wa-device, .auto-rule):nth-child(n + 7) { --fx-i: 6; }
+@media (hover: hover) and (pointer: fine) {
+  .page-app
+    .app-content
+    :is(
+      .catalog-card,
+      .disp-card,
+      .plano-card,
+      .srv-card,
+      .msg-card,
+      .int-pag-card,
+      .wa-device,
+      .auto-rule
+    ):hover {
+    translate: 0 -3px;
+    border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+    box-shadow: 0 14px 30px -14px rgba(var(--fx-glow), 0.45);
+  }
+  .page-app .sidebar-link:hover {
+    background: color-mix(in srgb, var(--primary) 7%, transparent);
+  }
+}
+.page-app .sidebar-link .ui-icon {
+  transition:
+    translate 0.25s var(--fx-ease),
+    scale 0.25s var(--fx-ease);
+}
+.page-app .sidebar-link:is(.active, [aria-current='page']) .ui-icon {
+  scale: 1.08;
+}
+@keyframes fx-rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
 @keyframes fx-drift {
   from {
     transform: translate3d(-4%, 0, 0) scale(0.95);
@@ -276,6 +364,10 @@ html.fx-paused {
 .fx-paused .fx-pending {
   opacity: 1;
 }
+.fx-paused .page-app .app-content :is(.container > *, .catalog-card, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card, .wa-device, .auto-rule) {
+  animation: none !important;
+  translate: none !important;
+}
 .fx-paused .ui-summary > div {
   translate: none !important;
 }
@@ -295,6 +387,7 @@ html.fx-paused {
     scroll-behavior: auto !important;
   }
   :is(.site-effects, .page-app) :is(.fx-backdrop span, .fx-enter),
+  .page-app .app-content :is(.container > *, .catalog-card, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card, .wa-device, .auto-rule),
   .page-app .topbar-chip.is-on .wa-dot,
   .page-app .topbar-chip.is-on .wa-dot::after {
     animation: none !important;
@@ -305,7 +398,8 @@ html.fx-paused {
   .fx-pending {
     opacity: 1;
   }
-  .page-app .ui-summary > div {
+  .page-app .ui-summary > div,
+  .page-app .app-content :is(.catalog-card, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card, .wa-device, .auto-rule) {
     translate: none !important;
   }
   .page-app .stat-icon {

@@ -54,15 +54,62 @@ export function DashboardIcon({ name }: { name: string }) {
   );
 }
 
-/** Entradas por visibilidade, sem alterar valores ou conteúdo SSR. */
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
+
+/**
+ * Conta do zero até o valor exibido, preservando prefixo, sufixo e formato
+ * pt-BR (R$ 1.234,56, 87, 12%). Ao terminar, o texto volta exatamente ao
+ * original; se o React trocar o texto no meio, a contagem para.
+ */
+function countUp(element: HTMLElement, delay: number, running: Set<() => void>) {
+  const node = Array.from(element.childNodes).find(
+    (child): child is Text =>
+      child.nodeType === Node.TEXT_NODE && /\d/.test(child.nodeValue || ''),
+  );
+  if (!node) return;
+  const original = node.nodeValue || '';
+  const match = original.match(/\d[\d.]*(?:,\d+)?/);
+  if (!match || match.index === undefined) return;
+  const raw = match[0];
+  const decimals = raw.includes(',') ? raw.split(',')[1].length : 0;
+  const target = Number(raw.replace(/\./g, '').replace(',', '.'));
+  if (!Number.isFinite(target) || target === 0) return;
+  const format = new Intl.NumberFormat('pt-BR', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+    useGrouping: raw.includes('.'),
+  });
+  const before = original.slice(0, match.index);
+  const after = original.slice(match.index + raw.length);
+  const duration = Math.min(1100, 600 + String(Math.round(target)).length * 80);
+  let written = `${before}${format.format(0)}${after}`;
+  node.nodeValue = written;
+  let frame = 0;
+  const start = performance.now() + delay;
+  const finish = () => {
+    cancelAnimationFrame(frame);
+    running.delete(finish);
+    if (node.nodeValue === written) node.nodeValue = original;
+  };
+  const step = (now: number) => {
+    if (node.nodeValue !== written) return finish();
+    const progress = Math.min(1, Math.max(0, (now - start) / duration));
+    if (progress >= 1) return finish();
+    written = `${before}${format.format(target * easeOut(progress))}${after}`;
+    node.nodeValue = written;
+    frame = requestAnimationFrame(step);
+  };
+  running.add(finish);
+  frame = requestAnimationFrame(step);
+}
+
+/** Entradas por visibilidade; os números contam até o valor real. */
 export function useDashboardMotion(ref: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const cards = Array.from(
-      root.querySelectorAll<HTMLElement>('[data-dash-reveal]'),
-    );
+    const counting = new Set<() => void>();
     let observer: IntersectionObserver | undefined;
     let bellAnimation: Animation | undefined;
     const badge = document.querySelector<HTMLElement>('[data-notif-count]');
@@ -102,30 +149,43 @@ export function useDashboardMotion(ref: RefObject<HTMLDivElement | null>) {
       root.dataset.dashPaused = String(document.hidden);
       if (document.hidden) bellAnimation?.cancel();
     };
+    const observePending = () =>
+      root
+        .querySelectorAll<HTMLElement>('[data-dash-reveal]:not([data-dash-entered])')
+        .forEach((card) => observer?.observe(card));
+    // Cartões que surgem depois da montagem também precisam entrar,
+    // senão ficariam ocultos pela regra de espera do CSS.
+    const added = new MutationObserver(observePending);
     const configure = () => {
       observer?.disconnect();
-      root.dataset.dashMotion = preference.matches ? 'off' : 'on';
+      added.disconnect();
+      const motion =
+        !preference.matches && 'IntersectionObserver' in window;
+      root.dataset.dashMotion = motion ? 'on' : 'off';
       if (preference.matches) bellAnimation?.cancel();
-      if (preference.matches || !('IntersectionObserver' in window)) return;
+      if (!motion) {
+        counting.forEach((finish) => finish());
+        return;
+      }
       observer = new IntersectionObserver(
         (entries) => {
           let order = 0;
           for (const entry of entries) {
             if (!entry.isIntersecting) continue;
             const card = entry.target as HTMLElement;
-            card.style.setProperty(
-              '--dash-entry-delay',
-              `${Math.min(order++, 3) * 20}ms`,
-            );
+            const delay = Math.min(order++, 5) * 70;
+            card.style.setProperty('--dash-entry-delay', `${delay}ms`);
             card.dataset.dashEntered = 'true';
+            card
+              .querySelectorAll<HTMLElement>('[data-dash-number]')
+              .forEach((number) => countUp(number, delay + 80, counting));
             observer.unobserve(card);
           }
         },
         { threshold: 0.12 },
       );
-      cards
-        .filter((card) => card.dataset.dashEntered !== 'true')
-        .forEach((card) => observer.observe(card));
+      observePending();
+      added.observe(root, { childList: true, subtree: true });
     };
     visibility();
     configure();
@@ -133,6 +193,8 @@ export function useDashboardMotion(ref: RefObject<HTMLDivElement | null>) {
     document.addEventListener('visibilitychange', visibility);
     return () => {
       observer?.disconnect();
+      added.disconnect();
+      counting.forEach((finish) => finish());
       notifications.disconnect();
       bellAnimation?.cancel();
       preference.removeEventListener('change', configure);

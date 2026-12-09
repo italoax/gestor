@@ -68,7 +68,7 @@ function bootTheme(
   apply();
   return window.gestorTheme;
 }
-const browserColors = { light: '#f7f8fa', dark: '#14161b' };
+const browserColors = { light: '#f7f8fa', dark: '#111014' };
 export function installTheme(): ThemeController {
   return bootTheme(normalizeTheme, browserColors);
 }
