@@ -81,7 +81,7 @@ function countUp(element: HTMLElement, delay: number, running: Set<() => void>) 
   });
   const before = original.slice(0, match.index);
   const after = original.slice(match.index + raw.length);
-  const duration = Math.min(1100, 600 + String(Math.round(target)).length * 80);
+  const duration = Math.min(500, 300 + String(Math.round(target)).length * 40);
   let written = `${before}${format.format(0)}${after}`;
   node.nodeValue = written;
   let frame = 0;
@@ -173,12 +173,12 @@ export function useDashboardMotion(ref: RefObject<HTMLDivElement | null>) {
           for (const entry of entries) {
             if (!entry.isIntersecting) continue;
             const card = entry.target as HTMLElement;
-            const delay = Math.min(order++, 5) * 70;
+            const delay = Math.min(order++, 4) * 25;
             card.style.setProperty('--dash-entry-delay', `${delay}ms`);
             card.dataset.dashEntered = 'true';
             card
               .querySelectorAll<HTMLElement>('[data-dash-number]')
-              .forEach((number) => countUp(number, delay + 80, counting));
+              .forEach((number) => countUp(number, delay, counting));
             observer.unobserve(card);
           }
         },

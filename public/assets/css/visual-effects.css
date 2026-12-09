@@ -222,26 +222,15 @@ body.page-app .app-content .fx-spotlight {
     translate: 2px 0;
   }
 }
-/* Entrada de cada tela do painel: as seções sobem em sequência.
+/* Entrada de cada tela do painel: curta e sem espera, para a troca de aba
+   parecer imediata (o conteúdo já começa quase visível).
    O dashboard tem a própria entrada (native-dashboard.css). Diálogos ficam de
    fora, porque a animação recomeçaria sempre que eles abrissem. */
 .page-app
   .app-content
   > .container:not(.dash)
   > :not(dialog, .modal-overlay, link, style, script) {
-  animation: fx-rise 420ms var(--fx-ease) backwards;
-}
-.page-app .app-content > .container:not(.dash) > :nth-child(2) {
-  animation-delay: 50ms;
-}
-.page-app .app-content > .container:not(.dash) > :nth-child(3) {
-  animation-delay: 100ms;
-}
-.page-app .app-content > .container:not(.dash) > :nth-child(4) {
-  animation-delay: 150ms;
-}
-.page-app .app-content > .container:not(.dash) > :nth-child(n + 5) {
-  animation-delay: 200ms;
+  animation: fx-rise 200ms var(--fx-ease) backwards;
 }
 
 /* Cards dos catálogos entram em cascata e sobem ao passar o ponteiro. */
@@ -258,8 +247,8 @@ body.page-app .app-content .fx-spotlight {
     .auto-rule
   ) {
   --fx-i: 0;
-  animation: fx-rise 380ms var(--fx-ease) backwards;
-  animation-delay: calc(120ms + var(--fx-i) * 45ms);
+  animation: fx-rise 220ms var(--fx-ease) backwards;
+  animation-delay: calc(var(--fx-i) * 20ms);
   transition:
     border-color 0.25s ease,
     box-shadow 0.25s ease,
@@ -302,8 +291,8 @@ body.page-app .app-content .fx-spotlight {
 }
 @keyframes fx-rise {
   from {
-    opacity: 0;
-    translate: 0 12px;
+    opacity: 0.35;
+    translate: 0 6px;
   }
   to {
     opacity: 1;

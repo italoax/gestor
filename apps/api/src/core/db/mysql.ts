@@ -5,7 +5,10 @@ import type {
   ResultSetHeader,
 } from 'mysql2/promise';
 import { env } from '../config/env.ts';
-import { keepIdleConnectionsAlive } from './poolLifecycle.ts';
+import {
+  keepIdleConnectionsAlive,
+  warnOnConnectionChurn,
+} from './poolLifecycle.ts';
 export const db = mysql.createPool({
   host: env.db.host,
   user: env.db.user,
@@ -16,7 +19,10 @@ export const db = mysql.createPool({
   port: env.db.port,
   ssl: env.db.ssl,
   waitForConnections: true,
-  connectionLimit: env.localMode || env.nodeEnv === 'development' ? 2 : 10,
+  // O banco é remoto (~80ms por consulta): com poucas conexões as requisições
+  // do painel fazem fila. O dev fica abaixo da produção para somar pouco ao
+  // limite de conexões do usuário do MySQL, que as duas dividem.
+  connectionLimit: env.localMode || env.nodeEnv === 'development' ? 5 : 10,
   queueLimit: 100,
   connectTimeout: 10000,
   namedPlaceholders: true,
@@ -31,6 +37,7 @@ export const db = mysql.createPool({
   charset: 'utf8mb4',
 });
 keepIdleConnectionsAlive(db);
+warnOnConnectionChurn(db);
 // Garante que toda conexão nova da pool roda em UTC. Sem isso, CURRENT_TIMESTAMP
 // e a leitura de TIMESTAMP dependem do fuso do servidor MySQL (em hospedagem
 // compartilhada isso pode ser qualquer coisa), causando timestamps deslocados na

@@ -95,6 +95,7 @@ async function stopRunningAutomations() {
     inlineAutomations.stop(),
   ]);
 }
+const outsideLeaderElection = env.localMode || env.nodeEnv === 'development';
 // Com duas cópias do site no ar, só a que segura a trava roda as automações.
 const automationLeader = createAutomationLeader({
   connect: () => db.getConnection(),
@@ -170,13 +171,14 @@ try {
     checkDatabase: () => db.query({ sql: 'SELECT 1', timeout: 5000 }),
     schedulerStatus: readDefaultSchedulerHealth,
     startAutomations() {
-      // O site local usa o banco de produção: ele nunca disputa a trava, senão
-      // poderia segurá-la e deixar a produção sem automações.
-      if (env.localMode) runAutomations();
+      // O site local e o de desenvolvimento usam o banco de produção: nunca
+      // disputam a trava, senão poderiam segurá-la e deixar a produção sem
+      // automações (o dev roda com LOCAL_MODE=false, por isso o nodeEnv).
+      if (outsideLeaderElection) runAutomations();
       else void automationLeader.start();
     },
     async stopAutomations() {
-      if (env.localMode) await stopRunningAutomations();
+      if (outsideLeaderElection) await stopRunningAutomations();
       else await automationLeader.stop();
     },
     closeSessionStores,
