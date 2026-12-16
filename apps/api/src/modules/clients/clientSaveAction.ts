@@ -67,6 +67,24 @@ export function createClientSaveAction(deps: ClientMutationDeps, helpers: Client
     };
     if (!['Ativo', 'Inativo', 'Teste'].includes(data.status))
       throw new CreditosError('Situação do cliente inválida.');
+    // "Indicado por": outro cliente da mesma conta. Formulários que não enviam
+    // o campo mantêm a indicação já salva.
+    data.indicadoPorInformado = body.indicado_por === undefined ? 0 : 1;
+    data.indicadoPor = null;
+    if (String(body.indicado_por ?? '').trim()) {
+      const indicador = Number(body.indicado_por);
+      const valido =
+        Number.isSafeInteger(indicador) &&
+        indicador > 0 &&
+        indicador !== Number(id) &&
+        (await queryOne(
+          'SELECT id FROM clientes WHERE id = :indicador AND user_id = :userId LIMIT 1',
+          { indicador, userId },
+        ));
+      if (!valido)
+        throw new CreditosError('Escolha em "Indicado por" um cliente da sua lista.');
+      data.indicadoPor = indicador;
+    }
     const trial = data.status === 'Teste';
     if (trial) {
       const hour = String(data.horaVencimento || '');
@@ -149,7 +167,8 @@ export function createClientSaveAction(deps: ClientMutationDeps, helpers: Client
            hora_vencimento = :horaVencimento,
            pontos_fidelidade = COALESCE(:pontosFidelidadeOrNull, pontos_fidelidade),
            dispositivo = :dispositivo, aplicativo = :aplicativo,
-           plano_adicional = :planoAdicional
+           plano_adicional = :planoAdicional,
+           indicado_por = IF(:indicadoPorInformado = 1, :indicadoPor, indicado_por)
         WHERE id = :id AND user_id = :userId`,
           {
             ...data,

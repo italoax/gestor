@@ -9,6 +9,7 @@ import {
 } from '../../../../shared/format.ts';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
 import { createPix, usePixPayment } from '../pagamentos/usePixPayment.ts';
+import { CouponApplied, CouponField } from '../pagamentos/CouponField.tsx';
 import { useRenewalSelection } from '../pagamentos/useRenewalSelection.ts';
 import { PayerDetails } from '../pagamentos/PayerDetails.tsx';
 import { safeCheckoutUrl } from '../../../../shared/paymentCheckout.ts';
@@ -158,6 +159,7 @@ function Renewal({
     const request = {
       periodos: Number(selection.periods),
       selecao: selection.selection || undefined,
+      cupom: String(fields.get('cupom') || '').trim() || undefined,
       payerEmail: String(fields.get('payerEmail') || ''),
       payerName: String(fields.get('payerName') || ''),
       payerDocument: String(fields.get('payerDocument') || ''),
@@ -250,12 +252,19 @@ function Renewal({
                 ))}
               </select>
             </label>
+            <CouponField
+              id="portal-cupom"
+              className="portal-field"
+              inputClassName="portal-input"
+              disabled={pix.locked}
+            />
             {['idle', 'busy'].includes(pix.phase) && (
               <button className="portal-button" disabled={pix.phase === 'busy'}>
                 {pix.phase === 'busy' ? 'Gerando PIX…' : 'Renovar com PIX'}
               </button>
             )}
           </form>
+          <CouponApplied cupom={pix.payment?.cupom} className="portal-help" />
           <div
             data-pix-details
             hidden={pix.phase !== 'pending'}

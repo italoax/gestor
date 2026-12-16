@@ -39,13 +39,14 @@ export class ClientsService {
       aplicativosRows,
       whatsappDevicesRows,
       renovacoesPendentes,
+      indicadores,
     ] = await Promise.all([
       this.db.queryRows(
         `SELECT id, nome, user, telefone, vencimento, plano, valor, status, servidor, telas,
                 creditos_gastos AS creditosGastos, pago_em AS pagoEm, valor_pago AS valorPago,
                 forma_pagamento AS formaPagamento, custo_pagamento AS custoPagamento,
                 observacao_pagamento AS observacaoPagamento,
-                email, captacao, aniversario, link_m3u AS linkM3u,
+                email, captacao, indicado_por AS indicadoPor, aniversario, link_m3u AS linkM3u,
                 time_cliente AS timeCliente, telefone_secundario AS telefoneSecundario, observacoes,
                 data_inicio AS dataInicio, hora_vencimento AS horaVencimento,
                 pontos_fidelidade AS pontosFidelidade,
@@ -79,6 +80,10 @@ export class ClientsService {
         { userId },
       ),
       this.db.listPendingRenewals(userId),
+      this.db.queryRows(
+        "SELECT id, nome FROM clientes WHERE user_id = :userId AND status <> 'Teste' ORDER BY nome ASC, id ASC LIMIT 5000",
+        { userId },
+      ),
     ]);
     const dispositivos = dispositivosRows.map((d) => d.nome);
     const aplicativos = aplicativosRows.map((a) => a.nome);
@@ -89,6 +94,7 @@ export class ClientsService {
     const pageData = {
       title: verTestes ? 'Teste' : verArquivados ? 'Clientes arquivados' : 'Clientes',
       renovacoesPendentes,
+      indicadores,
       subtitle: verArquivados
         ? 'Clientes que você arquivou'
         : 'Gerencie todos os seus clientes',

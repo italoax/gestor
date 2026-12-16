@@ -68,6 +68,8 @@ export const loadSitePage = cache(async () => {
       'pages/ix-streaming',
       'pages/em-breve',
       'pages/erros',
+      'pages/relatorios',
+      'pages/cupons',
     ].includes(data.view)
   )
     return { ...data, path: pageUrl.pathname };

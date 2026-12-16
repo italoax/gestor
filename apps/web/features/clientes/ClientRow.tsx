@@ -454,6 +454,7 @@ const ClientRowContent = memo(function ClientRowContent({
               data-forma-pagamento={c.formaPagamento || ''}
               data-email={c.email || ''}
               data-captacao={c.captacao || ''}
+              data-indicado-por={c.indicadoPor || ''}
               data-aniversario={formatDateInput(c.aniversario)}
               data-link-m3u={c.linkM3u || ''}
               data-time-cliente={c.timeCliente || ''}

@@ -180,11 +180,23 @@ export async function createPix(basePath, selection, signal) {
     Number(result.pagamentoId) <= 0
   )
     throw new Error(fallback);
+  // Com cupom, o servidor devolve o valor cheio e o valor com desconto.
+  const cupom =
+    typeof result.cupom === 'string' &&
+    Number.isFinite(Number(result.valorFinal)) &&
+    Number.isFinite(Number(result.desconto))
+      ? {
+          codigo: result.cupom,
+          desconto: Number(result.desconto),
+          valorFinal: Number(result.valorFinal),
+        }
+      : null;
   return {
     basePath,
     id: result.pagamentoId,
     qrText: result.qrText,
     qrBase64: result.qrBase64 || '',
+    cupom,
     ...(safeCheckoutUrl(result.checkoutUrl)
       ? { checkoutUrl: safeCheckoutUrl(result.checkoutUrl) }
       : {}),

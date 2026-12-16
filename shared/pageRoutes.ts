@@ -28,6 +28,8 @@ const pages = new Set([
   '/automacao',
   '/avisos',
   '/transacoes',
+  '/relatorios',
+  '/cupons',
   '/whatsapp',
   '/integracao-pagamento',
   '/minha-conta',

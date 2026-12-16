@@ -8,6 +8,7 @@ import { ensureDeliveryMonitoringSchema } from './modules/monitoring/deliveryMon
 import { ensureErrorReportsSchema, recordErrorReport } from './modules/monitoring/errorReports.ts';
 import { setErrorSink } from './core/lib/errorSink.ts';
 import { ensureClientHistorySchema } from './modules/clients/clientHistory.ts';
+import { ensureGrowthSchema } from './modules/growth/growthSchema.ts';
 import { ensureWhatsappDeliverySchema } from './modules/whatsapp/messageDeliveryStatus.ts';
 import { stopWhenSupervisorExits } from './core/runtime/supervisorLifecycle.ts';
 import { createInlineAutomations } from './modules/automation/inlineAutomations.ts';
@@ -164,6 +165,8 @@ try {
       await ensureErrorReportsSchema();
       setErrorSink(recordErrorReport);
       await ensureClientHistorySchema(execute, queryRows);
+      // Cupons, indicações e o desconto gravado nos pagamentos.
+      await ensureGrowthSchema();
       if (env.localMode && process.env.GESTOR_COMPACT_LOGS !== 'true') {
         console.log('Modo local: automações desativadas; sessões em memória.');
       }

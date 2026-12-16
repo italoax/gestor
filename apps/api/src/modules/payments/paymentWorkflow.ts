@@ -6,6 +6,7 @@ import {
 } from './paymentWebhooks.ts';
 // Regras de pagamento independentes do transporte HTTP e de conexoes reais.
 import { safeError } from '../../core/security/safeError.ts';
+import { CupomError } from '../growth/cupomRules.ts';
 export function createPaymentWorkflow({
   execute,
   queryOne,
@@ -26,6 +27,21 @@ export function createPaymentWorkflow({
   claimPaymentCheck = async (_id: number) => true,
   reconcileConfirmations = async (_signal?: AbortSignal) => {},
   retryConfirmation = async (_userId, _clienteId, _pagamentoId) => {},
+  // Cupom digitado pelo cliente; sem aplicador, o PIX não aceita cupom.
+  aplicarCupom = null as
+    | null
+    | ((pedido: {
+        userId: number;
+        clienteId: number;
+        codigo: unknown;
+        valor: number;
+      }) => Promise<{
+        cupomId: number;
+        codigo: string;
+        valorOriginal: number;
+        desconto: number;
+        valorFinal: number;
+      }>),
 }) {
   const json = (status, data) => ({ kind: 'json' as const, status, data });
   const view = (status, name, data) => ({
@@ -349,7 +365,33 @@ export function createPaymentWorkflow({
             ok: false,
             error: 'Escolha uma duração de renovação válida.',
           });
-        const valor = opcao.valor;
+        const codigoCupom = String(body?.cupom ?? '').trim();
+        let cupom = null;
+        if (codigoCupom) {
+          if (!aplicarCupom)
+            return json(400, { ok: false, error: 'Cupons indisponíveis.' });
+          try {
+            cupom = await aplicarCupom({
+              userId: Number(cliente.userId),
+              clienteId: Number(cliente.id),
+              codigo: codigoCupom,
+              valor: Number(opcao.valor),
+            });
+          } catch (error) {
+            if (error instanceof CupomError)
+              return json(400, { ok: false, error: error.message });
+            throw error;
+          }
+        }
+        const valor = cupom ? cupom.valorFinal : opcao.valor;
+        const cupomResposta = cupom
+          ? {
+              cupom: cupom.codigo,
+              valorOriginal: cupom.valorOriginal,
+              desconto: cupom.desconto,
+              valorFinal: cupom.valorFinal,
+            }
+          : {};
         const renovacaoDados = JSON.stringify(grupo.dados);
         // Reusa pagamento pendente da mesma sessão+provedor.
         const existente = await queryOne(
@@ -358,6 +400,7 @@ export function createPaymentWorkflow({
         WHERE cliente_id = :clienteId AND user_id = :userId AND status = 'pending'
           AND provider = :provider AND valor = :valor
           AND renovacao_periodos = :periodos AND renovacao_dados = :renovacaoDados
+          AND cupom_id <=> :cupomId
           AND created_at > DATE_SUB(NOW(), INTERVAL 30 MINUTE)
         ORDER BY id DESC LIMIT 1`,
           {
@@ -367,6 +410,7 @@ export function createPaymentWorkflow({
             valor,
             periodos,
             renovacaoDados,
+            cupomId: cupom?.cupomId ?? null,
           },
         );
         if (existente?.mpQrText) {
@@ -379,6 +423,7 @@ export function createPaymentWorkflow({
             qrBase64: existente.mpQrBase64,
             status: existente.status,
             provider: providerCfg.provider,
+            ...cupomResposta,
           });
         }
         const notificationUrl = `${env.appUrl.replace(/\/$/, '')}/webhook/${providerCfg.provider}`;
@@ -399,16 +444,18 @@ export function createPaymentWorkflow({
         });
         const insert = await execute(
           `INSERT INTO pagamentos
-        (user_id, cliente_id, valor, descricao, provider, mp_payment_id, mp_qr_text, mp_qr_base64, status, expirado_em, renovacao_periodos, renovacao_dados, external_reference)
-       VALUES (:userId, :clienteId, :valor, :descricao, :provider, :mpId, :qrText, :qrBase64, :status, :expira, :periodos, :renovacaoDados, :externalReference)`,
+        (user_id, cliente_id, valor, descricao, provider, mp_payment_id, mp_qr_text, mp_qr_base64, status, expirado_em, renovacao_periodos, renovacao_dados, external_reference, cupom_id, valor_original)
+       VALUES (:userId, :clienteId, :valor, :descricao, :provider, :mpId, :qrText, :qrBase64, :status, :expira, :periodos, :renovacaoDados, :externalReference, :cupomId, :valorOriginal)`,
           {
             userId: cliente.userId,
+            cupomId: cupom?.cupomId ?? null,
+            valorOriginal: cupom ? cupom.valorOriginal : null,
             externalReference,
             clienteId: cliente.id,
             valor,
             periodos,
             renovacaoDados,
-            descricao: `Renovação — ${grupo.label} — ${opcao.label}`.slice(
+            descricao: `Renovação — ${grupo.label} — ${opcao.label}${cupom ? ` — cupom ${cupom.codigo}` : ''}`.slice(
               0,
               250,
             ),
@@ -437,6 +484,7 @@ export function createPaymentWorkflow({
           qrBase64: pix.qrBase64,
           status: pix.status,
           provider: providerCfg.provider,
+          ...cupomResposta,
         });
       } catch (error) {
         console.error('[pagar/criar]', safeError(error));

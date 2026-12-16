@@ -195,6 +195,7 @@ export function useClientForm(trial = false) {
       forma_pagamento: 'formaPagamento',
       email: 'email',
       captacao: 'captacao',
+      indicado_por: 'indicadoPor',
       aniversario: 'aniversario',
       link_m3u: 'linkM3u',
       time_cliente: 'timeCliente',

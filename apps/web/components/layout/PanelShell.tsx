@@ -19,6 +19,8 @@ const menu = [
   ['Teste', '/clientes-em-teste', 'clock'],
   ['Avisos', '/avisos', 'warning'],
   ['Transações', '/transacoes', 'card'],
+  ['Relatórios', '/relatorios', 'file'],
+  ['Cupons', '/cupons', 'tag'],
   ['Planos', '/planos', 'package'],
   ['Servidores', '/servidores', 'server'],
   ['Aplicativos', '/aplicativos', 'phone'],
@@ -28,7 +30,7 @@ const menu = [
   ['Automação', '/automacao', 'bolt'],
 ];
 const menuGroups = [
-  { label: 'Operação', paths: ['/dashboard', '/clientes', '/clientes-em-teste', '/transacoes'] },
+  { label: 'Operação', paths: ['/dashboard', '/clientes', '/clientes-em-teste', '/transacoes', '/relatorios', '/cupons'] },
   { label: 'Cadastros', paths: ['/planos', '/servidores', '/aplicativos', '/dispositivos'] },
   { label: 'Comunicação', paths: ['/avisos', '/status', '/mensagens', '/automacao'] },
 ];

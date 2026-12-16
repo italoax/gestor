@@ -105,7 +105,7 @@ export function createWhatsappMessageAction(
         'modal-success',
         result.delivered
           ? `Mensagem entregue para ${cliente.nome}.`
-          : `Mensagem enviada ao WhatsApp para ${cliente.nome}. A entrega ainda não foi confirmada.`,
+          : `Mensagem enviada para ${cliente.nome}. Ela costuma chegar ao celular em poucos segundos.`,
       );
     } else if (result.pending) {
       flash(

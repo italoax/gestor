@@ -13,6 +13,7 @@ export function ClientEditorDialog({
   csrfToken,
   clientForm,
   verTestes,
+  indicadores,
 }: {
   planos: any[];
   servidores: any[];
@@ -22,6 +23,7 @@ export function ClientEditorDialog({
   csrfToken?: string;
   clientForm: ReturnType<typeof useClientForm>;
   verTestes?: boolean;
+  indicadores?: { id: number; nome: string }[];
 }) {
   const trial = clientForm.status === 'Teste';
   const step = ['dados', 'plano', 'apps'].indexOf(clientForm.tab);
@@ -134,7 +136,7 @@ export function ClientEditorDialog({
           <input type="hidden" name="telefone_secundario" defaultValue="" />
           <input type="hidden" name="captacao" defaultValue="" />
           <input type="hidden" name="observacoes" defaultValue="" />
-          <ClientContactFields clientForm={clientForm} mensagens={mensagens} />
+          <ClientContactFields clientForm={clientForm} mensagens={mensagens} indicadores={indicadores} />
           <ClientPlanFields clientForm={clientForm} planos={planos} servidores={servidores} />
           <ClientAppFields clientForm={clientForm} dispositivos={dispositivos} aplicativos={aplicativos} />
         </form>

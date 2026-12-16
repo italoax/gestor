@@ -18,6 +18,8 @@ import {
 } from './rateLimits.ts';
 import { installErrorReportRoutes } from '../../modules/monitoring/errorReports.ts';
 import { installPasswordResetRoutes } from '../../modules/auth/passwordReset.ts';
+import { installCouponRoutes } from '../../modules/growth/cupons.ts';
+import { installReportRoutes } from '../../modules/growth/reports.ts';
 import { statusUploadMiddleware } from '../../modules/status/statusUpload.ts';
 import { isApkDownloadPath } from '../../../../../shared/apkDownloads.ts';
 import { env } from '../config/env.ts';
@@ -75,6 +77,9 @@ export function installNativeRouteMiddleware(app) {
   );
   installErrorReportRoutes(app, errorReportRateLimit);
   installPasswordResetRoutes(app, passwordResetRateLimit);
+  // Cada rota exige login por conta própria (estão antes do bloqueio geral).
+  installCouponRoutes(app);
+  installReportRoutes(app);
   const sessionAction = createAccountSessionActions({
     execute,
     audit: recordSecurityEvent,

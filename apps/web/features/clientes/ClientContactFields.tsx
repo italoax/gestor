@@ -2,9 +2,10 @@ import { Fragment } from 'react';
 import { Icon } from '../../components/ui/primitives.tsx';
 import type { useClientForm } from './useClientForm.ts';
 
-export function ClientContactFields({ clientForm, mensagens }: {
+export function ClientContactFields({ clientForm, mensagens, indicadores = [] }: {
   clientForm: ReturnType<typeof useClientForm>;
   mensagens: any[];
+  indicadores?: { id: number; nome: string }[];
 }) {
   const trial = clientForm.status === 'Teste';
   return (
@@ -120,6 +121,21 @@ export function ClientContactFields({ clientForm, mensagens }: {
             {clientForm.errors.telefone}
           </small>
         </div>
+
+        <label className="field full">
+          <span>Indicado por</span>
+          <select className="input" name="indicado_por" defaultValue="">
+            <option value="">Ninguém</option>
+            {indicadores
+              .filter((cliente) => String(cliente.id) !== String(clientForm.clientId))
+              .map((cliente) => (
+                <option key={cliente.id} value={cliente.id}>
+                  {cliente.nome}
+                </option>
+              ))}
+          </select>
+          <small className="muted">Quem indicou pode ganhar dias de bônus quando este cliente pagar (configure em Relatórios).</small>
+        </label>
 
         <label
           className="switch-field full"

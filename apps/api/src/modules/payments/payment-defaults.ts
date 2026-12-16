@@ -15,6 +15,7 @@ import { createPaymentConfirmationDelivery } from './paymentConfirmationDelivery
 import { ensurePaymentConfirmationsSchema } from './paymentConfirmationsSchema.ts';
 import { tokenPagamentoOriginal } from './linkPagamentoUrl.ts';
 import { escolhasRenovacao } from '../../../../../shared/clients/renewal.ts';
+import { aplicarCupom } from '../growth/cupons.ts';
 export function createDefaultPaymentWorkflow() {
   const confirmPayment = createPaymentConfirmationDelivery({
     ensureSchema: ensurePaymentConfirmationsSchema,
@@ -41,6 +42,7 @@ export function createDefaultPaymentWorkflow() {
     reconcileConfirmations: confirmPayment.reconcile,
     tokenPagamentoOriginal,
     escolhasRenovacao,
+    aplicarCupom,
   });
 }
 export { urlPagamentoDoCliente } from '../clients/linkCliente.ts';

@@ -124,6 +124,8 @@ npm start            # produção (verifica o build antes: prestart)
 | | Clientes | `/clientes` | Lista com busca, filtros, arquivados, ações (renovar, mensagem, link de pagamento, histórico). |
 | | Teste | `/clientes-em-teste` | Clientes em período de teste. |
 | | Transações | `/transacoes` | Pagamentos e renovações. |
+| | Relatórios | `/relatorios` | Previsão de caixa (30 dias), resumo de 12 meses, lucro por servidor com CSV, recuperação de vencidos, conversão de testes e indicações. |
+| | Cupons | `/cupons` | Cupons de desconto (percentual ou fixo, validade, limite de usos, uma vez por cliente). |
 | Cadastros | Planos, Servidores, Aplicativos, Dispositivos | `/planos` etc. | Catálogos usados no cadastro do cliente. |
 | Comunicação | Avisos | `/avisos` | Notificações e biblioteca de APKs. |
 | | Status | `/status` | Status (stories) do WhatsApp, com agendamento. |
@@ -165,6 +167,14 @@ Todas as telas acima têm um `GET` que devolve os dados. Abaixo, as ações e AP
 | `GET/POST /clientes/preferencias/mensagem-pagamento` | Mensagem padrão de pagamento. |
 | `GET/POST /planos`, `/servidores`, `/aplicativos`, `/dispositivos` | Catálogos. |
 
+### Relatórios e cupons
+| Rota | Descrição |
+|---|---|
+| `GET /relatorios` | Página de relatórios. |
+| `GET /relatorios/transacoes.csv?mes=AAAA-MM` | Vendas do mês em CSV (Excel em português). |
+| `POST /relatorios` | `action=indicacao` (dias de bônus por indicação) ou `action=recuperacao` (cria a sequência de recuperação, pausada). |
+| `GET/POST /cupons` | Lista, cria, edita, pausa e apaga cupons (cupom já usado é pausado, não apagado). |
+
 ### Automação e mensagens
 | Rota | Descrição |
 |---|---|
@@ -178,7 +188,7 @@ Todas as telas acima têm um `GET` que devolve os dados. Abaixo, as ações e AP
 | Rota | Descrição |
 |---|---|
 | `GET /pagar/:token`, `/p/:token`, `/r/:alias` | Página pública de pagamento (alias curto com limite de 60/min por IP). |
-| `POST /pagar/:token/criar` | Gera a cobrança Pix (10 a cada 5 min por IP). |
+| `POST /pagar/:token/criar` | Gera a cobrança Pix (10 a cada 5 min por IP). Aceita `cupom`. |
 | `GET /pagar/:token/status/:pagamentoId` | Consulta se foi pago. |
 | `POST /webhook/{mercadopago,asaas,openpix,pagbank,pagarme,abacatepay,pushinpay,efi,efi/pix,inter,…}` | Confirmação dos provedores, com **assinatura verificada** (HMAC, RSA ou ECDSA). |
 | `POST /pagamentos/:id/confirmar-renovacao` | Confirmação manual de renovação. |
@@ -324,6 +334,15 @@ Em `apps/api/src/modules/`. Cada módulo costuma ter um `*.controller.ts` (rotas
 | `whatsapp.workflow.ts` | `createWhatsappWorkflow`: tela de aparelhos. Cada conta ganha uma sessão própria (`u<id>-principal`). |
 | `messageDeliveryStatus.ts` | `registerWhatsappMessageDelivery`, `acceptWhatsappDeliveryEvents`: guarda ✓/✓✓/lido por mensagem (90 dias). |
 | `messageAttachment.ts` | `prepareMessageAttachment`. |
+
+### growth
+| Arquivo | Funções |
+|---|---|
+| `growthSchema.ts` | `ensureGrowthSchema`: tabelas `cupons` e `indicacao_recompensas` e colunas `pagamentos.cupom_id`/`valor_original`, `clientes.indicado_por`, `users.indicacao_dias` (criadas ao iniciar). |
+| `cupomRules.ts`, `cupons.ts` | `createCouponApplier`/`aplicarCupom` (valida e calcula o desconto), `descontoEmCentavos`, `listarCupons`, `installCouponRoutes`. |
+| `reportData.ts`, `reports.ts` | `resumoMensal`, `previsaoDeCaixa`, `vencidosPorFaixa`, `conversaoDeTestes`, `transacoesCsv`, `dadosRelatorios`, `installReportRoutes`. |
+| `recovery.ts` | `createRecoverySequence`: mensagens e regras "Vencidos" de 7, 15 e 30 dias, criadas pausadas. |
+| `referrals.ts` | `createReferralRewards`, `createReferralRewardJob` (a cada 10 min): quem indicou ganha dias quando o indicado paga pela primeira vez. |
 
 ### Outros
 `health` (`/healthz`), `landing` (site público e aceite de termos), `placeholder` (páginas "em breve").

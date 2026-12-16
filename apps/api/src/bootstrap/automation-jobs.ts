@@ -20,6 +20,7 @@ import {
 } from '../modules/status/statusScheduler.ts';
 import { createDefaultPaymentWorkflow } from '../modules/payments/payment-defaults.ts';
 import { createPaymentReconciliation } from '../modules/payments/paymentReconciliation.ts';
+import { createReferralRewardJob } from '../modules/growth/referrals.ts';
 
 // O backend e o worker dedicado usam os mesmos agendadores. No modo integrado,
 // eles compartilham o processo e o pool MySQL já inicializado pelo backend.
@@ -30,6 +31,11 @@ export function createAutomationJobs() {
     reconcile: (afterId, signal) => payments.reconcilePending(afterId, signal),
     onError: (error) =>
       historyLogger.error('Erro na confirmação dos pagamentos.', error),
+  });
+  // Bônus de quem indicou um cliente que já pagou.
+  const referralRewards = createReferralRewardJob({
+    onError: (error) =>
+      historyLogger.error('Erro no bônus de indicação.', error),
   });
   const historyRetention = createAutomationHistoryRetention({
     enabled: () => automationsEnabled(env),
@@ -56,6 +62,7 @@ export function createAutomationJobs() {
         startStatusScheduler,
         () => historyRetention.start(),
         () => paymentReconciliation.start(),
+        () => referralRewards.start(),
       );
     },
     async stop() {
@@ -64,6 +71,7 @@ export function createAutomationJobs() {
         stopStatusScheduler(),
         historyRetention.stop(),
         paymentReconciliation.stop(),
+        referralRewards.stop(),
       ]);
     },
   };

@@ -81,13 +81,34 @@ export async function validarPlanoAdicional(body, userId, anterior) {
       : (salvo?.senha ?? null),
   };
 }
+// Divide o valor pago entre as contas na proporção do preço de cada uma; a
+// última recebe o resto, para a soma bater no centavo.
+export function valoresPorItem(itens, periodos, totalPago) {
+  const cheios = itens.map((item) => Math.round(item.valor * 100) * periodos);
+  const totalCheio = cheios.reduce((soma, valor) => soma + valor, 0);
+  const pagoCentavos = Math.round(Number(totalPago) * 100);
+  const valores = new Map();
+  let restante = pagoCentavos;
+  itens.forEach((item, index) => {
+    const parte =
+      index === itens.length - 1
+        ? restante
+        : totalCheio > 0
+          ? Math.round((cheios[index] * pagoCentavos) / totalCheio)
+          : 0;
+    restante -= parte;
+    valores.set(item.chave, parte / 100);
+  });
+  return valores;
+}
+
 export async function renovarPlanosDoCliente(userId, clienteId, pedido) {
   return withTransaction(async (conn) => {
     const one = async (sql, params) => (await conn.query(sql, params))[0][0];
     let pagamento;
     if (pedido.pagamentoId) {
       pagamento = await one(
-        `SELECT cliente_id AS clienteId, valor, renovacao_periodos AS periodos, renovacao_dados AS dados, pago_em AS pagoEm
+        `SELECT cliente_id AS clienteId, valor, valor_original AS valorOriginal, renovacao_periodos AS periodos, renovacao_dados AS dados, pago_em AS pagoEm
         FROM pagamentos WHERE id = :id AND user_id = :userId AND status = 'approved' AND renovado_em IS NULL FOR UPDATE`,
         { id: pedido.pagamentoId, userId },
       );
@@ -182,11 +203,15 @@ export async function renovarPlanosDoCliente(userId, clienteId, pedido) {
       !Number.isFinite(total) ||
       total <= 0 ||
       (pagamento &&
-        Math.round(Number(pagamento.valor) * 100) !== Math.round(total * 100))
+        // Com cupom, a conferência é pelo valor sem desconto.
+        Math.round(Number(pagamento.valorOriginal ?? pagamento.valor) * 100) !==
+          Math.round(total * 100))
     )
       throw new CreditosError(
         'O valor pago não corresponde aos planos selecionados.',
       );
+    const totalPago = pagamento ? Number(pagamento.valor) : total;
+    const valoresPagos = valoresPorItem(dados.itens, periodos, totalPago);
     const resultados = [];
     let custoTotal = 0;
     // Ordem estável dos servidores evita inversão de locks entre clientes diferentes.
@@ -224,7 +249,8 @@ export async function renovarPlanosDoCliente(userId, clienteId, pedido) {
       );
       await debitarCreditos(conn, userId, item.servidor, consumo);
       const custo = Number((Number(srv?.valor_cred || 0) * consumo).toFixed(2));
-      const valor = (Math.round(item.valor * 100) * periodos) / 100;
+      // Com cupom, cada conta registra a sua parte do valor pago.
+      const valor = valoresPagos.get(item.chave) ?? 0;
       const vencimento =
         vencimentos.get(item.chave) ||
         novoVencimentoPlano(
@@ -276,7 +302,7 @@ export async function renovarPlanosDoCliente(userId, clienteId, pedido) {
       {
         userId,
         clienteId,
-        total,
+        total: totalPago,
         custo: Number(custoTotal.toFixed(2)),
         pagoEm: String(pagamento?.pagoEm || appNowSql()),
         forma: pagamento ? 'PIX' : pedido.formaPagamento,

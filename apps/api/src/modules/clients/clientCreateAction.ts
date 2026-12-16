@@ -18,6 +18,7 @@ export function createClientCreateAction(
     getPixConfig,
     consumoRenovacao,
     debitarCreditos,
+    recordClientActivity,
   }: ClientMutationDeps,
   {
     resolverServidorDoCliente,
@@ -94,14 +95,26 @@ export function createClientCreateAction(
            creditos_gastos, pago_em, valor_pago, forma_pagamento, custo_pagamento, observacao_pagamento,
            senha, email, captacao, aniversario, link_m3u, time_cliente, telefone_secundario,
            observacoes, data_inicio, hora_vencimento, pontos_fidelidade,
-           enviar_boas_vindas, dispositivo, aplicativo, pagamento_token, plano_adicional)
+           enviar_boas_vindas, dispositivo, aplicativo, pagamento_token, plano_adicional, indicado_por)
        VALUES (:userId, :nome, :user, :telefone, :vencimento, :plano, :valor, :status, :servidor, :telas,
            :creditosGastos, :pagoEm, :valorPago, :formaPagamento, :custoPagamento, :observacaoPagamento,
            :senha, :email, :captacao, :aniversario, :linkM3u, :timeCliente, :telefoneSecundario,
            :observacoes, :dataInicio, :horaVencimento, :pontosFidelidade,
-           :enviarBoasVindas, :dispositivo, :aplicativo, :pagamentoToken, :planoAdicional)`,
-        { ...data, planoAdicional },
+           :enviarBoasVindas, :dispositivo, :aplicativo, :pagamentoToken, :planoAdicional, :indicadoPor)`,
+        { ...data, indicadoPor: data.indicadoPor ?? null, planoAdicional },
       );
+      // Os relatórios contam a conversão de testes por este registro.
+      if (trial)
+        await recordClientActivity(
+          {
+            userId,
+            clientId: Number(novo.insertId),
+            type: 'cadastro',
+            title: 'Teste criado',
+            detail: 'Cadastrado como cliente em teste.',
+          },
+          conn,
+        );
       if (registrarPagamento && adicional) {
         const [planosAdicionais] = await conn.query(
           'SELECT credito_gastos AS creditoGastos FROM planos WHERE user_id = :userId AND nome = :nome',

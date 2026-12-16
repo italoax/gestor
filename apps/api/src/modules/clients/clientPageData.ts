@@ -70,6 +70,8 @@ export function createClientPageData(
         typeof item === 'string' ? item : item.nome,
       ),
       renovacoesPendentes: locals.renovacoesPendentes || [],
+      // Opções de "Indicado por": só id e nome.
+      indicadores: (locals.indicadores || []).map(({ id, nome }) => ({ id, nome })),
       noticeSuccess: locals.noticeSuccess || [],
       noticeError: locals.noticeError || [],
       csrfToken: locals.csrfToken || '',

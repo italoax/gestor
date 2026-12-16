@@ -202,6 +202,8 @@ export function nativePageData(
       'pages/acessos-clientes',
       'pages/em-breve',
       'pages/erros',
+      'pages/relatorios',
+      'pages/cupons',
     ].includes(view)
   ) {
     const base = {
@@ -217,6 +219,16 @@ export function nativePageData(
       return {
         ...base,
         apkFiles: (data.apkFiles || []).map((item) => pick(item, ['id', 'name', 'version', 'fileName', 'size', 'createdAt', 'downloadPath'])),
+      };
+    // Montados no servidor só com os campos da tela (growth/reports.ts e cupons.ts).
+    if (view === 'pages/relatorios')
+      return { ...base, relatorio: data.relatorio || null };
+    if (view === 'pages/cupons')
+      return {
+        ...base,
+        cupons: (data.cupons || []).map((item) =>
+          pick(item, ['id', 'codigo', 'tipo', 'valor', 'descricao', 'validade', 'limiteUsos', 'usoUnicoCliente', 'ativo', 'situacao', 'usos', 'descontoTotal', 'receita']),
+        ),
       };
     if (view === 'pages/erros')
       return {

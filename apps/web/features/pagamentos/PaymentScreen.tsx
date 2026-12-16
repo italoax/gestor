@@ -9,6 +9,7 @@ import {
 import { createPix, usePixPayment } from './usePixPayment.ts';
 import { useRenewalSelection } from './useRenewalSelection.ts';
 import { PayerDetails } from './PayerDetails.tsx';
+import { CouponApplied, CouponField } from './CouponField.tsx';
 import { safeCheckoutUrl } from '../../../../shared/paymentCheckout.ts';
 
 export function PaymentScreen({ data }: { data?: any }) {
@@ -26,6 +27,7 @@ export function PaymentScreen({ data }: { data?: any }) {
         : null,
     ),
     code = useRef(null),
+    coupon = useRef<HTMLDivElement>(null),
     payer = useRef<HTMLDivElement>(null);
   return (
     <>
@@ -103,8 +105,21 @@ export function PaymentScreen({ data }: { data?: any }) {
               </select>
             </label>
             <div className="pay-amount" id="pay-amount">
-              {formatMoney(selection.selected?.valor || 0)}
+              {pix.payment?.cupom ? (
+                <>
+                  <s>{formatMoney(selection.selected?.valor || 0)}</s>{' '}
+                  {formatMoney(pix.payment.cupom.valorFinal)}
+                </>
+              ) : (
+                formatMoney(selection.selected?.valor || 0)
+              )}
             </div>
+            {['idle', 'busy'].includes(pix.phase) && (
+              <div ref={coupon}>
+                <CouponField id="pay-cupom" className="pay-field" disabled={pix.locked} />
+              </div>
+            )}
+            <CouponApplied cupom={pix.payment?.cupom} className="pay-coupon" />
             {data.payerDetailsRequired &&
               ['idle', 'busy'].includes(pix.phase) && (
                 <div ref={payer}>
@@ -133,6 +148,10 @@ export function PaymentScreen({ data }: { data?: any }) {
                           {
                             periodos: Number(selection.periods),
                             selecao: selection.selection || undefined,
+                            cupom:
+                              coupon.current
+                                ?.querySelector<HTMLInputElement>('[name=cupom]')
+                                ?.value.trim() || undefined,
                             payerName:
                               payer.current?.querySelector<HTMLInputElement>(
                                 '[name=payerName]',

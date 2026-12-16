@@ -1,0 +1,427 @@
+/* Relatórios (/relatorios) e Cupons (/cupons) */
+.page-relatorios .sr-only,
+.page-cupons .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.page-relatorios .badge-gray,
+.page-cupons .badge-gray {
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+  color: var(--muted);
+}
+.page-relatorios .is-green,
+.page-cupons .is-green {
+  color: var(--green);
+}
+.page-relatorios .is-red,
+.page-cupons .is-red {
+  color: var(--red);
+}
+
+/* Navegação entre seções */
+.page-relatorios .rel-nav {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin: 0 0 16px;
+  padding: 8px 0;
+  background: var(--bg);
+}
+.page-relatorios .rel-nav a {
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: inherit;
+  font-size: 13px;
+  text-decoration: none;
+}
+.page-relatorios .rel-nav a:hover,
+.page-relatorios .rel-nav a:focus-visible {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Seções */
+.page-relatorios .rel-section {
+  scroll-margin-top: 64px;
+  margin: 0 0 18px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card, 14px);
+  background: var(--surface);
+  min-width: 0;
+}
+.page-relatorios .rel-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.page-relatorios .rel-section-head h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+.page-relatorios .rel-section-head p {
+  margin: 0;
+  font-size: 13px;
+}
+.page-relatorios h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+/* Números em destaque */
+.page-relatorios .rel-stats,
+.page-cupons .rel-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.page-relatorios .rel-top {
+  margin-bottom: 18px;
+}
+.page-relatorios .rel-stat,
+.page-cupons .rel-stat {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  min-width: 0;
+}
+.page-relatorios .rel-stat span,
+.page-cupons .rel-stat span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.page-relatorios .rel-stat strong,
+.page-cupons .rel-stat strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.page-relatorios .rel-stat.is-green strong,
+.page-cupons .rel-stat.is-green strong {
+  color: var(--green);
+}
+.page-relatorios .rel-stat.is-red strong {
+  color: var(--red);
+}
+.page-relatorios .rel-stat.is-blue strong {
+  color: var(--blue, var(--primary));
+}
+.page-relatorios .rel-stat.is-green span,
+.page-relatorios .rel-stat.is-red span,
+.page-relatorios .rel-stat.is-blue span {
+  color: var(--muted);
+}
+
+/* Barras horizontais da previsão */
+.page-relatorios .rel-bars {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.page-relatorios .rel-bars li {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.page-relatorios .rel-bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 14%, transparent);
+  overflow: hidden;
+}
+.page-relatorios .rel-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+.page-relatorios .rel-bar-value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Colunas do lucro mensal */
+.page-relatorios .rel-chart {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  align-items: end;
+  gap: 6px;
+  height: 120px;
+  margin-bottom: 14px;
+}
+.page-relatorios .rel-chart-col {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: end;
+  justify-items: center;
+  height: 100%;
+  min-width: 0;
+}
+.page-relatorios .rel-chart-bar {
+  width: 100%;
+  max-width: 34px;
+  min-height: 2px;
+  border-radius: 6px 6px 0 0;
+  background: var(--green);
+}
+.page-relatorios .rel-chart-col small {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Tabelas */
+.page-relatorios .rel-table-wrap,
+.page-cupons .rel-table-wrap {
+  overflow-x: auto;
+}
+.page-relatorios .rel-table,
+.page-cupons .rel-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.page-relatorios .rel-table th,
+.page-relatorios .rel-table td,
+.page-cupons .rel-table th,
+.page-cupons .rel-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+.page-relatorios .rel-table thead th,
+.page-cupons .rel-table thead th {
+  color: var(--muted);
+  font-weight: 600;
+}
+.page-relatorios .rel-table tfoot th {
+  border-bottom: 0;
+}
+.page-relatorios .rel-table .num,
+.page-cupons .rel-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.page-relatorios .rel-icon-link {
+  display: inline-flex;
+  color: var(--muted);
+}
+.page-relatorios .rel-icon-link:hover,
+.page-relatorios .rel-icon-link:focus-visible {
+  color: var(--primary);
+}
+.page-relatorios .rel-icon-link .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Detalhes, listas e dicas */
+.page-relatorios .rel-details {
+  margin-top: 12px;
+}
+.page-relatorios .rel-details summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.page-relatorios .rel-details[open] summary {
+  margin-bottom: 8px;
+}
+.page-relatorios .rel-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.page-relatorios .rel-chips li {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.page-relatorios .rel-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+.page-relatorios .rel-rules {
+  margin-bottom: 14px;
+}
+.page-relatorios .rel-rules ul {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.page-relatorios .rel-rules .badge {
+  margin-right: 6px;
+}
+.page-relatorios .rel-tip {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  font-size: 13px;
+}
+.page-relatorios .rel-tip .ui-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.page-relatorios .rel-note {
+  margin: 8px 0 14px;
+  font-size: 12px;
+}
+
+/* Formulários em cartão */
+.page-relatorios .rel-card-form,
+.page-cupons .rel-card-form {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+.page-relatorios .rel-card-form p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.page-relatorios .rel-card-form label,
+.page-cupons .rel-card-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.page-relatorios .rel-card-form.is-row {
+  grid-template-columns: minmax(0, 320px) auto;
+  align-items: end;
+  justify-content: start;
+}
+.page-relatorios .rel-card-form .btn,
+.page-cupons .rel-card-form .btn,
+.page-relatorios .rel-rules .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+}
+.page-relatorios .rel-inline-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Cupons */
+.page-cupons .cup-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.page-cupons .cup-heading p {
+  margin: 0;
+  max-width: 640px;
+  font-size: 13px;
+}
+.page-cupons .cup-heading .btn,
+.page-cupons .cup-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.page-cupons .rel-card-form {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  margin-bottom: 16px;
+  border-style: solid;
+  background: var(--surface);
+}
+.page-cupons .cup-form-actions {
+  display: flex;
+  gap: 8px;
+  align-items: end;
+  grid-column: 1 / -1;
+}
+.page-cupons .cup-check {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  grid-column: 1 / -1;
+}
+.page-cupons .cup-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.page-cupons .cup-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.page-cupons .cup-actions form {
+  margin: 0;
+}
+.page-cupons .cup-actions .btn {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.page-cupons .cup-actions .ui-icon {
+  width: 14px;
+  height: 14px;
+}
+.page-cupons .cup-empty {
+  padding: 28px 16px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .page-relatorios .rel-bars li {
+    grid-template-columns: 1fr auto;
+  }
+  .page-relatorios .rel-bar-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .page-relatorios .rel-card-form.is-row {
+    grid-template-columns: 1fr;
+  }
+  .page-relatorios .rel-chart-col small {
+    font-size: 9px;
+  }
+}
