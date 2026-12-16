@@ -691,6 +691,12 @@ export function initPanelShell() {
         }[c];
       });
     }
+    // Só aceita caminhos internos ("/..."): bloqueia javascript:, data: e
+    // links para outros sites ("//host" ou "/\host") vindos de uma notificação.
+    function linkInterno(url) {
+      var s = String(url == null ? '' : url).trim();
+      return /^\/(?![/\\])/.test(s) ? s : '#';
+    }
     function pintarBadge(n) {
       state.naoLidas = n;
       if (toggle) toggle.classList.toggle('has-unread', n > 0);
@@ -723,7 +729,7 @@ export function initPanelShell() {
       }
       list.innerHTML = state.items
         .map(function (n) {
-          var url = n.url || '#';
+          var url = linkInterno(n.url);
           return (
             '<li class="notif-item ' +
             (n.lida ? '' : 'is-unread') +
