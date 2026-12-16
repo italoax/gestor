@@ -25,6 +25,7 @@ import { isApkDownloadPath } from '../../../../../shared/apkDownloads.ts';
 import { env } from '../config/env.ts';
 import { acceptWhatsappDeliveryEvents } from '../../modules/whatsapp/messageDeliveryStatus.ts';
 import { createAutoReply } from '../../modules/whatsapp/autoReply.ts';
+import { installAutoReplyRoutes } from '../../modules/whatsapp/autoReplyRoutes.ts';
 import { timingSafeEqual } from 'node:crypto';
 
 function sameSecret(received: string, expected: string) {
@@ -101,6 +102,7 @@ export function installNativeRouteMiddleware(app) {
   // Cada rota exige login por conta própria (estão antes do bloqueio geral).
   installCouponRoutes(app);
   installReportRoutes(app);
+  installAutoReplyRoutes(app);
   const sessionAction = createAccountSessionActions({
     execute,
     audit: recordSecurityEvent,

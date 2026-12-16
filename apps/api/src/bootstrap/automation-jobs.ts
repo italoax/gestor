@@ -10,6 +10,7 @@ import { createLogger } from '../core/lib/logger.ts';
 import { createDefaultSchedulerHeartbeat } from '../modules/monitoring/schedulerHealthDefaults.ts';
 import { defaultDeliveryTracker } from '../modules/monitoring/deliveryMonitoringDefaults.ts';
 import { createAutomationHistoryRetention } from '../modules/automation/automationHistoryRetention.ts';
+import { createDataRetention } from '../modules/monitoring/dataRetention.ts';
 import {
   startCobrancasScheduler,
   stopCobrancasScheduler,
@@ -37,6 +38,12 @@ export function createAutomationJobs() {
     onError: (error) =>
       historyLogger.error('Erro no bônus de indicação.', error),
   });
+  // Limpeza diária de registros temporários (alertas, notificações lidas…).
+  const dataRetention = createDataRetention({
+    onError: (error) => historyLogger.error('Erro na limpeza de registros antigos.', error),
+    onCleanup: (nome, apagados) =>
+      historyLogger.info(`Removidos ${nome}.`, { registros: apagados }),
+  });
   const historyRetention = createAutomationHistoryRetention({
     enabled: () => automationsEnabled(env),
     today: appTodayIso,
@@ -63,6 +70,7 @@ export function createAutomationJobs() {
         () => historyRetention.start(),
         () => paymentReconciliation.start(),
         () => referralRewards.start(),
+        () => dataRetention.start(),
       );
     },
     async stop() {
@@ -72,6 +80,7 @@ export function createAutomationJobs() {
         historyRetention.stop(),
         paymentReconciliation.stop(),
         referralRewards.stop(),
+        dataRetention.stop(),
       ]);
     },
   };

@@ -30,6 +30,7 @@ const pages = new Set([
   '/transacoes',
   '/relatorios',
   '/cupons',
+  '/respostas-automaticas',
   '/whatsapp',
   '/integracao-pagamento',
   '/minha-conta',

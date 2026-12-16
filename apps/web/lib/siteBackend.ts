@@ -70,6 +70,7 @@ export const loadSitePage = cache(async () => {
       'pages/erros',
       'pages/relatorios',
       'pages/cupons',
+      'pages/respostas-automaticas',
     ].includes(data.view)
   )
     return { ...data, path: pageUrl.pathname };

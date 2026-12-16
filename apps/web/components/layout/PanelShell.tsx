@@ -28,11 +28,12 @@ const menu = [
   ['Status', '/status', 'image'],
   ['Mensagens', '/mensagens', 'message'],
   ['Automação', '/automacao', 'bolt'],
+  ['Respostas automáticas', '/respostas-automaticas', 'whatsapp'],
 ];
 const menuGroups = [
   { label: 'Operação', paths: ['/dashboard', '/clientes', '/clientes-em-teste', '/transacoes', '/relatorios', '/cupons'] },
   { label: 'Cadastros', paths: ['/planos', '/servidores', '/aplicativos', '/dispositivos'] },
-  { label: 'Comunicação', paths: ['/avisos', '/status', '/mensagens', '/automacao'] },
+  { label: 'Comunicação', paths: ['/avisos', '/status', '/mensagens', '/automacao', '/respostas-automaticas'] },
 ];
 
 const PanelDataContext = createContext<((data: any) => void) | null>(null);

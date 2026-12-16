@@ -327,14 +327,28 @@ export function createDashboardWorkflow({
           GROUP BY rotulo ORDER BY total DESC LIMIT 8`,
               { userId, today },
             ),
-            queryRows(
-              `SELECT COALESCE(NULLIF(TRIM(captacao), ''), 'Não informado') AS rotulo,
+            // Indicações: quem mais indicou ("Indicado por" no cadastro). Sem
+            // nenhuma, mostra a captação, como antes.
+            (async () => {
+              const indicadores = await queryRows(
+                `SELECT i.nome AS rotulo, COUNT(*) AS total, 0 AS valor
+             FROM clientes c
+             JOIN clientes i ON i.id = c.indicado_por AND i.user_id = c.user_id
+            WHERE c.user_id = :userId AND c.arquivado = 0
+              AND COALESCE(c.status, 'Ativo') <> 'Teste'${vencCond('c.')}
+            GROUP BY i.id, i.nome ORDER BY total DESC, i.nome ASC LIMIT 8`,
+                { userId, today },
+              );
+              if (indicadores.length) return indicadores;
+              return queryRows(
+                `SELECT COALESCE(NULLIF(TRIM(captacao), ''), 'Não informado') AS rotulo,
                 COUNT(*) AS total, 0 AS valor
            FROM clientes
           WHERE user_id = :userId ${dateWhere} AND captacao IS NOT NULL AND TRIM(captacao) <> ''
           GROUP BY rotulo ORDER BY total DESC LIMIT 8`,
-              { userId, today },
-            ),
+                { userId, today },
+              );
+            })(),
             queryRows(
               `SELECT COALESCE(NULLIF(TRIM(dispositivo), ''), 'Não informado') AS rotulo,
                 COUNT(*) AS total, 0 AS valor

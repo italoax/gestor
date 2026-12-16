@@ -9,7 +9,6 @@ export function createWhatsappWorkflow({
   queryRows,
   appTodayIso,
   ensureCobrancasEnviosTable,
-  ensureAutoReplySchema = async () => {},
   fetch: requestFetch = globalThis.fetch,
 }) {
   const fetch = requestFetch;
@@ -263,9 +262,8 @@ export function createWhatsappWorkflow({
     return `${base}-${Math.random().toString(36).slice(2, 7)}`;
   }
   async function listarDevices(userId) {
-    await ensureAutoReplySchema();
     return queryRows(
-      'SELECT id, nome, sessao, bloqueio_chamadas AS bloqueioChamadas, resposta_automatica AS respostaAutomatica, principal FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC',
+      'SELECT id, nome, sessao, bloqueio_chamadas AS bloqueioChamadas, principal FROM whatsapp_devices WHERE user_id = :userId ORDER BY principal DESC, id ASC',
       { userId },
     );
   }
@@ -284,9 +282,8 @@ export function createWhatsappWorkflow({
     );
   }
   async function carregarDevice(userId, id) {
-    await ensureAutoReplySchema();
     return queryOne(
-      'SELECT id, nome, sessao, bloqueio_chamadas AS bloqueioChamadas, resposta_automatica AS respostaAutomatica, principal FROM whatsapp_devices WHERE id = :id AND user_id = :userId LIMIT 1',
+      'SELECT id, nome, sessao, bloqueio_chamadas AS bloqueioChamadas, principal FROM whatsapp_devices WHERE id = :id AND user_id = :userId LIMIT 1',
       { id, userId },
     );
   }
@@ -366,24 +363,6 @@ export function createWhatsappWorkflow({
               { id, userId },
             );
             input.flash('success', 'Dispositivo removido.');
-          } else if (action === 'toggle_resposta') {
-            const device = await carregarDevice(userId, id);
-            if (!device) {
-              input.flash('error', 'Dispositivo não encontrado.');
-              return reply.redirect('/whatsapp');
-            }
-            // Estado desejado, não inversão: repetir o POST não muda o resultado.
-            const enabled = input.body.resposta_automatica === '1';
-            await execute(
-              'UPDATE whatsapp_devices SET resposta_automatica = :enabled WHERE id = :id AND user_id = :userId',
-              { enabled: enabled ? 1 : 0, id, userId },
-            );
-            input.flash(
-              'success',
-              enabled
-                ? 'Resposta automática ligada: clientes que mandarem "pix" ou "vencimento" recebem a resposta na hora.'
-                : 'Resposta automática desligada.',
-            );
           } else if (action === 'toggle_bloqueio') {
             try {
               const device = await carregarDevice(userId, id);

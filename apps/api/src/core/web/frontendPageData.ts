@@ -204,6 +204,7 @@ export function nativePageData(
       'pages/erros',
       'pages/relatorios',
       'pages/cupons',
+      'pages/respostas-automaticas',
     ].includes(view)
   ) {
     const base = {
@@ -230,6 +231,8 @@ export function nativePageData(
           pick(item, ['id', 'codigo', 'tipo', 'valor', 'descricao', 'validade', 'limiteUsos', 'usoUnicoCliente', 'ativo', 'situacao', 'usos', 'descontoTotal', 'receita']),
         ),
       };
+    if (view === 'pages/respostas-automaticas')
+      return { ...base, respostas: data.respostas || null };
     if (view === 'pages/erros')
       return {
         ...base,
@@ -286,7 +289,7 @@ export function nativePageData(
         ...base,
         stats: pick(data.stats, ['total', 'mensagensHoje', 'entrega']),
         devices: (data.devices || []).map((item) => ({
-          ...pick(item, ['id', 'nome', 'principal', 'bloqueioChamadas', 'respostaAutomatica']),
+          ...pick(item, ['id', 'nome', 'principal', 'bloqueioChamadas']),
           initialState: item.initialState
             ? pick(item.initialState, [
                 'status',
