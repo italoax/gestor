@@ -13,19 +13,29 @@ export function TermsAcceptance() {
       data-privacy-version={legalDocuments.privacyVersion}
       hidden
     >
-      <div className="terms-acceptance-heading">
+      <span className="terms-acceptance-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+          <path
+            d="M12 3 5 6v5.5c0 4.3 2.9 8.2 7 9.5 4.1-1.3 7-5.2 7-9.5V6l-7-3Z"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <path
+            d="m9 12 2.2 2.2L15.5 10"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </span>
+      <div className="terms-acceptance-body">
         <h2 id="terms-acceptance-title">Termos e privacidade</h2>
         <p
           id="terms-acceptance-description"
-          className="terms-acceptance-description"
+          className="terms-acceptance-choice"
         >
-          Consulte nossos documentos antes de decidir. Você pode navegar e entrar
-          em contato sem aceitar. O aceite do site não conclui a contratação de um
-          plano.
-        </p>
-      </div>
-      <div className="terms-acceptance-consent">
-        <p className="terms-acceptance-choice">
           Ao clicar em Aceitar, você concorda com os{' '}
           <a href="/termos-de-uso" target="_blank" rel="noopener noreferrer">
             Termos de Uso do site
@@ -38,27 +48,24 @@ export function TermsAcceptance() {
           >
             Política de Privacidade
           </a>
-          .
+          . Você pode navegar e falar conosco sem aceitar, e o aceite não
+          contrata nenhum plano.
         </p>
         <p id="accept-terms-withdrawal" className="terms-acceptance-withdrawal">
-          <strong>Direito de arrependimento: 7 dias corridos</strong> nas
-          contratações à distância, conforme o art. 49 do CDC.{' '}
+          <strong>7 dias para desistir</strong> de contratações à distância
+          (art. 49 do CDC).{' '}
           <a
             href="/termos-de-uso#arrependimento"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Veja como solicitar cancelamento e reembolso
+            Como cancelar e pedir reembolso
           </a>
-          .
         </p>
         <p id="accept-terms-note" className="terms-acceptance-note">
-          Ao aceitar, registramos a data, a hora e a versão dos documentos. Essa
-          escolha não autoriza mensagens publicitárias.
-        </p>
-        <p className="terms-acceptance-note">
-          Dúvidas, cancelamento e privacidade:{' '}
-          <a href={`mailto:${supportEmail}`}>{supportEmail}</a>.
+          Ao aceitar, registramos a data, a hora e a versão dos documentos. Isso
+          não autoriza mensagens publicitárias. Dúvidas:{' '}
+          <a href={`mailto:${supportEmail}`}>{supportEmail}</a>
         </p>
         <p
           id="accept-terms-status"
