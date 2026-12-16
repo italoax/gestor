@@ -138,3 +138,69 @@
   height: 28px;
   color: var(--green);
 }
+
+/* Pix em texto (/admin/pix-texto): reaproveita a lista de erros. */
+.page-pix-texto .erros-heading p {
+  flex: 1 1 420px;
+}
+.page-pix-texto .erros-heading > .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.page-pix-texto .pix-texto-actions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  margin-left: auto;
+}
+.page-pix-texto .pix-texto-actions form {
+  margin: 0;
+}
+.page-pix-texto .pix-texto-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.page-pix-texto .pix-texto-actions .ui-icon {
+  width: 14px;
+  height: 14px;
+}
+.page-pix-texto .pix-texto-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.page-pix-texto .pix-texto-form.is-inline {
+  margin: 12px 0 0;
+  background: var(--surface-2, var(--surface));
+}
+.page-pix-texto .pix-texto-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.page-pix-texto .pix-texto-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.page-pix-texto .pix-texto-form-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (max-width: 640px) {
+  .page-pix-texto .erro-head {
+    flex-wrap: wrap;
+  }
+}

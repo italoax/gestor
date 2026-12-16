@@ -213,9 +213,12 @@ export function nativePageData(
       return {
         ...base,
         entries: (data.entries || []).map((item) =>
-          pick(item, ['jid', 'sessao', 'userId', 'conta', 'aparelho', 'telefone', 'clienteId', 'cliente', 'arquivado']),
+          pick(item, ['jid', 'sessao', 'userId', 'conta', 'aparelho', 'telefone', 'numero', 'clienteId', 'cliente', 'arquivado']),
         ),
         failures: (data.failures || []).map((item) => String(item)),
+        aparelhos: (data.aparelhos || []).map((item) =>
+          pick(item, ['sessao', 'conta', 'aparelho']),
+        ),
       };
     if (view === 'pages/erros')
       return {

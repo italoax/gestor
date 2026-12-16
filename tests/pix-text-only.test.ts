@@ -53,3 +53,11 @@ test('formata o telefone para leitura', () => {
   assert.equal(displayPhone('5531999998888'), '(31) 99999-8888');
   assert.equal(displayPhone('14155550100'), '+14155550100');
 });
+
+test('telefone digitado vira dígitos com DDI ou é recusado', async () => {
+  const { normalizeTypedPhone } = await import('../apps/api/src/modules/whatsapp/pixTextOnly.ts');
+  assert.equal(normalizeTypedPhone('(31) 99999-8888'), '5531999998888');
+  assert.equal(normalizeTypedPhone('+55 31 9999-8888'), '553199998888');
+  assert.equal(normalizeTypedPhone('123'), '');
+  assert.equal(normalizeTypedPhone(''), '');
+});

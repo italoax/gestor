@@ -716,6 +716,14 @@ export async function listarPixTexto(sessao): Promise<string[]> {
   const numbers = (result.response as Record<string, any> | null)?.numbers;
   return Array.isArray(numbers) ? numbers.map(String) : [];
 }
+export async function adicionarPixTexto(sessao, numero: string) {
+  const url = sessionUrl('/session/pix-text/{session}/add', sessao);
+  if (!url) return { ok: false, error: 'WHATSAPP_API_URL ausente.' };
+  const result = await jsonRequest(url, { number: numero }, 'POST', sessionHeaders(undefined), 10000);
+  if (result.status === 404)
+    return { ...result, error: 'a API do WhatsApp publicada ainda não tem esta função. Publique a versão nova do sendwpp' };
+  return result;
+}
 export async function removerPixTexto(sessao, jid: string) {
   const url = sessionUrl('/session/pix-text/{session}/remove', sessao);
   if (!url) return { ok: false, error: 'WHATSAPP_API_URL ausente.' };
