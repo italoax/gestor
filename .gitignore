@@ -44,3 +44,5 @@ sessions/
 
 # Documentação Markdown permanece somente no computador
 *.[mM][dD]
+# Exceção: o README do projeto (visão geral, funções e auditoria) vai para o git
+!/README.md
