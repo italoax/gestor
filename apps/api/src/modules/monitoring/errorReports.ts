@@ -5,6 +5,7 @@ import { execute, queryRows } from '../../core/db/mysql.ts';
 import { env } from '../../core/config/env.ts';
 import { sendPage } from '../../core/web/pageResponse.ts';
 import {
+  isBotUserAgent,
   isSameOriginReport,
   normalizeErrorReport,
   type ErrorReportInput,
@@ -115,7 +116,8 @@ export function installErrorReportRoutes(app, rateLimit) {
       env.appUrl,
     );
     const body = req.body && typeof req.body === 'object' ? req.body : {};
-    if (!sameOrigin) return;
+    // Robôs não contam: o erro deles não aparece para clientes nem revendedores.
+    if (!sameOrigin || isBotUserAgent(req.get('user-agent'))) return;
     void recordErrorReport({
       source: 'navegador',
       message: body.message,

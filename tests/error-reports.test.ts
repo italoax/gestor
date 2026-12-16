@@ -107,3 +107,20 @@ test('falha ao registrar não derruba quem relatou', async () => {
   }
   assert.deepEqual(linhas, ['{"event":"error_report.failed","name":"Error","code":"ECONNREFUSED"}']);
 });
+
+test('robôs de busca e ferramentas automáticas são reconhecidos', async () => {
+  const { isBotUserAgent } = await import('../apps/api/src/modules/monitoring/errorReportFormat.ts');
+  for (const ua of [
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0; 360Spider',
+    'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+    'Mozilla/5.0 (compatible; bingbot/2.0)',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 HeadlessChrome/120.0 Safari/537.36',
+    'curl/8.4.0',
+  ]) assert.equal(isBotUserAgent(ua), true, ua);
+  for (const ua of [
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',
+    'Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36',
+    undefined,
+  ]) assert.equal(isBotUserAgent(ua), false, String(ua));
+});

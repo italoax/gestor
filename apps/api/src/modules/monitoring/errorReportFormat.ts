@@ -98,6 +98,15 @@ export function normalizeErrorReport(input: ErrorReportInput): ErrorReport | nul
   };
 }
 
+// Robôs de busca e ferramentas automáticas (360Spider, Googlebot, Chrome sem
+// tela...) quebram de jeitos que gente de verdade não vê: não entram na lista.
+const botAgents =
+  /bot\b|bot\/|spider|crawl|slurp|headless|lighthouse|facebookexternalhit|python-requests|curl\/|wget/i;
+
+export function isBotUserAgent(userAgent: unknown) {
+  return typeof userAgent === 'string' && botAgents.test(userAgent);
+}
+
 // O relato do navegador só é aceito quando vem de uma página deste site.
 export function isSameOriginReport(
   headers: { secFetchSite?: string; origin?: string },

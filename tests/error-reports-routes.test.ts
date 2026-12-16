@@ -85,3 +85,15 @@ test('a tela do admin recebe só os campos do contrato', async () => {
   }]);
   assert.deepEqual(data.user, { id: 7, name: 'Admin', isAdmin: true });
 });
+
+test('erro vindo de robô de busca responde igual, mas não grava', async () => {
+  writes.length = 0;
+  const response = await fetch(`${base}/api/erros`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'same-origin', 'User-Agent': 'Mozilla/5.0 Chrome/140.0.0.0 Safari/537.36 Edg/140.0.0.0; 360Spider' },
+    body: JSON.stringify({ message: 'ChunkLoadError: Loading chunk 8974 failed.', path: '/' }),
+  });
+  assert.equal(response.status, 204);
+  await flush();
+  assert.equal(writes.filter(([sql]) => sql.startsWith('INSERT')).length, 0);
+});

@@ -8,8 +8,36 @@ function text(value: unknown, max: number) {
   return String(value ?? '').slice(0, max);
 }
 
+// Depois de um deploy, uma aba aberta ainda pede os arquivos da versão antiga,
+// que não existem mais ("ChunkLoadError"). Recarregar uma vez traz a versão
+// nova. Se falhar de novo logo em seguida, o problema é outro: aí registra.
+const RELOAD_KEY = 'gestor:recarregou-versao';
+const RELOAD_WINDOW_MS = 60_000;
+const staleChunk =
+  /ChunkLoadError|Loading (?:CSS )?chunk [\w-]+ failed|Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i;
+
+export function isStaleChunkError(error: unknown) {
+  const err = error as { name?: unknown; message?: unknown } | null;
+  return staleChunk.test(`${err?.name ?? ''}: ${err?.message ?? String(error ?? '')}`);
+}
+
+export function reloadForNewVersion(error: unknown) {
+  if (typeof window === 'undefined' || !isStaleChunkError(error)) return false;
+  try {
+    const last = Number(sessionStorage.getItem(RELOAD_KEY));
+    if (last && Date.now() - last < RELOAD_WINDOW_MS) return false;
+    sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+  } catch {
+    // Sem sessionStorage não dá para evitar recarregar em loop.
+    return false;
+  }
+  location.reload();
+  return true;
+}
+
 export function reportBrowserError(error: unknown, context = '') {
   if (typeof window === 'undefined') return;
+  if (reloadForNewVersion(error)) return;
   const err = error instanceof Error ? error : null;
   const message = text(
     (context ? `${context}: ` : '') +
