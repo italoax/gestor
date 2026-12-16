@@ -16,6 +16,7 @@ import {
   errorReportRateLimit,
 } from './rateLimits.ts';
 import { installErrorReportRoutes } from '../../modules/monitoring/errorReports.ts';
+import { installPixTextOnlyRoutes } from '../../modules/whatsapp/pixTextOnly.ts';
 import { statusUploadMiddleware } from '../../modules/status/statusUpload.ts';
 import { isApkDownloadPath } from '../../../../../shared/apkDownloads.ts';
 import { env } from '../config/env.ts';
@@ -72,6 +73,7 @@ export function installNativeRouteMiddleware(app) {
     },
   );
   installErrorReportRoutes(app, errorReportRateLimit);
+  installPixTextOnlyRoutes(app);
   const sessionAction = createAccountSessionActions({
     execute,
     audit: recordSecurityEvent,

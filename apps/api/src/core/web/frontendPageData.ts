@@ -192,6 +192,7 @@ export function nativePageData(
       'pages/acessos-clientes',
       'pages/em-breve',
       'pages/erros',
+      'pages/pix-texto',
     ].includes(view)
   ) {
     const base = {
@@ -207,6 +208,14 @@ export function nativePageData(
       return {
         ...base,
         apkFiles: (data.apkFiles || []).map((item) => pick(item, ['id', 'name', 'version', 'fileName', 'size', 'createdAt', 'downloadPath'])),
+      };
+    if (view === 'pages/pix-texto')
+      return {
+        ...base,
+        entries: (data.entries || []).map((item) =>
+          pick(item, ['jid', 'sessao', 'userId', 'conta', 'aparelho', 'telefone', 'clienteId', 'cliente', 'arquivado']),
+        ),
+        failures: (data.failures || []).map((item) => String(item)),
       };
     if (view === 'pages/erros')
       return {
@@ -370,6 +379,7 @@ export function nativePageData(
             'mediaTipo',
             'mediaPath',
             'usadaEm',
+            'regras',
             'diasVencimento',
           ]),
         ),
@@ -379,7 +389,6 @@ export function nativePageData(
             .map((nome) => String(nome)),
           plano: String(data.exemplo?.plano || ''),
         },
-            'regras',
       };
     if (view === 'pages/transacoes')
       return {

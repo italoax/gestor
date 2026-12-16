@@ -32,6 +32,7 @@ const pages = new Set([
   '/minha-conta',
   // Só para administradores: a trava de /admin fica no backend.
   '/admin/erros',
+  '/admin/pix-texto',
   '/area-cliente',
   '/area-cliente/login',
 ]);
