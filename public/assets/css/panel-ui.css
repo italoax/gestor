@@ -6561,6 +6561,11 @@ html[data-theme='light'] .transaction-details {
 .page-app .ui-toolbar:has(> .cli-archived-link) {
   grid-template-columns: minmax(0, 1fr) auto auto;
 }
+/* A contagem da busca aparece embaixo do campo: os botões ficam no topo, com a
+   altura do campo, em vez de esticar até o fim do texto. */
+.page-app .ui-toolbar:has(> .cliente-search) {
+  align-items: start;
+}
 .page-app .ui-toolbar > .cli-archived-link {
   display: inline-flex;
   align-items: center;
