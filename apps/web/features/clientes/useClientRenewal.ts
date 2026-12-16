@@ -26,6 +26,8 @@ const emptySingle = {
   forma_pagamento: 'PIX',
   observacao_pagamento: '',
   summary: '',
+  detalhes: null,
+  vencimentoAtual: '',
   base: '',
   basePrice: 0,
 };
@@ -156,6 +158,7 @@ export function useClientRenewal({ planos, servidores, mensagens, csrfToken }) {
       plano: data.plano || '',
       servidor: data.servidor || '',
       base: renewalBase(data.vencimento),
+      vencimentoAtual: normalizeDateInput(data.vencimento) || '',
       basePrice: Number(data.valor) || 0,
       telas: data.telas || '1',
       hora_vencimento: (data.hora || '23:59').slice(0, 5),

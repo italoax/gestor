@@ -286,7 +286,7 @@ export function nativePageData(
         ...base,
         stats: pick(data.stats, ['total', 'mensagensHoje', 'entrega']),
         devices: (data.devices || []).map((item) => ({
-          ...pick(item, ['id', 'nome', 'principal', 'bloqueioChamadas']),
+          ...pick(item, ['id', 'nome', 'principal', 'bloqueioChamadas', 'respostaAutomatica']),
           initialState: item.initialState
             ? pick(item.initialState, [
                 'status',

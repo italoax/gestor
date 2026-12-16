@@ -80,6 +80,25 @@ function CallBlock({ device, token }: { device?: any; token?: string }) {
     </form>
   );
 }
+function AutoReplyToggle({ device, token }: { device?: any; token?: string }) {
+  const submit = useNativeSubmit();
+  return (
+    <form method="post" action="/whatsapp" className="wa-bloq-form" onSubmit={submit}>
+      <CsrfInput token={token} />
+      <input type="hidden" name="action" value="toggle_resposta" />
+      <input type="hidden" name="id" value={device.id} />
+      <input
+        type="checkbox"
+        className="switch"
+        name="resposta_automatica"
+        value="1"
+        defaultChecked={Boolean(Number(device.respostaAutomatica))}
+        onChange={(event) => event.currentTarget.form.requestSubmit()}
+        aria-label="Resposta automática"
+      />
+    </form>
+  );
+}
 function WhatsAppDevice({
   device,
   token,
@@ -402,6 +421,17 @@ function WhatsAppDevice({
             <small>Recusa automaticamente as chamadas recebidas.</small>
           </span>
           <CallBlock device={device} token={token} />
+        </div>
+        <div className="wa-device-foot">
+          <span className="wa-foot-copy">
+            <strong>Resposta automática</strong>
+            <small>
+              Cliente que mandar "pix" ou "renovar" recebe a cobrança na hora;
+              quem perguntar o "vencimento" recebe a data. Só responde números
+              cadastrados em Clientes.
+            </small>
+          </span>
+          <AutoReplyToggle device={device} token={token} />
         </div>
       </div>
       {open && (

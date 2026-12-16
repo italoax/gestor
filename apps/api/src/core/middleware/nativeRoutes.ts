@@ -24,6 +24,7 @@ import { statusUploadMiddleware } from '../../modules/status/statusUpload.ts';
 import { isApkDownloadPath } from '../../../../../shared/apkDownloads.ts';
 import { env } from '../config/env.ts';
 import { acceptWhatsappDeliveryEvents } from '../../modules/whatsapp/messageDeliveryStatus.ts';
+import { createAutoReply } from '../../modules/whatsapp/autoReply.ts';
 import { timingSafeEqual } from 'node:crypto';
 
 function sameSecret(received: string, expected: string) {
@@ -36,14 +37,34 @@ function sameSecret(received: string, expected: string) {
 export function installNativeRouteMiddleware(app) {
   // Contrato: POST JSON { session, key: { id, fromMe: true }, update: { status: 3 } }
   // com Authorization: Bearer <WHATSAPP_API_TOKEN>. Também aceita arrays em data/events.
-  app.post('/webhook/whatsapp/delivery', async (req, res, next) => {
+  const apiDoWhatsapp = (req, res) => {
     const expected = env.whatsapp.sessionApiToken.trim();
     const authorization = String(req.get('authorization') || '');
     const bearer = authorization.match(/^Bearer\s+(.+)$/i)?.[1] || '';
     const received = bearer || String(req.get('token') || '');
-    if (!expected) return res.status(503).json({ ok: false });
-    if (!sameSecret(received, expected))
-      return res.status(401).json({ ok: false });
+    if (!expected) {
+      res.status(503).json({ ok: false });
+      return false;
+    }
+    if (!sameSecret(received, expected)) {
+      res.status(401).json({ ok: false });
+      return false;
+    }
+    return true;
+  };
+  // Mensagens de texto recebidas pelo sendwpp: { session, events: [{ id, phone, text }] }.
+  const autoReply = createAutoReply();
+  app.post('/webhook/whatsapp/incoming', async (req, res, next) => {
+    if (!apiDoWhatsapp(req, res)) return;
+    try {
+      const { processed } = await autoReply(req.body || {});
+      res.json({ ok: true, processed });
+    } catch (error) {
+      next(error);
+    }
+  });
+  app.post('/webhook/whatsapp/delivery', async (req, res, next) => {
+    if (!apiDoWhatsapp(req, res)) return;
     try {
       const processed = await acceptWhatsappDeliveryEvents(req.body || {});
       res.json({ ok: true, processed });

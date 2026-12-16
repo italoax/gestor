@@ -89,5 +89,11 @@ export function calculateRenewal(single, plans, servers) {
     valor: (Number(single.basePrice) * count).toFixed(2),
     custo_pagamento: (credits * (Number(server?.valorCred) || 0)).toFixed(2),
     summary: `Renova por ${duration} ${unit}. Consumo: ${credits.toLocaleString('pt-BR')} créditos do servidor.`,
+    detalhes: {
+      plano: String(plan?.nome || single.plano || ''),
+      duracao: `${duration} ${unit}`,
+      meses: periodInMonths(plan?.tipo) ? duration : 0,
+      creditos: credits,
+    },
   };
 }

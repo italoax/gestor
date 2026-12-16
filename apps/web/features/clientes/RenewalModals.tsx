@@ -2,7 +2,81 @@ import { CsrfInput, Icon } from '../../components/ui/primitives.tsx';
 import { PanelNotice } from '../../components/ui/PanelNotice.tsx';
 import { DateInput } from '../../components/ui/DateInput.tsx';
 import { opcoesRenovacao } from '../../../../shared/clients/renewal.ts';
-import { formatMoney } from '../../../../shared/format.ts';
+import {
+  formatDateBr,
+  formatMoney,
+  normalizeDateInput,
+} from '../../../../shared/format.ts';
+import { appTodayIso } from '../../../../shared/dates.ts';
+
+const diasEntre = (de: string, ate: string) =>
+  Math.round((Date.parse(`${ate}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / 86_400_000);
+const plural = (n: number, um: string, varios: string) =>
+  `${n.toLocaleString('pt-BR')} ${Math.abs(n) === 1 ? um : varios}`;
+
+// Resumo da renovação: o que o cliente compra, de quando até quando e quanto sobra.
+function RenewalDetails({ single }) {
+  const detalhes = single.detalhes;
+  if (!detalhes) return null;
+  const hoje = appTodayIso();
+  const atual = single.vencimentoAtual;
+  const novo = normalizeDateInput(single.vencimento);
+  const valor = Number(single.valor) || 0;
+  const custo = Number(single.custo_pagamento) || 0;
+  const lucro = valor - custo;
+  const situacao = !atual
+    ? ''
+    : atual < hoje
+      ? `vencido há ${plural(diasEntre(atual, hoje), 'dia', 'dias')}`
+      : atual === hoje
+        ? 'vence hoje'
+        : `vence em ${plural(diasEntre(hoje, atual), 'dia', 'dias')}`;
+  const contaDeHoje = !atual || atual <= hoje;
+  const ganho = novo ? diasEntre(single.base || hoje, novo) : 0;
+  return (
+    <div className="renewal-details full" data-renovacao-periodo="">
+      <div className="renewal-timeline">
+        <div>
+          <span>Vencimento atual</span>
+          <strong className={atual && atual < hoje ? 'is-late' : undefined}>
+            {atual ? formatDateBr(atual) : '—'}
+          </strong>
+          {situacao && <small>{situacao}</small>}
+        </div>
+        <div className="renewal-timeline-step" aria-hidden="true">
+          <span>+{detalhes.duracao}</span>
+        </div>
+        <div>
+          <span>Novo vencimento</span>
+          <strong className="is-new">{novo ? formatDateBr(novo) : '—'}</strong>
+          {ganho > 0 && <small>+{plural(ganho, 'dia', 'dias')} de acesso</small>}
+        </div>
+      </div>
+      <dl className="renewal-stats">
+        <div>
+          <dt>Valor</dt>
+          <dd>{formatMoney(valor)}</dd>
+          {detalhes.meses > 1 && <small>{formatMoney(valor / detalhes.meses)}/mês</small>}
+        </div>
+        <div>
+          <dt>Créditos</dt>
+          <dd>{detalhes.creditos.toLocaleString('pt-BR')}</dd>
+          <small>custo {formatMoney(custo)}</small>
+        </div>
+        <div>
+          <dt>Lucro</dt>
+          <dd className={lucro < 0 ? 'is-late' : 'is-new'}>{formatMoney(lucro)}</dd>
+          {valor > 0 && <small>{Math.round((lucro / valor) * 100)}% do valor</small>}
+        </div>
+      </dl>
+      <p>
+        {contaDeHoje
+          ? `Já venceu: o período de ${detalhes.duracao} conta a partir de hoje.`
+          : `O período de ${detalhes.duracao} conta a partir do vencimento atual, sem perder os dias que restam.`}
+      </p>
+    </div>
+  );
+}
 
 function Field({
   formId,
@@ -448,9 +522,7 @@ export function RenewalModals({
                 value={single.creditos_gastos}
                 data-creditos-input=""
               />
-              <p className="renewal-period full" data-renovacao-periodo="">
-                {single.summary}
-              </p>
+              <RenewalDetails single={single} />
               {message('single')}
             </div>
           </fieldset>

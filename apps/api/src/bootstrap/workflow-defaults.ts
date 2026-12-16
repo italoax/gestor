@@ -75,6 +75,7 @@ import { createAutomationPreview } from '../modules/automation/automationPreview
 import { montarMensagem } from '../modules/whatsapp/whatsapp.ts';
 import { getPixConfig } from '../modules/payments/pixConfig.ts';
 import { createWhatsappWorkflow } from '../modules/whatsapp/whatsapp.workflow.ts';
+import { ensureAutoReplySchema } from '../modules/whatsapp/autoReply.ts';
 import { createStatusWorkflow } from '../modules/status/status.workflow.ts';
 import { createPaymentSettingsWorkflow } from '../modules/payments/payment-settings.workflow.ts';
 import { createPushWorkflow } from '../modules/push/push.workflow.ts';
@@ -146,6 +147,7 @@ export function createDefaultFeatures() {
       queryRows,
       appTodayIso,
       ensureCobrancasEnviosTable,
+      ensureAutoReplySchema: () => ensureAutoReplySchema(),
     }),
     status: createStatusWorkflow({
       env,

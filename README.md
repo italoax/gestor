@@ -199,6 +199,7 @@ Todas as telas acima têm um `GET` que devolve os dados. Abaixo, as ações e AP
 |---|---|
 | `GET/POST /whatsapp`, `GET /whatsapp/status`, `POST /whatsapp/device/:id/:op` | Aparelhos e conexão. |
 | `POST /webhook/whatsapp/delivery` | Avisos de entrega vindos do `sendwpp` (token obrigatório). |
+| `POST /webhook/whatsapp/incoming` | Mensagens de texto dos clientes vindas do `sendwpp` (token obrigatório), para a resposta automática. |
 | `GET/POST /status`, `GET /status/historico`, `GET /status/:id/imagem` | Status (stories). |
 | `GET /notificacoes`, `POST /notificacoes/...` | Notificações do sino. |
 | `GET /push/public-key`, `POST /push/subscribe`, `/push/unsubscribe` | Push no navegador. |
@@ -416,4 +417,5 @@ Em `apps/api/src/core/`.
 - **Todos** os envios de Pix (manual pelo cliente, "Disparar agora", automações, confirmação de renovação) passam por `enviarMensagemModelo` → `/api/messages/send/pix`. O formato do botão é definido no `sendwpp` (`PIX_BUTTON_FORMAT`) e vale para todos.
 - Respostas `429`/`503` (nada saiu) podem ser repetidas. `202`/`500` (pode ter saído) viram "envio sem confirmação" e **não são repetidas**.
 - Os avisos ✓✓/lido chegam em `POST /webhook/whatsapp/delivery` e aparecem no histórico do cliente.
+- **Resposta automática** (liga em WhatsApp, nasce desligada): o `sendwpp` repassa as mensagens de texto para `POST /webhook/whatsapp/incoming`; `autoReply.ts` reconhece pedidos curtos ("pix", "renovar", "vencimento"), acha o cliente pelo telefone e responde com a cobrança Pix (ou o link, sem chave Pix) ou a data de vencimento. Cada mensagem é respondida uma vez e o mesmo pedido do cliente não se repete por 10 minutos.
 - Ordem de deploy quando as duas partes mudam: **primeiro o `sendwpp`, depois o gestor**.
