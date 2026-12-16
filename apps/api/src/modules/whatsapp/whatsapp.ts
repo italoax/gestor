@@ -150,6 +150,19 @@ export function confirmarResultadoEnvio(
     error: UNCONFIRMED_MESSAGE,
   };
 }
+// A API do WhatsApp só devolve estes códigos antes de entregar a mensagem ao
+// WhatsApp, então repetir não duplica o envio. 429, 502 e 503 também podem vir
+// do proxy da hospedagem; só valem quando o corpo é a resposta JSON da API.
+function envioRecusadoAntesDeSair(
+  status: number,
+  json: Record<string, any>,
+  error: string,
+) {
+  if ([400, 401, 403, 404, 409, 413, 422].includes(status)) return true;
+  if ([429, 502, 503].includes(status)) return json.ok === false;
+  // Versões anteriores da API respondiam 500 para sessão desconectada.
+  return status === 500 && error.startsWith('WhatsApp não conectado.');
+}
 async function jsonRequest(
   url,
   payload,
@@ -189,10 +202,7 @@ async function jsonRequest(
         status: response.status,
         response: data,
         error,
-        retrySafe:
-          [400, 401, 403, 404, 422].includes(response.status) ||
-          (response.status === 500 &&
-            error.startsWith('WhatsApp não conectado.')),
+        retrySafe: envioRecusadoAntesDeSair(response.status, json, error),
       });
     }
     const json = typeof data === 'object' && data !== null ? data : null;
@@ -645,9 +655,10 @@ export async function enviarMensagemModelo(
 // A mensagem seguinte costuma passar — então retry vale a pena.
 function erroDeConexaoTransiente(result: WhatsappResult) {
   // Só repetir quando sabemos que a API ainda não aceitou a mensagem.
+  // 503: sessão reconectando ou API reiniciando; 429: fila de envio cheia.
   return (
     result.retrySafe === true &&
-    (result.status === 500 ||
+    ([429, 500, 503].includes(result.status ?? 0) ||
       (result.status === undefined &&
         result.error === 'Não foi possível conectar à API do WhatsApp.'))
   );
