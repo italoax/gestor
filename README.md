@@ -35,7 +35,7 @@ Este documento descreve a arquitetura, a configuração, todas as rotas e os mó
 | **WhatsApp** | Aparelhos por conta, QR Code ou código, envio de mensagens, mídia, áudio, Status (stories), recusa de ligações, acompanhamento de entrega (✓/✓✓/lido). |
 | **Área do cliente** | O cliente final entra com usuário e senha IPTV, vê o vencimento e renova pelo Pix. |
 | **Conta** | Dados, Pix, senha, 2FA (TOTP), sessões ativas, backup dos próprios dados. |
-| **Sistema (admin)** | Erros do sistema e Pix em texto. |
+| **Sistema (admin)** | Erros do sistema. |
 | **Avisos** | Notificações no painel e push no navegador (PWA). Biblioteca de APKs para download. |
 
 ---
@@ -89,6 +89,7 @@ npm start            # produção (verifica o build antes: prestart)
 | `SESSION_SECRET` | Assina os cookies de sessão. **Em produção, precisa de 32+ caracteres** e não pode ser o padrão de dev, senão o servidor não sobe. |
 | `APP_URL` | Endereço público (links de pagamento, mídia, sitemap). |
 | `WHATSAPP_API_URL`, `WHATSAPP_API_TOKEN` | API de WhatsApp (`sendwpp`). |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | E-mail da recuperação de senha. Sem `SMTP_HOST` e `SMTP_FROM`, nenhum e-mail é enviado. Porta 465 usa TLS; 587 usa STARTTLS. |
 | `TOTP_ENCRYPTION_KEY_FILE` | Arquivo com a chave que criptografa os segredos do 2FA. |
 
 ### Segurança e rede
@@ -133,7 +134,6 @@ npm start            # produção (verifica o build antes: prestart)
 | | Minha conta | `/minha-conta` | Dados, Pix, senha, 2FA, sessões, backup. |
 | | Acessos de clientes | `/acessos-clientes` | Quem acessou a área do cliente. |
 | **Sistema** (admin) | Erros do sistema | `/admin/erros` | Erros do servidor e das telas, agrupados, últimos 30 dias. |
-| | Pix em texto | `/admin/pix-texto` | Clientes que recebem o Pix sem o botão de copiar. Adicionar, editar e apagar. |
 | Público | Início, Sobre, Contato, Aparelhos, Termos, Privacidade | `/`, `/sobre`… | Site público. |
 | | Área do cliente | `/area-cliente` | Login do cliente final e renovação. |
 | | Pagamento | `/pagar/:token`, `/p/:token`, `/r/:alias` | Página de pagamento Pix do cliente. |
@@ -148,6 +148,7 @@ Todas as telas acima têm um `GET` que devolve os dados. Abaixo, as ações e AP
 | Rota | Descrição |
 |---|---|
 | `GET/POST /login`, `POST /login/segundo-fator`, `POST /login/cancelar` | Login com senha e, se ativo, código 2FA. Limite: 5 tentativas a cada 15 min por IP. |
+| `POST /login/esqueci`, `GET/POST /login/redefinir` | "Esqueceu a senha?": link por e-mail, válido por 30 min e uma única vez (o banco guarda só o hash, em `password_resets`). A resposta não revela se o e-mail existe. A troca encerra as sessões da conta. Limite: 10 a cada 15 min por IP. |
 | `GET/POST /register` | Cadastro de conta. |
 | `POST /logout` | Sair. |
 | `GET/POST /api/session/activity`, `GET/POST /api/session/confirm` | Controle de inatividade e confirmação de identidade. |
@@ -203,7 +204,6 @@ Todas as telas acima têm um `GET` que devolve os dados. Abaixo, as ações e AP
 | Rota | Descrição |
 |---|---|
 | `GET /admin/erros`, `POST /admin/erros/:id/apagar` | Erros do sistema. |
-| `GET /admin/pix-texto`, `POST /admin/pix-texto/{adicionar,editar,remover}` | Lista "Pix em texto". |
 | `GET /admin/security/events` | Últimos 100 eventos de segurança (JSON). |
 
 ### Outras
@@ -320,11 +320,10 @@ Em `apps/api/src/modules/`. Cada módulo costuma ter um `*.controller.ts` (rotas
 ### whatsapp
 | Arquivo | Funções |
 |---|---|
-| `whatsapp.ts` | Cliente da API `sendwpp`: `enviarTexto`, `enviarMidia`, `enviarAudio`, `enviarCobrancaPix`, `enviarMensagemModelo` (modelo + variáveis + Pix + anexo), `enviarMensagemModeloComRetry`, `postarStatus`, `apagarStatus`, `verificarConexaoSessao`, `aguardarSessaoConectada`, `montarMensagem`, `normalizarTelefone`, `confirmarResultadoEnvio`, `listarPixTexto`, `adicionarPixTexto`, `removerPixTexto`. |
+| `whatsapp.ts` | Cliente da API `sendwpp`: `enviarTexto`, `enviarMidia`, `enviarAudio`, `enviarCobrancaPix`, `enviarMensagemModelo` (modelo + variáveis + Pix + anexo), `enviarMensagemModeloComRetry`, `postarStatus`, `apagarStatus`, `verificarConexaoSessao`, `aguardarSessaoConectada`, `montarMensagem`, `normalizarTelefone`, `confirmarResultadoEnvio`. |
 | `whatsapp.workflow.ts` | `createWhatsappWorkflow`: tela de aparelhos. Cada conta ganha uma sessão própria (`u<id>-principal`). |
 | `messageDeliveryStatus.ts` | `registerWhatsappMessageDelivery`, `acceptWhatsappDeliveryEvents`: guarda ✓/✓✓/lido por mensagem (90 dias). |
 | `messageAttachment.ts` | `prepareMessageAttachment`. |
-| `pixTextOnly.ts` | `listPixTextOnlyEntries` (junta a lista da API com clientes e contas), `normalizeTypedPhone`, `displayPhone`, `installPixTextOnlyRoutes`. |
 
 ### Outros
 `health` (`/healthz`), `landing` (site público e aceite de termos), `placeholder` (páginas "em breve").
@@ -352,7 +351,7 @@ Em `apps/api/src/core/`.
 | | `sessions.ts`, `sessionSecurity.ts`, `recentAuthentication.ts` | Cookies separados (painel e cliente), expiração por inatividade e duração máxima, login recente para ações sensíveis. |
 | | `rateLimits.ts` | Limites por rota (tabela na seção 12). |
 | | `errorHandler.ts` | Nunca mostra SQL ou credenciais ao usuário. |
-| | `nativeRoutes.ts` | Webhooks, admin, erros e Pix em texto. |
+| | `nativeRoutes.ts` | Webhooks, admin e erros. |
 | | `frontendPages.ts`, `frontendActions.ts`, `assets.ts`, `invalidarCache.ts` | Ligação com o Next, ações, arquivos públicos e cache do dashboard. |
 | runtime | `automationLeader.ts`, `supervisorLifecycle.ts`, `runtimeStorage.ts` | Uma só cópia roda as automações; ciclo de vida dos processos. |
 | security | `secretVault.ts`, `storedSecrets.ts` | Criptografia AES-256-GCM de segredos com rotação de chaves (`gestor:v2:`). |
@@ -367,7 +366,7 @@ Em `apps/api/src/core/`.
 
 `apps/web/`:
 - `app/`: rotas do Next. As telas do painel ficam em `app/panel/*` e as URLs públicas são reescritas (`/clientes` → `/panel/clientes`).
-- `features/<tela>/`: componentes de cada tela (`clientes`, `automacao`, `mensagens`, `pix-texto`, `erros`, `pagamentos`, `area-cliente`, `dashboard`, `whatsapp`…).
+- `features/<tela>/`: componentes de cada tela (`clientes`, `automacao`, `mensagens`, `erros`, `pagamentos`, `area-cliente`, `dashboard`, `whatsapp`…).
 - `components/`: layout (`PanelShell` com o menu lateral, `NativePanel`) e UI (`PanelSearch`, `NativeDialog`, `PanelNotice`, `Icon`).
 - `lib/siteBackend.ts`: `loadSitePage()` busca os dados da tela no backend, repassando o cookie. Admin sem permissão vê "página não encontrada".
 - `lib/browser/`: scripts do navegador (sino de notificações, telefone com DDI, relato de erros, temas).
@@ -386,7 +385,7 @@ Em `apps/api/src/core/`.
 | `scripts/backup/restore-backup.mts` | Restaurar um backup (`npm run security:restore`). |
 | `scripts/automation/run-scheduled.mts` | Rodar as automações uma vez (`npm run automation:run-once`). |
 
-**Testes** (`npm test`, 97 testes em `tests/`): cobranças automáticas e agendador, trava de líder, mutações de cliente (sem duplicidade), TLS do banco, relatos de erro, webhooks de pagamento, confirmação de pagamento, renovação com duas contas, status da API de WhatsApp, Pix em texto, formatação.
+**Testes** (`npm test`, 97 testes em `tests/`): cobranças automáticas e agendador, trava de líder, mutações de cliente (sem duplicidade), TLS do banco, relatos de erro, webhooks de pagamento, confirmação de pagamento, renovação com duas contas, status da API de WhatsApp, formatação.
 
 **CI** (`.github/workflows/check.yml`): a cada push e pull request, roda `npm ci`, `typecheck` e `test` no Node 22.
 
@@ -395,7 +394,7 @@ Em `apps/api/src/core/`.
 ## 11. Integração com a API de WhatsApp
 
 - O gestor chama o `sendwpp` com `WHATSAPP_API_URL` + `WHATSAPP_API_TOKEN`.
-- **Todos** os envios de Pix (manual pelo cliente, "Disparar agora", automações, confirmação de renovação) passam por `enviarMensagemModelo` → `/api/messages/send/pix`. Por isso a reserva em texto e a lista "Pix em texto" valem para todos.
+- **Todos** os envios de Pix (manual pelo cliente, "Disparar agora", automações, confirmação de renovação) passam por `enviarMensagemModelo` → `/api/messages/send/pix`. O formato do botão é definido no `sendwpp` (`PIX_BUTTON_FORMAT`) e vale para todos.
 - Respostas `429`/`503` (nada saiu) podem ser repetidas. `202`/`500` (pode ter saído) viram "envio sem confirmação" e **não são repetidas**.
 - Os avisos ✓✓/lido chegam em `POST /webhook/whatsapp/delivery` e aparecem no histórico do cliente.
 - Ordem de deploy quando as duas partes mudam: **primeiro o `sendwpp`, depois o gestor**.

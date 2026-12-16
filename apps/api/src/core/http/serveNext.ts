@@ -5,7 +5,11 @@ import { projectRoot } from '../../../../../shared/server/paths.ts';
 import { openPublicServer, type PublicListener } from './publicServer.ts';
 import { proxyBackend } from '../../../../../shared/server/backendTransport.ts';
 import { routeDestination } from '../../../../../shared/pageRoutes.ts';
-import { notFoundDocument } from '../../../../../shared/server/notFoundDocument.ts';
+import {
+  NOT_FOUND_REDIRECT,
+  notFoundDocument,
+  redirectsNotFound,
+} from '../../../../../shared/server/notFoundDocument.ts';
 import { noStoreHeaders } from '../../../../../shared/server/cache.ts';
 import { isApkDownloadPath } from '../../../../../shared/apkDownloads.ts';
 import {
@@ -102,6 +106,11 @@ export async function startNextFrontend({
       request.method || 'GET',
       request.headers.accept || '',
     );
+    if (destination === 'not-found' && redirectsNotFound(request.method)) {
+      response.writeHead(302, { ...noStoreHeaders, Location: NOT_FOUND_REDIRECT });
+      response.end();
+      return;
+    }
     if (destination === 'not-found') {
       response.writeHead(404, {
         ...noStoreHeaders,

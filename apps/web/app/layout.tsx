@@ -43,7 +43,7 @@ export default async function RootLayout({
       ? 'site-effects'
       : isPublicInfoPage(path)
         ? 'site-page'
-        : path === '/login' || path === '/register'
+        : path === '/login' || path === '/login/redefinir' || path === '/register'
           ? 'login-page'
           : path.startsWith('/area-cliente') || /^\/(pagar|p)\//.test(path)
             ? path === '/area-cliente' &&

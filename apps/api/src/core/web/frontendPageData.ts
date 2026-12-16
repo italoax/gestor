@@ -164,7 +164,17 @@ export function nativePageData(
       title: 'Login | Gestor IXTV',
       csrfToken: data.csrfToken,
       error: Array.isArray(data.error) ? data.error : [],
+      success: Array.isArray(data.success) ? data.success : [],
       twoFactorRequired: data.twoFactorRequired === true,
+    };
+  if (view === 'pages/redefinir-senha')
+    return {
+      view,
+      title: 'Criar nova senha | Gestor IXTV',
+      csrfToken: data.csrfToken,
+      error: Array.isArray(data.error) ? data.error : [],
+      valid: data.valid === true,
+      token: data.valid === true ? String(data.token || '') : '',
     };
   const catalog = view.replace(/^pages\//, '');
   if (catalogs[catalog])
@@ -192,7 +202,6 @@ export function nativePageData(
       'pages/acessos-clientes',
       'pages/em-breve',
       'pages/erros',
-      'pages/pix-texto',
     ].includes(view)
   ) {
     const base = {
@@ -208,17 +217,6 @@ export function nativePageData(
       return {
         ...base,
         apkFiles: (data.apkFiles || []).map((item) => pick(item, ['id', 'name', 'version', 'fileName', 'size', 'createdAt', 'downloadPath'])),
-      };
-    if (view === 'pages/pix-texto')
-      return {
-        ...base,
-        entries: (data.entries || []).map((item) =>
-          pick(item, ['jid', 'sessao', 'userId', 'conta', 'aparelho', 'telefone', 'numero', 'clienteId', 'cliente', 'arquivado']),
-        ),
-        failures: (data.failures || []).map((item) => String(item)),
-        aparelhos: (data.aparelhos || []).map((item) =>
-          pick(item, ['sessao', 'conta', 'aparelho']),
-        ),
       };
     if (view === 'pages/erros')
       return {

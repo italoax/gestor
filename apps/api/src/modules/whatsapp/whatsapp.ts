@@ -703,32 +703,6 @@ export async function enviarMensagemModeloComRetry(
 // assume conectado pra não bloquear (o envio em si reporta erro se falhar).
 // Usa env.whatsapp.sessionStatusPath (default "/session/status/{session}") —
 // mesmo endpoint que o topbar polleia.
-// Clientes que recebem o Pix só em texto na API do WhatsApp (o botão de copiar
-// não chegava ao aparelho deles). Usado pela tela de admin "Pix em texto".
-export async function listarPixTexto(sessao): Promise<string[]> {
-  const url = sessionUrl('/session/pix-text/{session}', sessao);
-  if (!url) throw new Error('WHATSAPP_API_URL ausente.');
-  const result = await jsonRequest(url, undefined, 'GET', sessionHeaders(undefined), 10000);
-  // 404: a API publicada ainda é de antes desta função.
-  if (result.status === 404)
-    throw new Error('a API do WhatsApp publicada ainda não tem esta função. Publique a versão nova do sendwpp.');
-  if (!result.ok) throw new Error(result.error || 'A API do WhatsApp não respondeu.');
-  const numbers = (result.response as Record<string, any> | null)?.numbers;
-  return Array.isArray(numbers) ? numbers.map(String) : [];
-}
-export async function adicionarPixTexto(sessao, numero: string) {
-  const url = sessionUrl('/session/pix-text/{session}/add', sessao);
-  if (!url) return { ok: false, error: 'WHATSAPP_API_URL ausente.' };
-  const result = await jsonRequest(url, { number: numero }, 'POST', sessionHeaders(undefined), 10000);
-  if (result.status === 404)
-    return { ...result, error: 'a API do WhatsApp publicada ainda não tem esta função. Publique a versão nova do sendwpp' };
-  return result;
-}
-export async function removerPixTexto(sessao, jid: string) {
-  const url = sessionUrl('/session/pix-text/{session}/remove', sessao);
-  if (!url) return { ok: false, error: 'WHATSAPP_API_URL ausente.' };
-  return jsonRequest(url, { jid }, 'POST', sessionHeaders(undefined), 10000);
-}
 export async function verificarConexaoSessao(sessao, token?: string) {
   const url = sessionUrl(
     env.whatsapp.sessionStatusPath,

@@ -492,3 +492,18 @@
     transform: none;
   }
 }
+
+/* Esqueceu a senha / Criar nova senha */
+.login-page .login-grid.is-single {
+  max-width: 460px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.login-page .login-form .login-back {
+  justify-self: center;
+}
+.login-page a.login-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}

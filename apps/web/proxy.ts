@@ -7,7 +7,11 @@ import {
 import { contentSecurityPolicy } from '../../shared/server/contentSecurityPolicy.ts';
 import { verifiedOrigin } from '../../shared/server/proxyTrust.ts';
 import { isPublicInfoPage, routeDestination } from '../../shared/pageRoutes.ts';
-import { notFoundDocument } from '../../shared/server/notFoundDocument.ts';
+import {
+  NOT_FOUND_REDIRECT,
+  notFoundDocument,
+  redirectsNotFound,
+} from '../../shared/server/notFoundDocument.ts';
 
 export function proxy(request) {
   const path = request.nextUrl.pathname.replace(/\/$/, '') || '/';
@@ -26,6 +30,12 @@ export function proxy(request) {
     request.method,
     request.headers.get('accept') || '',
   );
+  // Endereço inexistente aberto no navegador: volta para a página inicial.
+  if (destinationType === 'not-found' && redirectsNotFound(request.method))
+    return NextResponse.redirect(new URL(NOT_FOUND_REDIRECT, request.url), {
+      status: 302,
+      headers: noStoreHeaders,
+    });
   if (destinationType === 'not-found')
     return new NextResponse(
       request.method === 'HEAD' ? null : notFoundDocument,

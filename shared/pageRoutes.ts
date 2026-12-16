@@ -13,6 +13,7 @@ const pages = new Set([
   '/',
   ...publicInfoPages,
   '/login',
+  '/login/redefinir',
   '/register',
   '/dashboard',
   '/clientes',
@@ -32,7 +33,6 @@ const pages = new Set([
   '/minha-conta',
   // Só para administradores: a trava de /admin fica no backend.
   '/admin/erros',
-  '/admin/pix-texto',
   '/area-cliente',
   '/area-cliente/login',
 ]);
@@ -51,7 +51,7 @@ export function isPanelPage(pathname: string) {
   return (
     (pages.has(path) &&
       !isPublicInfoPage(path) &&
-      !['/', '/login', '/register'].includes(path) &&
+      !['/', '/login', '/login/redefinir', '/register'].includes(path) &&
       !path.startsWith('/area-cliente')) ||
     /^\/em-breve\/[^/]+$/.test(path)
   );

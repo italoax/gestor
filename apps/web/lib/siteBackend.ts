@@ -47,6 +47,7 @@ export const loadSitePage = cache(async () => {
   if (
     [
       'pages/login',
+      'pages/redefinir-senha',
       'pages/minha-conta',
       'pages/planos',
       'pages/servidores',
@@ -67,7 +68,6 @@ export const loadSitePage = cache(async () => {
       'pages/ix-streaming',
       'pages/em-breve',
       'pages/erros',
-      'pages/pix-texto',
     ].includes(data.view)
   )
     return { ...data, path: pageUrl.pathname };

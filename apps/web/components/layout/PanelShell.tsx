@@ -176,17 +176,6 @@ function PanelFrame({
                 </span>
                 <span className="sidebar-label">Erros do sistema</span>
               </Link>
-              <Link
-                prefetch={false}
-                className={`sidebar-link${isActive('/admin/pix-texto') ? ' active' : ''}`}
-                href="/admin/pix-texto"
-                aria-current={isActive('/admin/pix-texto') ? 'page' : undefined}
-              >
-                <span className="sidebar-ico">
-                  <Icon name="whatsapp" />
-                </span>
-                <span className="sidebar-label">Pix em texto</span>
-              </Link>
             </div>
           )}
         </nav>

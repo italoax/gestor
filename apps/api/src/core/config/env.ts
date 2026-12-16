@@ -80,6 +80,19 @@ export const env = {
     user: process.env.DB_USER ?? '',
     password: process.env.DB_PASSWORD || process.env.DB_PASS || '',
   },
+  // Envio de e-mail (recuperação de senha). Sem SMTP_HOST e SMTP_FROM o
+  // envio fica desligado: o pedido é aceito, mas nenhum e-mail sai.
+  smtp: {
+    host: (process.env.SMTP_HOST ?? '').trim(),
+    port: Number(process.env.SMTP_PORT || 465),
+    // 465 usa TLS direto; 587 usa STARTTLS (SMTP_SECURE=false).
+    secure: process.env.SMTP_SECURE
+      ? process.env.SMTP_SECURE === 'true' || process.env.SMTP_SECURE === '1'
+      : Number(process.env.SMTP_PORT || 465) === 465,
+    user: process.env.SMTP_USER ?? '',
+    password: process.env.SMTP_PASSWORD ?? '',
+    from: (process.env.SMTP_FROM ?? '').trim(),
+  },
   whatsapp: {
     defaultCountry: process.env.WA_DEFAULT_COUNTRY ?? '55',
     sessionApiUrl: (process.env.WHATSAPP_API_URL ?? '').replace(/\/$/, ''),
