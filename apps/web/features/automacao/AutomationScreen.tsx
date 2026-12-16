@@ -11,6 +11,7 @@ import { DeliveryDetail } from './DeliveryDetail.tsx';
 import { DeliveryCenter } from './DeliveryCenter.tsx';
 import { WhatsAppText } from './WhatsAppText.tsx';
 import { DeliveryPreview } from './DeliveryPreview.tsx';
+import { ruleDays, ruleWhen, triggers } from './ruleSummary.ts';
 import {
   DialogTabList,
   useDialogTabs,
@@ -23,14 +24,6 @@ const ruleTabs = [
   { id: 'clientes', label: 'Clientes', icon: 'users' },
 ];
 
-const triggers = [
-  ['Todos', 'Todos os clientes'],
-  ['Vencimento', 'Antes do vencimento do plano'],
-  ['Vence hoje', 'No dia do vencimento do plano'],
-  ['Vencidos', 'Após vencimento do plano'],
-  ['Apos cadastro', 'Após cadastro'],
-  ['Fim do teste', 'Antes do término do teste'],
-];
 const triggerPresentation = {
   Todos: ['Todos os clientes', 'Envie para toda a base.'],
   Vencimento: ['Antes de vencer', 'Lembrete antecipado.'],
@@ -40,42 +33,6 @@ const triggerPresentation = {
   'Fim do teste': ['Teste acabando', 'Lembrete antes do término do teste.'],
 };
 const truthy = (value) => Boolean(Number(value));
-const weekDays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-function ruleDays(list?: string[]) {
-  const days = [...new Set((list || []).map(Number))]
-    .filter((day) => day >= 0 && day <= 6)
-    .sort();
-  if (!days.length || days.length === 7) return 'Todos os dias';
-  if (days.join() === '1,2,3,4,5') return 'Seg a sex';
-  return days.map((day) => weekDays[day]).join(', ');
-}
-// Quando a regra pega o cliente, em linguagem direta.
-function ruleWhen(item) {
-  const amount = Number(item.periodo) || 0;
-  const unit = String(item.tipoPeriodo || 'Dias').toLowerCase();
-  const span = `${amount} ${amount === 1 ? unit.replace(/s$/, '') : unit}`;
-  switch (String(item.tipo || '').toLowerCase()) {
-    case 'vencimento':
-      return `${span} antes do vencimento`;
-    case 'vence hoje':
-      return 'No dia do vencimento';
-    case 'vencidos':
-      return `${span} após o vencimento`;
-    case 'apos cadastro':
-      return `${span} após o cadastro`;
-    case 'fim do teste':
-      return `${span} antes do fim do teste`;
-    default:
-      return triggerLabel(item.tipo);
-  }
-}
-function triggerLabel(type?: string) {
-  return (
-    triggers.find(
-      ([value]) => value.toLowerCase() === type?.toLowerCase(),
-    )?.[1] || 'Todos os clientes'
-  );
-}
 function ActionForm({
   item,
   token,

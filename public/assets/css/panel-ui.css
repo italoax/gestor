@@ -5740,6 +5740,70 @@ html[data-theme='light'] .transaction-details {
 }
 
 /* Mensagens: uso nas regras, ações numa linha e prévia ao vivo no editor. */
+.page-app .msg-usage {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.page-app .msg-usage li > a,
+.page-app .msg-usage li > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  text-decoration: none;
+}
+.page-app .msg-usage li > a:hover,
+.page-app .msg-usage li > a:focus-visible {
+  border-color: var(--primary);
+}
+.page-app .msg-usage .ui-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 2px;
+  color: var(--primary);
+}
+.page-app .msg-usage-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.page-app .msg-usage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-size: 13px;
+}
+.page-app .msg-usage-origin {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.page-app .msg-usage-when {
+  color: var(--muted);
+  font-size: 12px;
+}
+.page-app .msg-usage-off {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.page-app .msg-usage li.is-off strong {
+  color: var(--muted);
+}
 .page-app .auto-rule-facts li.is-muted {
   color: var(--muted);
   font-weight: 500;

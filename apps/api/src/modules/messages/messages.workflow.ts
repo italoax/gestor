@@ -111,14 +111,16 @@ export function createMessagesWorkflow({
             ),
             // Regras que usam cada mensagem: avisa antes de apagar uma em uso.
             queryRows(
-              `SELECT mensagem_id AS mensagemId, titulo, tipo, periodo, tipo_periodo AS tipoPeriodo
+              `SELECT id, mensagem_id AS mensagemId, titulo, tipo, periodo, tipo_periodo AS tipoPeriodo,
+                      status, hora_envio AS horaEnvio, dias_semana AS diasSemana,
+                      campanha_config IS NOT NULL AS campanha
                  FROM cobrancas
                 WHERE user_id = :userId AND mensagem_id IS NOT NULL ORDER BY titulo ASC`,
               { userId },
             ).catch(() => []), // contas novas podem ainda não ter a tabela de regras
             // A confirmação de renovação também usa uma mensagem escolhida.
             queryRows(
-              `SELECT mensagem_renovacao_id AS mensagemId, 'Renovação automática' AS titulo
+              `SELECT mensagem_renovacao_id AS mensagemId, 'Renovação automática' AS titulo, 1 AS renovacao
                  FROM users WHERE id = :userId AND mensagem_renovacao_id IS NOT NULL`,
               { userId },
             ).catch(() => []),
@@ -150,6 +152,29 @@ export function createMessagesWorkflow({
               usadaEm: regras
                 .filter((regra) => Number(regra.mensagemId) === Number(item.id))
                 .map((regra) => String(regra.titulo)),
+              // Detalhes para o card dizer de onde vem cada uso e quando envia.
+              regras: regras
+                .filter((regra) => Number(regra.mensagemId) === Number(item.id))
+                .map((regra) => ({
+                  id: regra.id ? Number(regra.id) : null,
+                  titulo: String(regra.titulo),
+                  origem: regra.renovacao
+                    ? 'renovacao'
+                    : Number(regra.campanha)
+                      ? 'campanha'
+                      : 'regra',
+                  tipo: regra.tipo ?? null,
+                  periodo: regra.periodo ?? null,
+                  tipoPeriodo: regra.tipoPeriodo ?? null,
+                  horaEnvio: regra.horaEnvio
+                    ? String(regra.horaEnvio).slice(0, 5)
+                    : null,
+                  diasSemanaLista: String(regra.diasSemana ?? '')
+                    .split(',')
+                    .map((dia) => dia.trim())
+                    .filter(Boolean),
+                  ativa: regra.renovacao ? true : regra.status === 'Ativo',
+                })),
               // Data do exemplo na prévia: a da primeira regra que usa a mensagem.
               diasVencimento:
                 regras

@@ -379,6 +379,7 @@ export function nativePageData(
             .map((nome) => String(nome)),
           plano: String(data.exemplo?.plano || ''),
         },
+            'regras',
       };
     if (view === 'pages/transacoes')
       return {

@@ -7,6 +7,7 @@ import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
 import { PanelSearch } from '../../components/ui/PanelSearch.tsx';
 import { WhatsAppText } from '../automacao/WhatsAppText.tsx';
+import { ruleDays, ruleWhen } from '../automacao/ruleSummary.ts';
 import {
   messageVariables,
   normalizeMessageVariables,
@@ -112,6 +113,54 @@ function fillSample(
     .trim();
 }
 
+const usageOrigin = {
+  regra: { label: 'Regra de automação', href: '/automacao' },
+  campanha: { label: 'Envio programado', href: '/automacao?aba=envios' },
+  renovacao: { label: 'Confirmação de renovação', href: '' },
+};
+// Uma linha por uso: de onde vem (regra, envio programado ou renovação),
+// o nome dado pelo usuário e quando a mensagem sai.
+function MessageUsage({ rule }: { rule: any }) {
+  const origin = usageOrigin[rule.origem] || usageOrigin.regra;
+  const when =
+    rule.origem === 'renovacao'
+      ? 'Enviada quando você confirma uma renovação'
+      : rule.origem === 'campanha'
+        ? [rule.horaEnvio && `às ${rule.horaEnvio}`, ruleDays(rule.diasSemanaLista)]
+            .filter(Boolean)
+            .join(' · ')
+        : [
+            ruleWhen(rule),
+            rule.horaEnvio && `às ${rule.horaEnvio}`,
+            rule.horaEnvio && ruleDays(rule.diasSemanaLista),
+          ]
+            .filter(Boolean)
+            .join(' · ');
+  const content = (
+    <>
+      <Icon name="bolt" />
+      <span className="msg-usage-text">
+        <span className="msg-usage-head">
+          <span className="msg-usage-origin">{origin.label}</span>
+          <strong>{rule.titulo}</strong>
+          {!rule.ativa && <span className="msg-usage-off">Desativada</span>}
+        </span>
+        <span className="msg-usage-when">{when}</span>
+      </span>
+    </>
+  );
+  return (
+    <li className={rule.ativa ? '' : 'is-off'}>
+      {origin.href ? (
+        <a href={origin.href} title={`Abrir em Automação: ${rule.titulo}`}>
+          {content}
+        </a>
+      ) : (
+        <div>{content}</div>
+      )}
+    </li>
+  );
+}
 function DeleteMessage({ item, token }: { item?: any; token?: string }) {
   const used: string[] = item.usadaEm || [];
   const onSubmit = useNativeSubmit(
@@ -532,16 +581,19 @@ export function MessagesScreen({ data }: { data?: any }) {
                 {item.descricao && (
                   <div className="catalog-card-context">{item.descricao}</div>
                 )}
-                <ul className="auto-rule-facts" aria-label="Uso da mensagem">
-                  {item.usadaEm?.length ? (
-                    item.usadaEm.map((rule) => (
-                      <li key={rule}>
-                        <Icon name="bolt" />
-                        {rule}
-                      </li>
-                    ))
-                  ) : (
-                    <li className="is-muted">Não usada em regras</li>
+                {item.regras?.length > 0 && (
+                  <ul className="msg-usage" aria-label="Onde a mensagem é usada">
+                    {item.regras.map((rule) => (
+                      <MessageUsage key={`${rule.origem}-${rule.id ?? rule.titulo}`} rule={rule} />
+                    ))}
+                  </ul>
+                )}
+                {(!item.regras?.length || item.mediaTipo) && (
+                <ul className="auto-rule-facts" aria-label="Detalhes da mensagem">
+                  {!item.regras?.length && (
+                    <li className="is-muted">
+                      Não usada em automações. Envio só manual.
+                    </li>
                   )}
                   {item.mediaTipo && (
                     <li>
@@ -557,6 +609,7 @@ export function MessagesScreen({ data }: { data?: any }) {
                     </li>
                   )}
                 </ul>
+                )}
                 <div className="catalog-message-preview">
                   <span>
                     <WhatsAppText text={item.mensagem} compact />
