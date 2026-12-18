@@ -15,7 +15,9 @@ export const metadata = {
   appleWebApp: {
     capable: true,
     title: 'Gestor IXTV',
-    statusBarStyle: 'black-translucent',
+    // "default": o iPhone pinta a barra do relógio com a theme-color de cada
+    // tema e escolhe sozinho entre texto preto e branco.
+    statusBarStyle: 'default',
   },
   icons: {
     icon: publicAssetUrl('/favicon.svg'),

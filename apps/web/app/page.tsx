@@ -18,7 +18,7 @@ export const metadata = {
   appleWebApp: {
     capable: true,
     title: 'IX TV',
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
   },
   openGraph: {
     title,
