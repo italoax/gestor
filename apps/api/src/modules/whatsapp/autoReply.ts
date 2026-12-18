@@ -298,7 +298,7 @@ export function createAutoReply({
         {
           userId,
           titulo: `${cliente.nome} pediu o Pix`.slice(0, 190),
-          mensagem: 'A resposta automática não enviou nada: cadastre sua chave Pix em Minha Conta ou um banco em Integração de pagamento.',
+          mensagem: 'A resposta automática não enviou nada: cadastre sua chave Pix em Configurações ou um banco em Integração de pagamento.',
         },
       );
       return marcar(registroId, 'sem_pix');

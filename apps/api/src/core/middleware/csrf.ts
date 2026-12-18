@@ -42,6 +42,10 @@ export function csrfMiddleware(req, res, next) {
         title: 'Login',
         user: null,
         twoFactorRequired: Boolean(req.session.twoFactorChallenge),
+        identifier: req.session.loginIdentifier ?? '',
+        emailCode: req.session.loginCode
+          ? { destination: req.session.loginCode.destination }
+          : null,
         error: [
           'Sua sessão expirou. Digite novamente suas credenciais para entrar.',
         ],

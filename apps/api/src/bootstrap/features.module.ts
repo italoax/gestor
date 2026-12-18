@@ -3,6 +3,7 @@ import { CatalogExceptionFilter } from '../modules/catalogs/catalog.filter.ts';
 import { ClientsAuthGuard } from '../modules/clients/clients.guard.ts';
 import { AccountController } from '../modules/account/account.controller.ts';
 import { AutomationController } from '../modules/automation/automation.controller.ts';
+import { CampaignMediaFileController, CampaignMediaUploadController } from '../modules/automation/campaignMedia.controller.ts';
 import { DashboardController } from '../modules/dashboard/dashboard.controller.ts';
 import { LandingController } from '../modules/landing/landing.controller.ts';
 import { MessagesController } from '../modules/messages/messages.controller.ts';
@@ -22,7 +23,7 @@ import { WhatsappController } from '../modules/whatsapp/whatsapp.controller.ts';
 // Os guards continuam aplicados em cada controller ou rota que os exige.
 @Module({
   controllers: [
-    AccountController, AutomationController, DashboardController, LandingController,
+    AccountController, AutomationController, CampaignMediaUploadController, CampaignMediaFileController, DashboardController, LandingController,
     MessagesController, NotificationsController, ApkManagementController, ApkDownloadController,
     PaymentSettingsController, PlaceholderController, PortalController, PushController,
     StatusController, TransactionsController, WhatsappController,

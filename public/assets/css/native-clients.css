@@ -610,56 +610,9 @@
 .page-app .client-filter-field.is-active .input {
   border-color: var(--primary, #6366f1);
 }
-.client-filter-actions,
-.client-save-query,
-.client-saved-queries,
-.client-saved-query {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 .client-filter-actions {
-  margin-top: 12px;
-}
-.client-filter-actions > small {
-  flex: 1 1 240px;
-  line-height: 1.5;
-}
-.client-save-query,
-.client-saved-queries {
-  margin-top: 12px;
-}
-.client-save-query {
-  align-items: end;
-}
-.client-save-query > label {
-  flex: 1 1 240px;
-}
-.client-save-query > small {
-  flex-basis: 100%;
-}
-.client-saved-query {
-  gap: 0;
-  max-width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
-.client-saved-query .btn:first-child {
-  min-width: 0;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.client-saved-query .btn:last-child {
-  flex-shrink: 0;
-  min-width: 40px;
-}
-.client-filter-notice {
-  margin: 10px 0 0;
-  font-size: 13px;
-}
-.client-filter-notice:empty {
-  display: none;
+  display: flex;
+  justify-content: flex-end;
 }
 .page-app .client-filter-empty {
   padding: 24px;
@@ -680,15 +633,6 @@
 @media (max-width: 480px) {
   .page-app .client-filter-panel {
     padding: 12px;
-  }
-  .client-filter-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .page-app .client-filter-field .input {
-    font-size: 16px;
-  }
-  .client-saved-query {
-    flex-wrap: nowrap;
   }
 }
 .trial-create-form { display: grid; gap: 20px; }
@@ -734,7 +678,7 @@
 .page-app .client-filter-field > span {
   position: absolute;
   top: 8px;
-  left: 18px;
+  left: 15px;
   z-index: 1;
   color: var(--muted);
   font-size: 10px;
@@ -767,6 +711,41 @@
 .page-app .client-filter-actions .btn {
   min-height: 36px;
   font-size: 13px;
+}
+.page-app .client-filter-field select.input {
+  appearance: none;
+  text-overflow: ellipsis;
+}
+/* Seta própria: a do navegador fica colada na borda. */
+.page-app .client-filter-field:has(select)::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  width: 7px;
+  height: 7px;
+  margin-top: -6px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  pointer-events: none;
+}
+/* Celular: campos em duas colunas e o botão na largura toda. */
+@media (max-width: 640px) {
+  .page-app .client-filter-grid {
+    gap: 8px;
+  }
+  .page-app .client-filter-field .input {
+    padding: 22px 10px 6px 14px;
+  }
+  .page-app .client-filter-field select.input {
+    padding-right: 32px;
+  }
+  .page-app .client-filter-actions .btn {
+    flex: 1;
+    min-height: 44px;
+    justify-content: center;
+  }
 }
 
 /* Ações em lote: só aparecem com clientes selecionados, presas ao rodapé. */

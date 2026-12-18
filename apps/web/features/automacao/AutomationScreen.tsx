@@ -10,7 +10,7 @@ import { CampaignEditor, ScheduledMessages } from './ScheduledMessages.tsx';
 import { DeliveryDetail } from './DeliveryDetail.tsx';
 import { DeliveryCenter } from './DeliveryCenter.tsx';
 import { WhatsAppText } from './WhatsAppText.tsx';
-import { DeliveryPreview } from './DeliveryPreview.tsx';
+import { DeliveryPreview, PendingClient } from './DeliveryPreview.tsx';
 import { ruleDays, ruleWhen, triggers } from './ruleSummary.ts';
 import {
   DialogTabList,
@@ -85,7 +85,8 @@ function RuleEditor({
   const selectedMessage = data.mensagens.find(
     (row) => String(row.id) === message,
   );
-  function showPreview() {
+  // A prévia usa o que está preenchido no editor, mesmo antes de salvar.
+  function refreshPreview() {
     const form = document.getElementById('react-rule-form') as HTMLFormElement;
     const body = new URLSearchParams();
     new FormData(form).forEach((value, key) => body.append(key, String(value)));
@@ -94,6 +95,11 @@ function RuleEditor({
   }
   const submit = useNativeSubmit();
   const tabs = useDialogTabs(ruleTabs);
+  const showingClients = tabs.active === 'clientes';
+  useEffect(() => {
+    if (showingClients) refreshPreview();
+    else setPreview(null);
+  }, [showingClients]);
   const days = item
     ? item.diasSemanaLista || []
     : ['0', '1', '2', '3', '4', '5', '6'];
@@ -265,13 +271,6 @@ function RuleEditor({
             </label>
             <div className="auto-rule-message-heading">
               <span>Conteúdo da mensagem</span>
-              <button
-                className="btn btn-muted auto-rule-preview-action"
-                type="button"
-                onClick={showPreview}
-              >
-                <Icon name="eye" /> Ver prévia
-              </button>
             </div>
             <div
               className="auto-preview auto-rule-message-preview"
@@ -385,7 +384,7 @@ function RuleEditor({
           <section className="auto-form-section" {...tabs.panel('clientes')}>
             <div className="auto-box">
               <div className="auto-box-title">Para quais clientes enviar?</div>
-              <div className="form-grid">
+              <div className="form-grid" onChange={refreshPreview}>
                 {[
                   [
                     'Servidor',
@@ -423,24 +422,31 @@ function RuleEditor({
                 </label>
               </div>
             </div>
+            {!message ? (
+              <p className="muted">
+                Escolha um template na aba Mensagem para ver quem vai receber.
+              </p>
+            ) : (
+              preview !== null && (
+                <DeliveryPreview
+                  request={preview}
+                  token={data.page.csrfToken}
+                />
+              )
+            )}
           </section>
         </form>
       </NativeDialog>
-      {preview !== null && (
-        <DeliveryPreview
-          request={preview}
-          token={data.page.csrfToken}
-          onClose={() => setPreview(null)}
-        />
-      )}
     </>
   );
 }
 function Recipients({
   item,
+  token,
   onClose,
 }: {
   item?: any;
+  token: string;
   onClose?: (...args: any[]) => any;
 }) {
   const [state, setState] = useState<{
@@ -491,7 +497,7 @@ function Recipients({
       title="Envios pendentes"
       className="recipients-dialog"
       onClose={onClose}
-      width={400}
+      width={480}
       footer={
         <button type="button" className="btn btn-muted" onClick={onClose}>
           Fechar
@@ -514,11 +520,17 @@ function Recipients({
               Nenhum cliente com envio pendente nesta regra.
             </p>
           ) : (
-            <ul className="receb-name-list">
-              {state.clientes.map((client) => (
-                <li key={client.id}>{client.nome}</li>
+            <div className="delivery-preview-clients">
+              {state.clientes.map((client, index) => (
+                <PendingClient
+                  key={client.id}
+                  client={client}
+                  ruleId={item.id}
+                  token={token}
+                  defaultOpen={index === 0 && state.clientes.length <= 3}
+                />
               ))}
-            </ul>
+            </div>
           )}
         </div>
         {!state.loading && !state.error && (state.more || page > 1) && (
@@ -558,7 +570,6 @@ export function AutomationScreen({ data }: { data?: any }) {
     null,
   );
   const [recipients, setRecipients] = useState(null);
-  const [previewRule, setPreviewRule] = useState(null);
   useEffect(() => {
     setTab(
       ['central', 'envios'].includes(requestedTab) ? requestedTab : 'regras',
@@ -730,14 +741,6 @@ export function AutomationScreen({ data }: { data?: any }) {
                     >
                       <Icon name="edit" /> Editar
                     </button>
-                    <button
-                      className="cli-ico-btn"
-                      type="button"
-                      onClick={() => setPreviewRule(item)}
-                      aria-label={`Ver prévia de ${item.titulo}`}
-                    >
-                      <Icon name="eye" /> Prévia
-                    </button>
                     <ActionForm
                       item={item}
                       token={data.page.csrfToken}
@@ -800,15 +803,10 @@ export function AutomationScreen({ data }: { data?: any }) {
         />
       )}
       {recipients && (
-        <Recipients item={recipients} onClose={() => setRecipients(null)} />
-      )}
-      {previewRule && (
-        <DeliveryPreview
-          request={new URLSearchParams({
-            id: String(previewRule.id),
-          }).toString()}
+        <Recipients
+          item={recipients}
           token={data.page.csrfToken}
-          onClose={() => setPreviewRule(null)}
+          onClose={() => setRecipients(null)}
         />
       )}
     </NativePanel>

@@ -13,7 +13,9 @@ const devices = [
   ['unknown', 'Outro aparelho ou não sei o sistema', 'none'],
 ];
 
-export function planFinderContact(
+// Só para uso interno: um arquivo de componente que exporta outras funções
+// faz o Fast Refresh recarregar a página inteira a cada edição.
+function planFinderContact(
   contacts: Record<string, string>,
   device: string,
   model: string,
@@ -56,10 +58,11 @@ export function PlanFinder({
   return (
     <div className="plan-finder" aria-labelledby="plan-finder-title">
       <div className="plan-finder-intro">
-        <h3 id="plan-finder-title">Qual plano combina com seu aparelho?</h3>
+        <h3 id="plan-finder-title">Não sabe qual plano escolher?</h3>
         <p>
-          Informe onde você quer assistir. Depois, confirme o modelo com o
-          atendimento.
+          Selecione o aparelho em que você vai assistir para ver o plano
+          indicado. Se souber o modelo, informe também: ele segue na mensagem
+          para o atendimento.
         </p>
       </div>
       <div className="plan-finder-fields">
@@ -87,7 +90,7 @@ export function PlanFinder({
             value={model}
             onChange={(event) => setModel(event.target.value)}
             maxLength={100}
-            placeholder="Ex.: modelo informado nas configurações"
+            placeholder="Ex.: o modelo que aparece nas configurações"
           />
         </label>
       </div>
@@ -96,15 +99,15 @@ export function PlanFinder({
           <div role="status" aria-live="polite">
             <strong>
               {choice[2] === 'none'
-                ? 'Vamos conferir seu aparelho juntos'
-                : `Sugestão: plano de R$ ${choice[2]}/mês`}
+                ? 'Vamos conferir o seu aparelho'
+                : `Plano indicado: R$ ${choice[2]}/mês`}
             </strong>
             <p>
               {choice[2] === '25'
-                ? 'Uma opção para aparelhos com Android ou Fire OS. O modelo e o aplicativo precisam ser confirmados.'
+                ? 'O Plano Android atende aparelhos com Android, Android TV, Google TV e Fire OS. Confirme o modelo com o atendimento antes de contratar.'
                 : choice[2] === '30'
-                  ? 'A opção com compatibilidade mais ampla. Confirme seu modelo e a quantidade de telas com o atendimento.'
-                  : 'Informe o modelo no WhatsApp para receber a indicação adequada.'}
+                  ? 'O Plano iPhone e Smart TV atende aparelhos que não usam Android, como iPhone, Smart TVs Samsung e LG, Roku, Xbox e Fire TV com Vega OS. Confirme o modelo e a quantidade de telas com o atendimento.'
+                  : 'Informe o modelo pelo WhatsApp e indicamos o plano adequado.'}
             </p>
           </div>
           <a

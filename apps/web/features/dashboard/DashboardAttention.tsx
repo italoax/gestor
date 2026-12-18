@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { DashboardIcon as Icon } from './DashboardMotion.tsx';
 import { formatMoney } from '../../../../shared/format.ts';
+import { pollingPause } from '../../lib/browser/polling.ts';
 import type { DashboardAttention as AttentionData } from '../../../../shared/dashboard.ts';
 
 export function DashboardAttention({
@@ -11,7 +12,6 @@ export function DashboardAttention({
   data?: AttentionData;
 }) {
   const [data, setAttention] = useState(initialData);
-  const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState('');
   const [sessionExpired, setSessionExpired] = useState(false);
   const [expanded, setExpanded] = useState('');
@@ -20,7 +20,6 @@ export function DashboardAttention({
     setAttention(initialData);
     setRefreshError('');
     setSessionExpired(false);
-    setRefreshing(false);
     if (!available) return;
     const controller = new AbortController();
     let inFlight = false,
@@ -37,7 +36,6 @@ export function DashboardAttention({
       if (Date.now() < nextAllowed) return;
       inFlight = true;
       lastAttempt = Date.now();
-      setRefreshing(true);
       try {
         const response = await fetch('/api/dashboard/pendencias', {
           cache: 'no-store',
@@ -48,13 +46,7 @@ export function DashboardAttention({
           ]),
         });
         if (response.status === 429) {
-          nextAllowed =
-            Date.now() +
-            Math.max(
-              60,
-              Math.min(300, Number(response.headers.get('retry-after')) || 60),
-            ) *
-              1000;
+          nextAllowed = Date.now() + pollingPause(response);
           throw new Error(
             'O servidor limitou as atualizações temporariamente. As pendências continuarão sendo atualizadas automaticamente.',
           );
@@ -108,7 +100,6 @@ export function DashboardAttention({
           );
       } finally {
         inFlight = false;
-        if (!controller.signal.aborted) setRefreshing(false);
       }
     };
     const resume = () => {
@@ -193,25 +184,24 @@ export function DashboardAttention({
     <section
       className="dash-attention"
       aria-labelledby="dash-attention-title"
-      aria-busy={refreshing}
     >
       <header className="dash-attention-heading">
         <h2 id="dash-attention-title">Atenção hoje</h2>
       </header>
+      {/* A consulta automática é silenciosa: um aviso aqui a cada minuto
+          empurrava o painel para baixo e a tela parecia carregar sozinha. */}
       <div
         className="dash-attention-status"
         role="status"
         aria-live="polite"
         aria-atomic="true"
       >
-        {refreshError ? (
+        {refreshError && (
           <p>
             {refreshError}{' '}
             {sessionExpired && <Link href="/login">Entrar novamente</Link>}
           </p>
-        ) : refreshing ? (
-          <p>Atualizando pendências. Aguarde.</p>
-        ) : null}
+        )}
       </div>
       {groups.length ? (
         <ul className="dash-attention-list">

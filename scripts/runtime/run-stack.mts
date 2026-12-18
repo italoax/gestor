@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { networkInterfaces } from 'node:os';
 import dotenv from 'dotenv';
 import { pathToFileURL } from 'node:url';
 import {
@@ -71,7 +72,10 @@ export async function runStack(listener?: PublicListener) {
     // O desenvolvimento normal segue a configuração usada em produção.
     LOCAL_MODE: localMode,
     COOKIE_SECURE: development ? 'false' : process.env.COOKIE_SECURE,
-    FRONTEND_HOST: development ? '127.0.0.1' : process.env.FRONTEND_HOST,
+    // Em dev escuta em todas as interfaces para abrir pelo celular na rede.
+    FRONTEND_HOST: development
+      ? process.env.FRONTEND_HOST || '0.0.0.0'
+      : process.env.FRONTEND_HOST,
     APP_URL: explicitLocal ? localUrl : process.env.APP_URL || localUrl,
     NEXT_BACKEND_URL: backendUrl,
     WORKER_PORT: String(workerPort),
@@ -430,6 +434,20 @@ export async function runStack(listener?: PublicListener) {
         console.log(
           `[Gestor IXTV] Acesso: ${localUrl} | Ctrl+C para encerrar.`,
         );
+        if (development && runtimeEnv.FRONTEND_HOST === '0.0.0.0') {
+          const lanUrls = Object.values(networkInterfaces())
+            .flat()
+            .filter(
+              (net) =>
+                net &&
+                net.family === 'IPv4' &&
+                !net.internal &&
+                !net.address.startsWith('169.254.'),
+            )
+            .map((net) => new URL(`http://${net!.address}:${publicPort}`).origin);
+          if (lanUrls.length)
+            console.log(`[Gestor IXTV] Na rede: ${lanUrls.join(' | ')}`);
+        }
         if (!workerEnabled)
           console.log(
             localMode === 'true'

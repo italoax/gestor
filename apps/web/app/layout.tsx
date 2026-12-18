@@ -9,6 +9,9 @@ export const metadata = {
   title: 'Gestor IXTV',
   robots: { index: false, follow: false },
   manifest: '/__pwa/manifest',
+  // Navegadores de celular transformam telefones da tabela de clientes em
+  // links depois do HTML chegar, e o React acusa erro de hidratação.
+  formatDetection: { telephone: false, email: false, address: false },
   appleWebApp: {
     capable: true,
     title: 'Gestor IXTV',
@@ -23,8 +26,8 @@ export const viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  // Igual ao fundo do tema padrão (escuro); o tema escolhido ajusta depois.
-  themeColor: '#111014',
+  // Cor do tema padrão (claro); o tema escolhido ajusta depois.
+  themeColor: '#ffffff',
 };
 
 export default async function RootLayout({

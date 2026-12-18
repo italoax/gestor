@@ -134,7 +134,7 @@ npm start            # produção (verifica o build antes: prestart)
 | | Respostas automáticas | `/respostas-automaticas` | Liga/desliga e regras: palavras que o cliente manda → cobrança Pix, vencimento ou mensagem própria. Mostra as últimas respostas. |
 | | WhatsApp | `/whatsapp` | Aparelhos, conexão, recusa de ligações. |
 | Conta | Integração de pagamento | `/integracao-pagamento` | Escolha e configuração do provedor. |
-| | Minha conta | `/minha-conta` | Dados, Pix, senha, 2FA, sessões, backup. |
+| | Configurações | `/minha-conta` | Dados, Pix, senha, 2FA, sessões, backup. |
 | | Acessos de clientes | `/acessos-clientes` | Quem acessou a área do cliente. |
 | **Sistema** (admin) | Erros do sistema | `/admin/erros` | Erros do servidor e das telas, agrupados, últimos 30 dias. |
 | Público | Início, Sobre, Contato, Aparelhos, Termos, Privacidade | `/`, `/sobre`… | Site público. |
@@ -182,6 +182,7 @@ Todas as telas acima têm um `GET` que devolve os dados. Abaixo, as ações e AP
 | `POST /automacao` | Criar, editar, ativar, apagar e disparar regras e envios programados. |
 | `GET /api/automacao/status`, `/api/automacao/central` | Situação dos envios do dia. |
 | `POST /api/automacao/previa` | Prévia da mensagem para um cliente. |
+| `POST /api/automacao/midia`, `GET /envios/midia/:userId/:arquivo` | Anexo dos envios agendados: imagem até 10 MB ou vídeo até 64 MB. A leitura é pública (nome aleatório), para o `sendwpp` baixar. |
 | `GET /automacao/regra/:id/recebedores`, `/automacao/clientes` | Quem recebe a regra hoje. |
 | `POST /mensagens` | Criar, editar e apagar modelos. |
 

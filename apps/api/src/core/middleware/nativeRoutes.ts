@@ -15,6 +15,7 @@ import {
   termsAcceptanceRateLimit,
   errorReportRateLimit,
   passwordResetRateLimit,
+  loginCodeRateLimit,
 } from './rateLimits.ts';
 import { installErrorReportRoutes } from '../../modules/monitoring/errorReports.ts';
 import { installPasswordResetRoutes } from '../../modules/auth/passwordReset.ts';
@@ -138,7 +139,11 @@ export function installNativeRouteMiddleware(app) {
     res.set('Referrer-Policy', 'no-referrer');
     next();
   });
-  app.post(['/login', '/login/segundo-fator'], loginRateLimit);
+  app.post(
+    ['/login', '/login/segundo-fator', '/login/codigo/verificar'],
+    loginRateLimit,
+  );
+  app.post('/login/codigo', loginCodeRateLimit);
   app.post('/api/account/two-factor/:action', requireAuth, accountRateLimit);
   app.post('/api/session/confirm', requireAuth, accountRateLimit);
   app.get('/area-cliente/login', portalRateLimit);
@@ -170,6 +175,8 @@ export function installNativeRouteMiddleware(app) {
       ([
         '/login',
         '/login/segundo-fator',
+        '/login/codigo',
+        '/login/codigo/verificar',
         '/login/cancelar',
         '/register',
         '/api/termos/aceite',

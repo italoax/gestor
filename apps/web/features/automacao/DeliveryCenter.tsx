@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { CsrfInput, Icon } from '../../components/ui/primitives.tsx';
 import { SchedulerStatus } from '../../components/layout/SchedulerStatus.tsx';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
+import { pollingPause } from '../../lib/browser/polling.ts';
 
 const labels = {
   agendado: 'Aguardando horário',
@@ -101,13 +102,7 @@ export function DeliveryCenter({ token }: { token?: string }) {
           ]),
         });
         if (response.status === 429)
-          nextAllowed =
-            Date.now() +
-            Math.max(
-              60,
-              Math.min(300, Number(response.headers.get('retry-after')) || 60),
-            ) *
-              1000;
+          nextAllowed = Date.now() + pollingPause(response);
         if (!response.ok)
           throw Error(
             'Não foi possível verificar os envios. A atualização será tentada novamente automaticamente.',

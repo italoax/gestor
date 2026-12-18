@@ -14,7 +14,7 @@ export function LegalContact() {
       {/^\d{10,15}$/.test(phone) ? (
         <a href={`https://wa.me/${phone}`}>atendimento pelo WhatsApp</a>
       ) : (
-        <a href="/#atendimento">atendimento da IX Streaming</a>
+        <a href="/#atendimento">atendimento da IXTV Streaming</a>
       )}
       {' ou pelo e-mail '}
       <a href={`mailto:${supportEmail}`}>{supportEmail}</a>

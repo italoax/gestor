@@ -324,6 +324,7 @@ export function initPanelShell() {
   //  - Falha de rede NAO vira "is-off" (mantem estado anterior).
   //  - Retry rapido no boot (2 tentativas com 1s de gap) pra cobrir cold start.
   //  - Poll a cada 30s, pausado quando a aba está oculta ou recebe 429.
+  //    Na tela do WhatsApp o cartão já consulta e avisa: o poll reaproveita.
   //  - Refetch imediato em visibilitychange/focus/pageshow — cobre o caso
   //    do user voltar pra aba/app depois de ficar em outro app.
   var waFetchInflight = false;
@@ -397,7 +398,7 @@ export function initPanelShell() {
     Date.now() - recentSnapshot.at < 15000
   )
     receberEstadoWa({ detail: recentSnapshot });
-  function atualizarWaChip(refresh: boolean | Event = false) {
+  function atualizarWaChip(refresh: boolean | Event = false, maxAge = 30000) {
     if (!waChip || waFetchInflight || !window.gestorPolling.canFetch())
       return Promise.resolve();
     waFetchInflight = true;
@@ -405,7 +406,7 @@ export function initPanelShell() {
     return readShellStatus(
       waQueryKey,
       '/whatsapp/status',
-      refresh ? 1000 : 30000,
+      refresh ? 1000 : maxAge,
     )
       .then(function (s) {
         if (lifecycle.signal.aborted || revision !== waRevision) return;
@@ -438,7 +439,8 @@ export function initPanelShell() {
   if (waChip) {
     function waSchedule() {
       setTimeout(function () {
-        atualizarWaChip(true).finally(waSchedule);
+        // Menor que o intervalo: só a resposta do cartão conta como recente.
+        atualizarWaChip(false, 25000).finally(waSchedule);
       }, 30000);
     }
     waSchedule();

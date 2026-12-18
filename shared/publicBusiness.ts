@@ -20,7 +20,7 @@ export function publicOrganizationSchema() {
   return {
     '@type': 'Organization',
     '@id': `${publicSiteUrl}/#organization`,
-    name: supplier.name || 'IX Streaming',
+    name: supplier.name || 'IXTV Streaming',
     alternateName: 'IX TV',
     description: supplier.address
       ? 'Planos mensais de TV online com atendimento pelos canais informados no site.'

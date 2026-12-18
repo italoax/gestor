@@ -1,5 +1,11 @@
 'use client';
+import { randomUUID } from '../../lib/browser/random-uuid.ts';
 import { DeliveryDetail } from './DeliveryDetail.tsx';
+import { CampaignAttachment } from './CampaignAttachment.tsx';
+import {
+  campaignMediaType,
+  type CampaignMedia,
+} from '../../../../shared/campaignMedia.ts';
 import { useEffect, useState } from 'react';
 import { PanelNotice } from '../../components/ui/PanelNotice.tsx';
 import { CsrfInput, Icon } from '../../components/ui/primitives.tsx';
@@ -48,8 +54,12 @@ export function CampaignEditor({
   initialClients?: any[];
 }) {
   const [mode, setMode] = useState(item?.campanha.modo || 'unico');
-  const [key] = useState(() => crypto.randomUUID());
+  const [key] = useState(randomUUID);
   const [text, setText] = useState(item?.campanha.mensagem || '');
+  const [media, setMedia] = useState<CampaignMedia | null>(
+    item?.campanha.midia || null,
+  );
+  const [uploading, setUploading] = useState(false);
   const [selected, setSelected] = useState<number[]>(
     initialClients?.map((client) => client.id) ||
       item?.campanha.clientesIds ||
@@ -150,7 +160,10 @@ export function CampaignEditor({
             type="submit"
             form="scheduled-message-form"
             disabled={
-              !selected.length || selected.length > 1000 || !text.trim()
+              uploading ||
+              !selected.length ||
+              selected.length > 1000 ||
+              !text.trim()
             }
           >
             {initialClients
@@ -225,6 +238,12 @@ export function CampaignEditor({
               placeholder="Olá {nome}, temos uma novidade para você..."
             />
           </label>
+          <CampaignAttachment
+            token={data.page.csrfToken}
+            value={media}
+            onChange={setMedia}
+            onBusy={setUploading}
+          />
         </section>
         <section className="auto-form-section" {...tabs.panel('agenda')}>
           <div className="campaign-schedule-grid">
@@ -353,7 +372,8 @@ export function CampaignEditor({
               Limpar
             </button>
           </div>
-          {clients.loading ? (
+          {/* Ao pesquisar, a lista anterior fica até a nova chegar. */}
+          {clients.loading && !clients.rows.length ? (
             <p role="status">Carregando clientes…</p>
           ) : clients.error ? (
             <div role="alert">
@@ -399,7 +419,7 @@ export function CampaignEditor({
                   <button
                     className="btn btn-muted"
                     type="button"
-                    disabled={page === 1}
+                    disabled={clients.loading || page === 1}
                     onClick={() => setPage((value) => value - 1)}
                   >
                     Anterior
@@ -408,7 +428,7 @@ export function CampaignEditor({
                   <button
                     className="btn btn-muted"
                     type="button"
-                    disabled={!clients.more}
+                    disabled={clients.loading || !clients.more}
                     onClick={() => setPage((value) => value + 1)}
                   >
                     Próxima
@@ -471,6 +491,16 @@ export function ScheduledMessages({
                   às {String(item.horaEnvio).slice(0, 5)} · Brasília
                 </p>
                 <p className="campaign-preview">{item.campanha.mensagem}</p>
+                {item.campanha.midia && (
+                  <p className="campaign-media-name">
+                    <Icon
+                      name={
+                        campaignMediaType(item.campanha.midia.arquivo) || 'image'
+                      }
+                    />
+                    {item.campanha.midia.nome}
+                  </p>
+                )}
                 <p className="muted">
                   {item.campanha.clientesIds.length} clientes selecionados ·{' '}
                   {item.campanha.modo === 'unico'

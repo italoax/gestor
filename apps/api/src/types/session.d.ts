@@ -14,6 +14,10 @@ declare module 'express-session' {
       createdAt: number;
       attempts: number;
     };
+    // E-mail ou usuário da primeira etapa do login, para a tela voltar na senha.
+    loginIdentifier?: string;
+    // "Receber código por e-mail": o código enviado vale só nesta sessão.
+    loginCode?: import('../modules/auth/loginCode.ts').LoginCodeChallenge;
     twoFactorSetup?: { sealed: string; createdAt: number; revision: string };
   }
 }

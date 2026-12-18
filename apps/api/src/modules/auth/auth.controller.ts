@@ -17,6 +17,16 @@ import {
   startSessionSecurity,
 } from './sessionSecurity.ts';
 import { TWO_FACTOR_CHALLENGE_MS } from './twoFactor.ts';
+import {
+  LOGIN_CODE_MAX_ATTEMPTS,
+  LOGIN_CODE_MESSAGES,
+  LOGIN_CODE_MS,
+  challengeActive,
+  normalizeIdentifier,
+  requestLoginCode,
+  verifyLoginCode,
+  type LoginCodeResult,
+} from './loginCode.ts';
 interface AuthRequest extends Request {
   session: Request['session'] & {
     user?: PanelUser;
@@ -48,22 +58,119 @@ export class AuthController {
       Date.now() - challenge.createdAt < TWO_FACTOR_CHALLENGE_MS,
     );
     if (!twoFactorRequired) delete request.session.twoFactorChallenge;
+    const loginCode = request.session.loginCode;
+    const codeActive = !twoFactorRequired && challengeActive(loginCode);
+    if (!codeActive) delete request.session.loginCode;
     return sendPage(response, 'pages/login', {
       title: 'Login',
       twoFactorRequired,
+      identifier: request.session.loginIdentifier ?? '',
+      emailCode: codeActive ? { destination: loginCode!.destination } : null,
     });
   }
   @Post('login')
   async login(@Req() request: AuthRequest, @Res() response: Response) {
     delete request.session.twoFactorChallenge;
+    delete request.session.loginCode;
     const username = String(request.body?.username ?? '').trim(),
       password = String(request.body?.password ?? '');
     const user = await this.auth.authenticate(username, password);
     if (!user) {
       this.auth.recordAttempt(username, null, request.ip);
-      request.flash('error', 'Usuário ou senha inválidos.');
+      // A tela volta direto na senha, com o e-mail ou usuário já preenchido.
+      const identifier = normalizeIdentifier(username);
+      if (identifier) request.session.loginIdentifier = identifier;
+      request.flash('error', 'E-mail, usuário ou senha incorretos.');
       return response.redirect('/login');
     }
+    return this.afterFirstFactor(request, response, user);
+  }
+  // "Receber código por e-mail" (e "Reenviar código").
+  @Post('login/codigo')
+  async sendLoginCode(@Req() request: AuthRequest, @Res() response: Response) {
+    delete request.session.twoFactorChallenge;
+    const identifier = normalizeIdentifier(
+      request.body?.identifier ?? request.session.loginIdentifier,
+    );
+    if (!identifier) {
+      request.flash('error', 'Informe seu e-mail ou usuário.');
+      return response.redirect('/login');
+    }
+    request.session.loginIdentifier = identifier;
+    let result: LoginCodeResult;
+    try {
+      const sent = await requestLoginCode(identifier);
+      result = sent.result;
+      if (sent.challenge) {
+        request.session.loginCode = sent.challenge;
+        request.session.cookie.maxAge = LOGIN_CODE_MS;
+      }
+    } catch (error) {
+      console.error(
+        JSON.stringify({
+          event: 'login_code.failed',
+          code: (error as any)?.code || 'FAILED',
+        }),
+      );
+      result = 'failed';
+    }
+    // Pedido repetido com o código anterior ainda valendo: segue nele.
+    if (result !== 'sent' && result !== 'throttled')
+      delete request.session.loginCode;
+    request.flash(
+      result === 'sent' ? 'success' : 'error',
+      LOGIN_CODE_MESSAGES[result],
+    );
+    await new Promise<void>((resolve, reject) =>
+      request.session.save((error) => (error ? reject(error) : resolve())),
+    );
+    return response.redirect('/login');
+  }
+  @Post('login/codigo/verificar')
+  async verifyLoginCode(
+    @Req() request: AuthRequest,
+    @Res() response: Response,
+  ) {
+    const challenge = request.session.loginCode;
+    if (!challenge || !challengeActive(challenge)) {
+      delete request.session.loginCode;
+      request.flash(
+        'error',
+        'O código expirou. Peça um novo ou entre com a senha.',
+      );
+      return response.redirect('/login');
+    }
+    challenge.attempts++;
+    const row =
+      (await this.auth.allowAttempt(challenge.userId)) &&
+      (await verifyLoginCode(challenge, request.body?.code));
+    if (!row) {
+      this.auth.recordAttempt('email-code', null, request.ip);
+      const exhausted = challenge.attempts >= LOGIN_CODE_MAX_ATTEMPTS;
+      if (exhausted) delete request.session.loginCode;
+      request.flash(
+        'error',
+        exhausted
+          ? 'Limite de tentativas atingido. Peça um novo código ou entre com a senha.'
+          : 'Código incorreto ou vencido. Confira o e-mail mais recente.',
+      );
+      return response.redirect('/login');
+    }
+    return this.afterFirstFactor(
+      request,
+      response,
+      await this.auth.firstFactorPassed(row),
+    );
+  }
+  // Senha ou código conferidos: pede o Authenticator, se ativo, ou entra.
+  private async afterFirstFactor(
+    request: AuthRequest,
+    response: Response,
+    user: PanelUser & {
+      credentialRevision: string;
+      twoFactorRequired?: boolean;
+    },
+  ) {
     await new Promise<void>((resolve, reject) =>
       request.session.regenerate((error) =>
         error ? reject(error) : resolve(),
@@ -96,7 +203,7 @@ export class AuthController {
       delete request.session.twoFactorChallenge;
       request.flash(
         'error',
-        'A verificação expirou. Entre novamente com seu usuário e senha.',
+        'A verificação expirou. Entre novamente.',
       );
       return response.redirect('/login');
     }
@@ -126,6 +233,9 @@ export class AuthController {
   @Post('login/cancelar')
   cancelSecondFactor(@Req() request: AuthRequest, @Res() response: Response) {
     delete request.session.twoFactorChallenge;
+    delete request.session.loginCode;
+    // "Entrar com senha" volta para a senha; "Alterar" recomeça do e-mail.
+    if (request.body?.step !== 'password') delete request.session.loginIdentifier;
     return response.redirect('/login');
   }
   private async finishLogin(

@@ -1,12 +1,16 @@
 'use client';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
+import { NativeDialog } from './NativeDialog.tsx';
 import { useNativeSubmit } from '../../hooks/useNativeSubmit.ts';
 import { showPanelNotice } from '../../lib/browser/panel-feedback.ts';
 
-const Authorization = createContext<() => Promise<boolean>>(async () => false);
+const Identity = createContext<() => Promise<boolean>>(async () => false);
 
-export function PaymentAuthorization({
+/** Pede a senha (e o código, se houver) antes de mudar dados sensíveis quando
+ * o login já tem mais de 15 minutos. A tela e o que foi digitado continuam. */
+export const useIdentityConfirmation = () => useContext(Identity);
+
+export function IdentityConfirmation({
   token,
   children,
 }: {
@@ -31,6 +35,12 @@ export function PaymentAuthorization({
       resolve.current?.(false);
     };
   }, []);
+  // showModal leva o foco ao botão Fechar; o campo da senha é mais útil.
+  const password = useRef<HTMLInputElement>(null);
+  const asking = Boolean(challenge);
+  useEffect(() => {
+    if (asking) password.current?.focus();
+  }, [asking]);
   function finish(accepted: boolean) {
     confirmation.current?.abort();
     resolve.current?.(accepted);
@@ -137,12 +147,12 @@ export function PaymentAuthorization({
     }
   }
   return (
-    <Authorization.Provider value={authorize}>
+    <Identity.Provider value={authorize}>
       {children}
       {challenge && (
         <NativeDialog
           title="Confirme sua identidade"
-          className="payment-auth-dialog"
+          className="identity-dialog"
           width={440}
           onClose={() => finish(false)}
           footer={
@@ -156,33 +166,34 @@ export function PaymentAuthorization({
               </button>
               <button
                 type="submit"
-                form="payment-auth-form"
+                form="identity-form"
                 className="btn btn-primary"
                 disabled={busy}
               >
-                {busy ? 'Confirmando…' : 'Confirmar e salvar'}
+                {busy ? 'Confirmando…' : 'Confirmar'}
               </button>
             </>
           }
         >
           <form
-            id="payment-auth-form"
+            id="identity-form"
             className="modal-body"
             onSubmit={confirm}
             aria-busy={busy}
           >
             <p className="muted">
-              Confirme sua senha para salvar as configurações de pagamento.
+              Faz mais de 15 minutos que você entrou. Digite sua senha para
+              continuar.
             </p>
             <label className="field">
               Senha atual
               <input
+                ref={password}
                 className="input"
                 type="password"
                 name="password"
                 required
                 autoComplete="current-password"
-                autoFocus
               />
             </label>
             {challenge.twoFactorRequired && (
@@ -199,19 +210,19 @@ export function PaymentAuthorization({
               </label>
             )}
             {error && (
-              <p className="payment-auth-error" role="alert">
+              <p className="identity-error" role="alert">
                 {error}
               </p>
             )}
           </form>
         </NativeDialog>
       )}
-    </Authorization.Provider>
+    </Identity.Provider>
   );
 }
 
-export function useAuthorizedPaymentSubmit() {
-  const authorize = useContext(Authorization);
+export function useConfirmedSubmit() {
+  const authorize = useIdentityConfirmation();
   const nativeSubmit = useNativeSubmit();
   const approved = useRef(false);
   const waiting = useRef(false);

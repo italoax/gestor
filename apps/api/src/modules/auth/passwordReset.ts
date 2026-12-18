@@ -61,7 +61,7 @@ export function hashResetToken(token: unknown) {
     : '';
 }
 
-// Mesma regra da "Minha Conta".
+// Mesma regra da tela Configurações.
 export function passwordProblem(password: unknown, confirm: unknown) {
   if (typeof password !== 'string' || !password) return 'Informe a nova senha.';
   if (Array.from(password).length < 15) return 'A nova senha deve ter pelo menos 15 caracteres.';

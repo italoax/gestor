@@ -88,9 +88,6 @@ export function createClientPageData(
       verTestes: Boolean(locals.verTestes),
       paginacao: locals.paginacao,
       filterQuery: locals.filterQuery,
-      savedFiltersKey: locals.user?.id
-        ? `gestor:client-queries:${locals.user.id}`
-        : undefined,
       now: now.toISOString(),
     }),
   );

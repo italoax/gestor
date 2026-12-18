@@ -166,6 +166,12 @@ export function nativePageData(
       error: Array.isArray(data.error) ? data.error : [],
       success: Array.isArray(data.success) ? data.success : [],
       twoFactorRequired: data.twoFactorRequired === true,
+      identifier:
+        typeof data.identifier === 'string' ? data.identifier.slice(0, 254) : '',
+      emailCode:
+        data.emailCode && typeof data.emailCode.destination === 'string'
+          ? { destination: data.emailCode.destination }
+          : null,
     };
   if (view === 'pages/redefinir-senha')
     return {
@@ -453,7 +459,7 @@ export function nativePageData(
   if (view !== 'pages/minha-conta') return null;
   return {
     view,
-    title: 'Minha Conta',
+    title: 'Configurações',
     subtitle: '',
     page,
     user: pick(data.user, ['id', 'name', 'isAdmin']),
@@ -462,6 +468,7 @@ export function nativePageData(
     account: pick(data.account, [
       'name',
       'username',
+      'email',
       'pixChave',
       'pixNome',
       'pixTipo',

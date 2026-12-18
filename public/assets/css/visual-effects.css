@@ -5,9 +5,13 @@
   --fx-ease: cubic-bezier(0.22, 1, 0.36, 1);
   isolation: isolate;
 }
+.page-app {
+  --fx-accent: #9a6bd8;
+  --fx-glow: 122, 63, 176;
+}
 [data-theme='light'] .page-app {
-  --fx-accent: #8843aa;
-  --fx-glow: 136, 67, 170;
+  --fx-accent: #5b2a86;
+  --fx-glow: 58, 21, 96;
 }
 .fx-backdrop {
   position: fixed;
@@ -78,14 +82,9 @@
 .fx-pending:focus-within {
   opacity: 1;
 }
-.fx-spotlight {
-  --fx-x: 50%;
-  --fx-y: 0%;
-}
-body.site-effects .fx-spotlight,
-body.page-app .app-content .fx-spotlight {
+body.site-effects .fx-spotlight {
   background-image: radial-gradient(
-    480px circle at var(--fx-x) var(--fx-y),
+    480px circle at var(--fx-x, 50%) var(--fx-y, 0%),
     rgba(var(--fx-glow), 0.085),
     transparent 70%
   );
@@ -99,9 +98,7 @@ body.page-app .app-content .fx-spotlight {
     translate 0.3s var(--fx-ease);
 }
 .page-app .ui-summary :is(.stat-icon) {
-  transition:
-    rotate 0.35s var(--fx-ease),
-    scale 0.35s var(--fx-ease);
+  transition: scale 0.35s var(--fx-ease);
 }
 .page-app
   .app-content
@@ -133,9 +130,6 @@ body.page-app .app-content .fx-spotlight {
     background 0.2s ease,
     color 0.2s ease,
     border-color 0.2s ease;
-}
-.page-app .sidebar-link.active {
-  box-shadow: inset 0 0 22px #a85fcb08;
 }
 .page-app .topbar-chip.is-on .wa-dot {
   position: relative;
@@ -177,9 +171,6 @@ body.page-app .app-content .fx-spotlight {
     opacity: 0;
   }
 }
-.page-app .sidebar-link .ui-icon {
-  transition: translate 0.25s var(--fx-ease);
-}
 .page-app .cli-table tbody tr {
   transition: background-color 0.18s ease;
 }
@@ -197,7 +188,6 @@ body.page-app .app-content .fx-spotlight {
     box-shadow: 0 10px 30px #00000012;
   }
   .page-app .ui-summary > div:hover :is(.stat-icon) {
-    rotate: -6deg;
     scale: 1.07;
   }
   .page-app
@@ -218,22 +208,11 @@ body.page-app .app-content .fx-spotlight {
     box-shadow: 0 6px 22px rgba(var(--fx-glow), 0.25);
     filter: brightness(1.08);
   }
-  .page-app .sidebar-link:hover .ui-icon {
-    translate: 2px 0;
-  }
 }
-/* Entrada de cada tela do painel: curta e sem espera, para a troca de aba
-   parecer imediata (o conteúdo já começa quase visível).
-   O dashboard tem a própria entrada (native-dashboard.css). Diálogos ficam de
-   fora, porque a animação recomeçaria sempre que eles abrissem. */
-.page-app
-  .app-content
-  > .container:not(.dash)
-  > :not(dialog, .modal-overlay, link, style, script) {
-  animation: fx-rise 200ms var(--fx-ease) backwards;
-}
+/* As telas do painel aparecem prontas, sem animação de entrada: ela recomeçava
+   a cada aba e a cada salvamento, e a tela parecia piscar carregando. */
 
-/* Cards dos catálogos entram em cascata e sobem ao passar o ponteiro. */
+/* Cards dos catálogos sobem ao passar o ponteiro. */
 .page-app
   .app-content
   :is(
@@ -246,20 +225,11 @@ body.page-app .app-content .fx-spotlight {
     .wa-device,
     .auto-rule
   ) {
-  --fx-i: 0;
-  animation: fx-rise 220ms var(--fx-ease) backwards;
-  animation-delay: calc(var(--fx-i) * 20ms);
   transition:
     border-color 0.25s ease,
     box-shadow 0.25s ease,
     translate 0.3s var(--fx-ease);
 }
-.page-app .app-content :is(.catalog-card, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card, .wa-device, .auto-rule):nth-child(2) { --fx-i: 1; }
-.page-app .app-content :is(.catalog-card, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card, .wa-device, .auto-rule):nth-child(3) { --fx-i: 2; }
-.page-app .app-content :is(.catalog-card, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card, .wa-device, .auto-rule):nth-child(4) { --fx-i: 3; }
-.page-app .app-content :is(.catalog-card, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card, .wa-device, .auto-rule):nth-child(5) { --fx-i: 4; }
-.page-app .app-content :is(.catalog-card, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card, .wa-device, .auto-rule):nth-child(6) { --fx-i: 5; }
-.page-app .app-content :is(.catalog-card, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card, .wa-device, .auto-rule):nth-child(n + 7) { --fx-i: 6; }
 @media (hover: hover) and (pointer: fine) {
   .page-app
     .app-content
@@ -276,27 +246,6 @@ body.page-app .app-content .fx-spotlight {
     translate: 0 -3px;
     border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
     box-shadow: 0 14px 30px -14px rgba(var(--fx-glow), 0.45);
-  }
-  .page-app .sidebar-link:hover {
-    background: color-mix(in srgb, var(--primary) 7%, transparent);
-  }
-}
-.page-app .sidebar-link .ui-icon {
-  transition:
-    translate 0.25s var(--fx-ease),
-    scale 0.25s var(--fx-ease);
-}
-.page-app .sidebar-link:is(.active, [aria-current='page']) .ui-icon {
-  scale: 1.08;
-}
-@keyframes fx-rise {
-  from {
-    opacity: 0.35;
-    translate: 0 6px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
   }
 }
 @keyframes fx-drift {
@@ -344,7 +293,6 @@ html.fx-paused {
     .fx-spotlight,
     .btn,
     .sidebar-link,
-    .sidebar-link .ui-icon,
     .ui-summary > div,
     .stat-icon
   ) {
@@ -353,15 +301,13 @@ html.fx-paused {
 .fx-paused .fx-pending {
   opacity: 1;
 }
-.fx-paused .page-app .app-content :is(.container > *, .catalog-card, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card, .wa-device, .auto-rule) {
-  animation: none !important;
+.fx-paused .page-app .app-content :is(.catalog-card, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card, .wa-device, .auto-rule) {
   translate: none !important;
 }
 .fx-paused .ui-summary > div {
   translate: none !important;
 }
 .fx-paused .stat-icon {
-  rotate: none !important;
   scale: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -376,7 +322,6 @@ html.fx-paused {
     scroll-behavior: auto !important;
   }
   :is(.site-effects, .page-app) :is(.fx-backdrop span, .fx-enter),
-  .page-app .app-content :is(.container > *, .catalog-card, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card, .wa-device, .auto-rule),
   .page-app .topbar-chip.is-on .wa-dot,
   .page-app .topbar-chip.is-on .wa-dot::after {
     animation: none !important;
@@ -392,7 +337,6 @@ html.fx-paused {
     translate: none !important;
   }
   .page-app .stat-icon {
-    rotate: none !important;
     scale: none !important;
   }
 }

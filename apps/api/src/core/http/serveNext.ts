@@ -12,6 +12,7 @@ import {
 } from '../../../../../shared/server/notFoundDocument.ts';
 import { noStoreHeaders } from '../../../../../shared/server/cache.ts';
 import { isApkDownloadPath } from '../../../../../shared/apkDownloads.ts';
+import { isCampaignMediaPath } from '../../../../../shared/campaignMedia.ts';
 import {
   normalizePublicOrigin,
   trustedProxyAddresses,
@@ -121,7 +122,8 @@ export async function startNextFrontend({
       return;
     }
     if (destination === 'backend' && (process.env.BACKEND_SOCKET ||
-      url.pathname.startsWith('/api/avisos/apks') || isApkDownloadPath(url.pathname)))
+      url.pathname.startsWith('/api/avisos/apks') || isApkDownloadPath(url.pathname) ||
+      url.pathname === '/api/automacao/midia' || isCampaignMediaPath(url.pathname)))
       return proxyBackend(
         request,
         response,

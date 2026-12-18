@@ -5,6 +5,7 @@ import {
   regraPorVencimento,
 } from './cobrancaDestinatarios.ts';
 import { dataReservaCampanha, lerCampanha } from './campanhas.ts';
+import { campaignMediaType } from '../../../../../shared/campaignMedia.ts';
 import { normalizeDateInput } from '../../../../../shared/format.ts';
 import { normalizeMessageVariables } from '../../../../../shared/messageVariables.ts';
 
@@ -113,12 +114,16 @@ export function createAutomationPreview({
       100000,
       Math.max(1, Math.floor(Number(body.pagina) || 1)),
     );
+    const clientId = Number(body.cliente_id || 0);
+    if (!Number.isSafeInteger(clientId) || clientId < 0)
+      throw new PreviewError('Cliente inválido.');
     const group = body.grupo === 'ignorados' ? 'ignorados' : 'elegiveis';
     const { source, conditions, params } = consultaDestinatariosCobranca(
       userId,
       rule,
       date,
     );
+    if (clientId) params.previewCliente = clientId;
     const includeHistory = id > 0 && String(body.rascunho) !== '1';
     if (includeHistory) {
       params.regraId = id;
@@ -138,7 +143,7 @@ export function createAutomationPreview({
         return `WHEN NOT COALESCE((${condition}),0) THEN :reason${index}`;
       })
       .join(' ');
-    const filtered = `SELECT acessos.*,CASE ${reasons} ELSE '' END AS motivoFiltro FROM ${source} WHERE user_id=:userId`;
+    const filtered = `SELECT acessos.*,CASE ${reasons} ELSE '' END AS motivoFiltro FROM ${source} WHERE user_id=:userId${clientId ? ' AND id=:previewCliente' : ''}`;
     // Os demais filtros de cadastro continuam valendo para todos os acessos.
     // As reservas e a prevenção de duplicidade pertencem à execução do envio.
     const classified = `SELECT acessos.*,motivoFiltro AS motivo
@@ -206,7 +211,7 @@ export function createAutomationPreview({
       (!pix?.pixChave || !pix?.pixNome || !pix?.pixTipo)
     )
       warnings.push(
-        'Complete a chave, o titular e o tipo do Pix em Minha Conta antes de enviar.',
+        'Complete a chave, o titular e o tipo do Pix em Configurações antes de enviar.',
       );
     if (template.includes('{cobranca_pix}') && rule.mediaPath)
       warnings.push('A cobrança Pix precisa de um template sem anexo.');
@@ -250,7 +255,11 @@ export function createAutomationPreview({
                       text.replace(/\{senha\}/gi, '••••••'),
                       context,
                     ),
-              anexo: rule.mediaPath ? String(rule.mediaTipo || 'image') : null,
+              anexo: campaign
+                ? campaignMediaType(campaign.midia?.arquivo)
+                : rule.mediaPath
+                  ? String(rule.mediaTipo || 'image')
+                  : null,
               cobrancaPix: template.includes('{cobranca_pix}'),
               valor: Number(recipient.valor || 0),
             };

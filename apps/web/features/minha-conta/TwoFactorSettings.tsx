@@ -1,7 +1,7 @@
-'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Icon } from '../../components/ui/primitives.tsx';
+import { useIdentityConfirmation } from '../../components/ui/IdentityConfirmation.tsx';
 import { PanelNotice } from '../../components/ui/PanelNotice.tsx';
+import { AccountRow } from './AccountSection.tsx';
 
 export function TwoFactorSettings({ csrfToken }: { csrfToken: string }) {
   const [status, setStatus] = useState<{
@@ -15,6 +15,7 @@ export function TwoFactorSettings({ csrfToken }: { csrfToken: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const pending = useRef(false);
+  const authorize = useIdentityConfirmation();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -80,6 +81,7 @@ export function TwoFactorSettings({ csrfToken }: { csrfToken: string }) {
     setError('');
     try {
       const action = mode === 'setup' ? 'enable' : mode!;
+      if (action === 'enable' && !(await authorize())) return;
       const result = await request(action);
       setStatus({
         enabled: result.enabled,
@@ -108,6 +110,7 @@ export function TwoFactorSettings({ csrfToken }: { csrfToken: string }) {
     setBusy(true);
     setError('');
     try {
+      if (!(await authorize())) return;
       setSetup(await request('setup'));
       setCode('');
       setMode('setup');
@@ -157,19 +160,15 @@ export function TwoFactorSettings({ csrfToken }: { csrfToken: string }) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  const open = (next: 'disable' | 'recovery') => {
+    setCodes([]);
+    setError('');
+    setMode(next);
+  };
   return (
-    <section
-      className={`account-panel account-two-factor-panel${mode || codes.length ? ' is-expanded' : ''}`}
-      aria-labelledby="account-two-factor-title"
-    >
-      <header className="account-panel-heading account-two-factor-heading">
-        <span className="account-section-icon">
-          <Icon name="key" />
-        </span>
-        <div>
-          <h3 id="account-two-factor-title">Verificação em duas etapas</h3>
-          <p>Proteja sua conta com o Google Authenticator.</p>
-        </div>
+    <AccountRow
+      title="Verificação em duas etapas"
+      badge={
         <span
           className={`badge ${status?.enabled ? 'badge-green' : 'badge-muted'}`}
           role="status"
@@ -178,189 +177,178 @@ export function TwoFactorSettings({ csrfToken }: { csrfToken: string }) {
             ? status.enabled
               ? 'Ativada'
               : 'Desativada'
-            : 'Verificando…'}
+            : error
+              ? 'Indisponível'
+              : 'Verificando…'}
         </span>
-      </header>
-      <div className="account-editor">
-        {error && (
-          <PanelNotice inline error>
-            {error}
-          </PanelNotice>
-        )}
-        {!mode && (
-          <div className="account-two-factor-summary">
-            <p className="account-field-note">
-              {status?.enabled
-                ? `Além da senha, seu login exige um código do aplicativo. Você tem ${status.recoveryRemaining} códigos de recuperação disponíveis.`
-                : 'Ao entrar, você usará sua senha e um código de seis dígitos gerado no aplicativo.'}
-            </p>
-            {status && (
-              <div className="account-two-factor-actions">
-                {status.enabled ? (
-                  <>
-                    <button
-                      className="btn btn-muted"
-                      type="button"
-                      onClick={() => {
-                        setCodes([]);
-                        setError('');
-                        setMode('recovery');
-                      }}
-                    >
-                      Gerar novos códigos
-                    </button>
-                    <button
-                      className="btn account-danger-button"
-                      type="button"
-                      onClick={() => {
-                        setCodes([]);
-                        setError('');
-                        setMode('disable');
-                      }}
-                    >
-                      Desativar
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    className="btn btn-primary"
-                    type="button"
-                    disabled={busy}
-                    onClick={startSetup}
-                  >
-                    {busy ? 'Aguarde…' : 'Configurar autenticador'}
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-        {mode && (
-          <form
-            className="account-two-factor-form"
-            onSubmit={submit}
-            aria-busy={busy}
+      }
+      description={
+        status?.enabled
+          ? `O login pede a senha e um código do aplicativo. ${
+              status.recoveryRemaining === 1
+                ? 'Resta 1 código de recuperação.'
+                : `Restam ${status.recoveryRemaining} códigos de recuperação.`
+            }`
+          : 'Ative para o login pedir também um código do Google Authenticator.'
+      }
+      action={
+        status &&
+        !mode &&
+        (status.enabled ? (
+          <>
+            <button
+              className="btn btn-muted"
+              type="button"
+              onClick={() => open('recovery')}
+            >
+              Gerar novos códigos
+            </button>
+            <button
+              className="btn account-danger"
+              type="button"
+              onClick={() => open('disable')}
+            >
+              Desativar
+            </button>
+          </>
+        ) : (
+          <button
+            className="btn btn-muted"
+            type="button"
+            disabled={busy}
+            onClick={startSetup}
           >
-            {setup && (
-              <div className="account-authenticator-setup">
-                <div>
-                  <img
-                    src={setup.qrCode}
-                    width="240"
-                    height="240"
-                    alt="QR code para adicionar sua conta ao Google Authenticator"
-                  />
-                  <p className="account-field-note">
-                    No Google Authenticator, toque em + e em “Ler QR code”.
-                  </p>
-                </div>
-                <div>
-                  <strong>Não consegue escanear?</strong>
-                  <p className="account-field-note">
-                    Adicione uma chave de configuração no aplicativo e escolha o
-                    tipo “Baseado no horário”.
-                  </p>
-                  <code className="account-authenticator-secret">
-                    {setup.secret}
-                  </code>
-                </div>
+            {busy ? 'Aguarde…' : 'Configurar'}
+          </button>
+        ))
+      }
+    >
+      {error && (
+        <PanelNotice inline error>
+          {error}
+        </PanelNotice>
+      )}
+      {mode && (
+        <form
+          className="account-expanded"
+          onSubmit={submit}
+          aria-busy={busy}
+        >
+          {setup && (
+            <div className="account-authenticator-setup">
+              <div>
+                <img
+                  src={setup.qrCode}
+                  width="240"
+                  height="240"
+                  alt="QR code para adicionar sua conta ao Google Authenticator"
+                />
+                <p className="account-field-note">
+                  No Google Authenticator, toque em + e em “Ler QR code”.
+                </p>
               </div>
-            )}
-            <div className="account-fields">
-              {(setup || mode !== 'setup') && (
-                <label className="field">
-                  {mode === 'setup'
-                    ? 'Código do Google Authenticator'
-                    : 'Código do aplicativo ou de recuperação'}
-                  <input
-                    className="input"
-                    type="text"
-                    name="totp_code"
-                    inputMode={mode === 'setup' ? 'numeric' : 'text'}
-                    autoComplete="one-time-code"
-                    value={code}
-                    onChange={(event) => setCode(event.target.value)}
-                    required
-                    maxLength={24}
-                    disabled={busy}
-                    placeholder={
-                      mode === 'setup'
-                        ? '000000'
-                        : 'Código de seis dígitos ou de recuperação'
-                    }
-                  />
-                </label>
-              )}
+              <div>
+                <strong>Não consegue escanear?</strong>
+                <p className="account-field-note">
+                  Adicione uma chave de configuração no aplicativo e escolha o
+                  tipo “Baseado no horário”.
+                </p>
+                <code className="account-authenticator-secret">
+                  {setup.secret}
+                </code>
+              </div>
             </div>
-            <p className="account-field-note">
-              {mode === 'disable'
-                ? 'Seu login voltará a usar apenas a senha. Os códigos de recuperação serão invalidados.'
-                : mode === 'recovery'
-                  ? 'Os códigos antigos deixarão de funcionar. Guarde os novos em um lugar seguro.'
-                  : 'A proteção só será ativada depois de confirmar um código do aplicativo.'}
-            </p>
-            <div className="account-two-factor-actions">
-              <button
-                className="btn btn-muted"
-                type="button"
-                disabled={busy}
-                onClick={cancel}
-              >
-                Cancelar
-              </button>
-              <button
-                className={`btn ${mode === 'disable' ? 'account-danger-button' : 'btn-primary'}`}
-                type="submit"
-                disabled={busy}
-              >
-                {busy
-                  ? 'Aguarde…'
-                  : mode === 'setup'
-                    ? 'Ativar verificação'
-                    : mode === 'disable'
-                      ? 'Desativar verificação'
-                      : 'Gerar novos códigos'}
-              </button>
-            </div>
-          </form>
-        )}
-        {codes.length > 0 && (
-          <div
-            className="account-recovery-codes"
-            role="region"
-            aria-label="Códigos de recuperação"
-          >
-            <strong>Guarde seus códigos de recuperação</strong>
-            <p className="account-field-note">
-              Eles aparecem somente agora. Cada código permite um acesso se você
-              perder o autenticador e só pode ser usado uma vez.
-            </p>
-            <ul>
-              {codes.map((code) => (
-                <li key={code}>
-                  <code>{code}</code>
-                </li>
-              ))}
-            </ul>
-            <div className="account-two-factor-actions">
-              <button
-                className="btn btn-primary"
-                type="button"
-                onClick={downloadCodes}
-              >
-                Baixar códigos
-              </button>
-              <button
-                className="btn btn-muted"
-                type="button"
-                onClick={() => setCodes([])}
-              >
-                Já guardei
-              </button>
-            </div>
+          )}
+          <label className="field account-code">
+            {mode === 'setup'
+              ? 'Código do Google Authenticator'
+              : 'Código do aplicativo ou de recuperação'}
+            <input
+              className="input"
+              type="text"
+              name="totp_code"
+              inputMode={mode === 'setup' ? 'numeric' : 'text'}
+              autoComplete="one-time-code"
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+              required
+              maxLength={24}
+              disabled={busy}
+              placeholder={
+                mode === 'setup'
+                  ? '000000'
+                  : 'Código de seis dígitos ou de recuperação'
+              }
+            />
+          </label>
+          <p className="account-field-note">
+            {mode === 'disable'
+              ? 'Seu login voltará a usar apenas a senha. Os códigos de recuperação serão invalidados.'
+              : mode === 'recovery'
+                ? 'Os códigos antigos deixarão de funcionar. Guarde os novos em um lugar seguro.'
+                : 'A proteção só será ativada depois de confirmar um código do aplicativo.'}
+          </p>
+          <div className="account-actions">
+            <button
+              className="btn btn-muted"
+              type="button"
+              disabled={busy}
+              onClick={cancel}
+            >
+              Cancelar
+            </button>
+            <button
+              className={`btn ${mode === 'disable' ? 'account-danger' : 'btn-primary'}`}
+              type="submit"
+              disabled={busy}
+            >
+              {busy
+                ? 'Aguarde…'
+                : mode === 'setup'
+                  ? 'Ativar verificação'
+                  : mode === 'disable'
+                    ? 'Desativar verificação'
+                    : 'Gerar novos códigos'}
+            </button>
           </div>
-        )}
-      </div>
-    </section>
+        </form>
+      )}
+      {codes.length > 0 && (
+        <div
+          className="account-expanded account-recovery-codes"
+          role="region"
+          aria-label="Códigos de recuperação"
+        >
+          <strong>Guarde seus códigos de recuperação</strong>
+          <p className="account-field-note">
+            Eles aparecem somente agora. Cada código permite um acesso se você
+            perder o autenticador e só pode ser usado uma vez.
+          </p>
+          <ul>
+            {codes.map((code) => (
+              <li key={code}>
+                <code>{code}</code>
+              </li>
+            ))}
+          </ul>
+          <div className="account-actions">
+            <button
+              className="btn btn-primary"
+              type="button"
+              onClick={downloadCodes}
+            >
+              Baixar códigos
+            </button>
+            <button
+              className="btn btn-muted"
+              type="button"
+              onClick={() => setCodes([])}
+            >
+              Já guardei
+            </button>
+          </div>
+        </div>
+      )}
+    </AccountRow>
   );
 }

@@ -274,12 +274,6 @@ html:has(dialog:is(.react-dialog, .react-catalog-dialog)[open]) {
   color: var(--muted);
   font-size: 12px;
 }
-.page-app .automation-rule-dialog .auto-rule-preview-action {
-  min-height: 44px;
-  padding: 8px 12px;
-  flex: 0 0 auto;
-  font-size: 12px;
-}
 .page-app .automation-rule-dialog .auto-rule-message-preview {
   padding: 14px;
   border: 1px solid var(--border);
@@ -970,10 +964,6 @@ dialog.catalog-editor[open] {
 }
 #modal-client-access .modal-footer .btn {
   width: 100%;
-}
-:root:not([data-theme='light']) .modal-overlay .modal {
-  background: var(--surface);
-  border-color: #52485c;
 }
 
 .password-control button:has([data-password-toggle-label]) {

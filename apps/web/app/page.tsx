@@ -1,4 +1,4 @@
-import { publicShareImage } from '../lib/publicMetadata.ts';
+import { publicShareImage, publicViewport } from '../lib/publicMetadata.ts';
 import { loadSitePage } from '../lib/siteBackend.ts';
 import { publicAssetUrl } from '../lib/publicAssets.ts';
 import { LandingContent } from '../features/inicio/LandingContent.tsx';
@@ -7,9 +7,9 @@ import { publicOrganizationSchema, publicSiteUrl } from '../../../shared/publicB
 import { publicSiteFacts } from '../../../shared/publicSiteFacts.ts';
 
 export const dynamic = 'force-dynamic';
-const title = 'IX Streaming | IPTV e planos de TV online';
+const title = 'IXTV Streaming | IPTV e planos de TV online';
 const description =
-  'Conheça a IX Streaming: planos de IPTV e TV online a partir de R$ 25 por mês. Confira aparelhos compatíveis e tire suas dúvidas pelo WhatsApp.';
+  'Conheça a IXTV Streaming: planos de IPTV e TV online a partir de R$ 25 por mês. Confira aparelhos compatíveis e tire suas dúvidas pelo WhatsApp.';
 export const metadata = {
   title,
   description,
@@ -23,16 +23,16 @@ export const metadata = {
   openGraph: {
     title,
     description:
-      'Planos de IPTV e TV online a partir de R$ 25 por mês. Confira as opções e aparelhos compatíveis na IX Streaming.',
+      'Planos de IPTV e TV online a partir de R$ 25 por mês. Confira as opções e aparelhos compatíveis na IXTV Streaming.',
     url: 'https://ixstreaming.com.br/',
-    siteName: 'IX Streaming',
+    siteName: 'IXTV Streaming',
     locale: 'pt_BR',
     type: 'website',
     images: [publicShareImage],
   },
   twitter: { card: 'summary_large_image', images: [publicShareImage.url] },
 };
-export const viewport = { themeColor: '#4a1673' };
+export const viewport = publicViewport;
 const organization = publicOrganizationSchema();
 const structuredData = {
   '@context': 'https://schema.org',
@@ -41,7 +41,7 @@ const structuredData = {
     {
       '@type': 'WebSite',
       '@id': `${publicSiteUrl}/#website`,
-      name: 'IX Streaming',
+      name: 'IXTV Streaming',
       url: `${publicSiteUrl}/`,
       inLanguage: 'pt-BR',
       publisher: { '@id': `${publicSiteUrl}/#organization` },
@@ -56,7 +56,7 @@ const structuredData = {
       provider: { '@id': `${publicSiteUrl}/#organization` },
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
-        name: 'Planos IX Streaming',
+        name: 'Planos IXTV Streaming',
         itemListElement: publicSiteFacts.plans.map((plan) => ({
           '@type': 'Offer',
           name: plan.name,

@@ -117,6 +117,7 @@ try {
     auth: {
       twoFactor,
       queryOne,
+      queryRows,
       comparePassword: bcrypt.compare,
       loginAttempts: createLoginAttempts({
         execute,

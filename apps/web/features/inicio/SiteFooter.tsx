@@ -9,7 +9,7 @@ export function SiteFooter({
 }) {
   return (
     <footer className="wrap site-footer">
-      <p>© 2025–{year} ixstreaming</p>
+      <p>© 2025–{year} IXTV Streaming</p>
       <nav className="site-legal-links" aria-label="Informações legais">
         <a href="/politica-de-privacidade">Política de Privacidade</a>
         <a href="/termos-de-uso">Termos de Uso</a>

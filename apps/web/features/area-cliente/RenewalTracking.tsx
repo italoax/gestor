@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatMoney } from '../../../../shared/format.ts';
 import { displayTimestamp } from '../../../../shared/displayDate.ts';
+import { pollingPause } from '../../lib/browser/polling.ts';
 
 export function usePortalRenewals(data: any) {
   const [snapshot, setSnapshot] = useState({
@@ -12,17 +13,20 @@ export function usePortalRenewals(data: any) {
   const [busy, setBusy] = useState(false);
   const request = useRef<AbortController | null>(null);
   const alive = useRef(false);
+  const pausedUntil = useRef(0);
   const enabled = Boolean(data.cliente);
   const identity = data.cliente?.user;
   useEffect(() => {
     setSnapshot({ renovacoes: data.renovacoes || [], assinatura: null });
   }, [data]);
-  const refresh = useCallback(async () => {
-    if (!enabled || !alive.current || request.current || document.hidden)
-      return;
+  // A consulta automática não mexe no botão; só o clique mostra "Atualizando…".
+  const refresh = useCallback(async (automatic = false) => {
+    if (!enabled || !alive.current || document.hidden) return;
+    if (automatic && Date.now() < pausedUntil.current) return;
+    if (!automatic) setBusy(true);
+    if (request.current) return;
     const controller = new AbortController();
     request.current = controller;
-    setBusy(true);
     try {
       const response = await fetch('/area-cliente/renovacoes', {
         headers: { Accept: 'application/json' },
@@ -32,6 +36,7 @@ export function usePortalRenewals(data: any) {
           AbortSignal.timeout(15000),
         ]),
       });
+      pausedUntil.current = Date.now() + pollingPause(response);
       if (!response.ok || response.redirected) throw Error();
       const result = await response.json();
       if (!result.ok || !Array.isArray(result.renovacoes) || !result.assinatura)
@@ -58,8 +63,8 @@ export function usePortalRenewals(data: any) {
       return () => {
         alive.current = false;
       };
-    const timer = setInterval(() => void refresh(), 20000);
-    const resume = () => void refresh();
+    const timer = setInterval(() => void refresh(true), 20000);
+    const resume = () => void refresh(true);
     window.addEventListener('focus', resume);
     document.addEventListener('visibilitychange', resume);
     return () => {

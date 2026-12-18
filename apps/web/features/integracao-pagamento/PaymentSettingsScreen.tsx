@@ -5,9 +5,9 @@ import { CsrfInput, Icon } from '../../components/ui/primitives.tsx';
 import { NativePanel } from '../../components/layout/NativePanel.tsx';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import {
-  PaymentAuthorization,
-  useAuthorizedPaymentSubmit,
-} from './PaymentAuthorization.tsx';
+  IdentityConfirmation,
+  useConfirmedSubmit,
+} from '../../components/ui/IdentityConfirmation.tsx';
 
 function SettingsForm({
   token,
@@ -18,7 +18,7 @@ function SettingsForm({
   action?: string;
   children?: React.ReactNode;
 }) {
-  const submit = useAuthorizedPaymentSubmit();
+  const submit = useConfirmedSubmit();
   return (
     <form method="post" action="/integracao-pagamento" onSubmit={submit}>
       <CsrfInput token={token} />
@@ -39,7 +39,7 @@ function ProviderEditor({
   onClose?: (...args: any[]) => any;
 }) {
   const info = paymentProviders[provider.id],
-    submit = useAuthorizedPaymentSubmit();
+    submit = useConfirmedSubmit();
   return (
     <NativeDialog
       className="payment-provider-dialog"
@@ -162,7 +162,7 @@ export function PaymentSettingsScreen({ data }: { data?: any }) {
   const [editor, setEditor] = useState(null);
   const active = data.providers.filter((provider) => provider.ativo);
   return (
-    <PaymentAuthorization token={data.page.csrfToken}>
+    <IdentityConfirmation token={data.page.csrfToken}>
       <NativePanel data={data} path="/integracao-pagamento">
         <div
           className="container page-integracao-pag"
@@ -345,6 +345,6 @@ export function PaymentSettingsScreen({ data }: { data?: any }) {
           />
         )}
       </NativePanel>
-    </PaymentAuthorization>
+    </IdentityConfirmation>
   );
 }

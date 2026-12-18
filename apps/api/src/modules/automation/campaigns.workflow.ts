@@ -4,13 +4,30 @@ import {
 } from './campanhas.ts';
 import { appNowSql, appTodayIso } from '../../../../../shared/dates.ts';
 import { normalizeDateInput } from '../../../../../shared/format.ts';
+import { normalizeMessageVariables } from '../../../../../shared/messageVariables.ts';
+import { campaignMediaStore, type CampaignMediaStore } from './campaignMedia.ts';
 
 export function createCampaignActions({
   queryRows,
   queryOne,
   execute,
   withTransaction,
+  media = campaignMediaStore,
+}: {
+  queryRows: (sql: string, params?: any) => Promise<any[]>;
+  queryOne: (sql: string, params?: any) => Promise<any>;
+  execute: (sql: string, params?: any) => Promise<any>;
+  withTransaction: (run: (conn: any) => Promise<any>) => Promise<any>;
+  media?: Pick<CampaignMediaStore, 'resolve' | 'remove'>;
 }) {
+  // O envio já foi salvo ou apagado: falhar aqui só deixa um arquivo para a
+  // limpeza automática.
+  const discardMedia = (userId, campaignConfig) => {
+    const arquivo = lerCampanha(campaignConfig)?.midia?.arquivo;
+    return media.remove(userId, arquivo).catch((error) =>
+      console.warn('[envios] anexo antigo não removido:', error?.code || error?.message),
+    );
+  };
   return {
     async clients(input, reply) {
       const userId = input.session.user.id;
@@ -59,6 +76,7 @@ export function createCampaignActions({
             'DELETE FROM cobrancas WHERE id=:id AND user_id=:userId AND campanha_config IS NOT NULL',
             { id, userId },
           );
+          await discardMedia(userId, previous.campanhaConfig);
           input.flash('success', 'Envio automático excluído.');
           return redirect();
         }
@@ -107,11 +125,21 @@ export function createCampaignActions({
         const modo = String(body.modo);
         const data =
           modo === 'unico' ? normalizeDateInput(body.data_envio) : null;
+        const mensagem = String(body.mensagem || '').trim();
+        const arquivo = String(body.midia_arquivo || '');
+        const midia = arquivo
+          ? await media.resolve(userId, arquivo, String(body.midia_nome || ''))
+          : null;
+        if (midia && normalizeMessageVariables(mensagem).includes('{cobranca_pix}'))
+          throw new Error(
+            'A cobrança Pix não aceita anexo. Remova o arquivo ou a variável {cobranca_pix}.',
+          );
         const config = lerCampanha({
           versao: 1,
           modo,
           data,
-          mensagem: String(body.mensagem || '').trim(),
+          mensagem,
+          midia,
           clientesIds: ids,
           chave: previous
             ? lerCampanha(previous.campanhaConfig).chave
@@ -196,6 +224,7 @@ export function createCampaignActions({
             );
           }
         });
+        if (previous) await discardMedia(userId, previous.campanhaConfig);
         input.flash(
           'success',
           previous

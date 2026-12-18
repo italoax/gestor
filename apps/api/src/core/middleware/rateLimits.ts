@@ -58,6 +58,11 @@ export function createRateLimiters({
       windowMs: 15 * 60_000,
       limit: 10,
     }),
+    // "Receber código por e-mail": poucos envios por IP.
+    loginCodeRateLimit: make('login-code-ip', {
+      windowMs: 15 * 60_000,
+      limit: 10,
+    }),
     aliasRateLimit: make('alias-ip', { windowMs: 60_000, limit: 60 }),
     criarPixRateLimit: make('pix-ip', { windowMs: 5 * 60_000, limit: 10 }),
     // Relatos de erro do navegador: uma tela quebrando em loop não enche o banco.
@@ -78,6 +83,7 @@ export const {
   adminWriteRateLimit,
   portalRateLimit,
   passwordResetRateLimit,
+  loginCodeRateLimit,
   aliasRateLimit,
   criarPixRateLimit,
   termsAcceptanceRateLimit,

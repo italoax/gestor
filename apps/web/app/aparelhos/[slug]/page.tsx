@@ -8,7 +8,9 @@ import {
   deviceContactUrl,
 } from '../../../features/inicio/DevicePages.tsx';
 import { findPublicDevice } from '../../../../../shared/publicDevices.ts';
-import { publicPageMetadata } from '../../../lib/publicMetadata.ts';
+import { publicPageMetadata, publicViewport } from '../../../lib/publicMetadata.ts';
+
+export const viewport = publicViewport;
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -45,8 +47,9 @@ export default async function DevicePage({ params }: Props) {
           <DevicePlanCards device={device} />
           {device.planNote && <p>{device.planNote}</p>}
           <p>
-            Cada crédito equivale a 1 tela. O teste do plano de R$ 25 vale
-            para aparelhos onde ele nunca foi instalado.
+            Cada crédito equivale a 1 tela.
+            {device.plans.includes('android') &&
+              ' O teste do plano de R$ 25 vale para aparelhos onde ele nunca foi instalado.'}
           </p>
         </section>
 

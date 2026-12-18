@@ -82,7 +82,7 @@ export const messageVariables = [
     name: 'pix',
     label: 'Chave Pix',
     group: 'Pagamentos',
-    description: 'Somente a chave Pix cadastrada em Minha conta.',
+    description: 'Somente a chave Pix cadastrada em Configurações.',
   },
   {
     name: 'pix_bloco',

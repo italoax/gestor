@@ -16,11 +16,16 @@ export function initVisualEffects() {
   } catch {
     /* Storage is optional. */
   }
-  const backdrop = document.createElement('div');
-  backdrop.className = 'fx-backdrop';
-  backdrop.setAttribute('aria-hidden', 'true');
-  backdrop.innerHTML = '<span></span><span></span>';
-  body.prepend(backdrop);
+  // No painel os efeitos reiniciam a cada aba e a cada salvamento. O fundo fica
+  // na página entre um reinício e outro; recriá-lo fazia a tela piscar.
+  let backdrop = body.querySelector<HTMLElement>(':scope > .fx-backdrop');
+  if (!backdrop) {
+    backdrop = document.createElement('div');
+    backdrop.className = 'fx-backdrop';
+    backdrop.setAttribute('aria-hidden', 'true');
+    backdrop.innerHTML = '<span></span><span></span>';
+    body.prepend(backdrop);
+  }
   let observer: IntersectionObserver | undefined;
   let mutation: MutationObserver | undefined;
   let prepareFrame = 0;
@@ -42,10 +47,13 @@ export function initVisualEffects() {
     updatePreference();
   });
 
-  const cards =
-    '.ui-summary > div, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card';
+  const cards = landing
+    ? '.lp-benefit, .lp-step, .lp-plan'
+    : '.ui-summary > div, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card';
+  // O topo da página entra só por CSS, já na primeira pintura; escondê-lo
+  // aqui fazia o texto aparecer, sumir na hidratação e entrar de novo.
   const reveal = landing
-    ? '.lp-hero-copy, .lp-hero-art, .lp-step, .plan-finder, .lp-plan, .lp-checklist, .lp-table-card, .lp-faq-list details'
+    ? '.lp-heading, .lp-benefit, .lp-step, .plan-finder, .lp-plan, .lp-warning, .lp-table-card, .lp-faq-list details'
     : '.app-content > .container > .ui-summary > div, .ui-toolbar, .disp-card, .plano-card, .srv-card, .msg-card, .int-pag-card, .wa-device, .auto-rule';
   const seen = new WeakSet();
   if ('IntersectionObserver' in window) {
@@ -70,11 +78,16 @@ export function initVisualEffects() {
     // A revelação gradual é reservada à página pública.
     if (!landing || !observer || paused || reduce.matches) return;
     (document.querySelectorAll(reveal) as NodeListOf<HTMLElement>).forEach(
-      (el, index) => {
+      (el) => {
         if (seen.has(el)) return;
         seen.add(el);
         prepared.add(el);
-        el.style.setProperty('--fx-delay', `${Math.min(index % 4, 3) * 65}ms`);
+        // Cascata pela posição entre os irmãos: cartões lado a lado entram
+        // em sequência, e cada seção recomeça do zero.
+        const position = el.parentElement
+          ? Array.prototype.indexOf.call(el.parentElement.children, el)
+          : 0;
+        el.style.setProperty('--fx-delay', `${Math.min(position, 5) * 80}ms`);
         el.classList.add('fx-pending');
         observer.observe(el);
       },
@@ -153,7 +166,9 @@ export function initVisualEffects() {
 
   let progress: HTMLDivElement | undefined;
   let scrollFrame = 0;
-  if (landing) {
+  // Só com mouse: no celular o Safari pinta a própria barra com a cor de
+  // elementos fixos no topo, e a linha fazia essa barra mudar ao rolar.
+  if (landing && finePointer.matches) {
     progress = document.createElement('div');
     progress.className = 'fx-scroll-line';
     progress.setAttribute('aria-hidden', 'true');
@@ -177,8 +192,9 @@ export function initVisualEffects() {
     cancelAnimationFrame(prepareFrame);
     cancelAnimationFrame(pointerFrame);
     cancelAnimationFrame(scrollFrame);
-    backdrop.remove();
     progress?.remove();
+    if (!landing) return;
+    backdrop.remove();
     document.documentElement.classList.remove('fx-paused');
     for (const element of prepared) {
       element.classList.remove('fx-spotlight', 'fx-pending', 'fx-enter');

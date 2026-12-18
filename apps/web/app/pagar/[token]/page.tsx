@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 // Cor da barra do celular igual ao fundo desta página.
 export const viewport = { themeColor: '#0b1220' };
 export const metadata = {
-  title: 'Pagamento | ixstreaming',
+  title: 'Pagamento | IXTV Streaming',
   robots: { index: false, follow: false },
 };
 export default async function Page() {

@@ -377,18 +377,7 @@
     r 180ms ease,
     opacity 180ms ease;
 }
-/* Cartões abaixo da dobra esperam ficar visíveis para entrar. */
-.page-app .dash[data-dash-motion='on'] [data-dash-reveal]:not([data-dash-entered]):not(:focus-within) {
-  opacity: 0;
-}
-.page-app .dash[data-dash-motion='on'] [data-dash-entered='true'] {
-  animation: dash-card-enter 260ms cubic-bezier(0.22, 1, 0.36, 1)
-    var(--dash-entry-delay, 0ms) backwards;
-}
-.dash[data-dash-motion='on'] [data-dash-entered='true'] [data-dash-number] {
-  animation: dash-number-enter 200ms ease-out var(--dash-entry-delay, 0ms)
-    backwards;
-}
+/* Os cartões aparecem prontos; só os gráficos se desenham ao ficar visíveis. */
 .dash[data-dash-motion='on'] [data-dash-entered='true'] .dash-series-line {
   stroke-dasharray: 1;
   animation: dash-series-draw 450ms cubic-bezier(0.22, 1, 0.36, 1) var(--dash-entry-delay, 0ms) backwards;
@@ -405,31 +394,10 @@
 .page-app:has(.dash[data-dash-paused='true']) .notif-bell-svg {
   animation-play-state: paused !important;
 }
-.page-app:has(.dash[data-react-page='dashboard'])
-  .notif-bell-btn.has-unread
-  .notif-bell-svg {
-  transform-origin: center 3px;
-  animation: dash-bell-ring 300ms ease-out;
-}
 .page-app:has(.dash[data-react-page='dashboard']) .notif-bell-svg {
   transition:
     transform 180ms ease,
     color 180ms ease;
-}
-.page-app:has(.dash[data-react-page='dashboard'])
-  .notif-bell-btn.has-unread
-  .topbar-badge {
-  animation: dash-number-enter 200ms ease-out;
-}
-.page-app:has(.dash[data-dash-motion='on']) .topbar-chip.is-on .wa-dot::after {
-  content: '';
-  position: absolute;
-  inset: -3px;
-  border: 1px solid var(--success);
-  border-radius: 50%;
-  opacity: 0;
-  animation: dash-status-pulse 280ms ease-out 2;
-  pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
   .page-app .dash .dash-action-link:hover {
@@ -456,16 +424,6 @@
   from {
     opacity: 0.35;
     transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@keyframes dash-number-enter {
-  from {
-    opacity: 0.65;
-    transform: translateY(3px);
   }
   to {
     opacity: 1;
@@ -527,27 +485,6 @@
   }
   to {
     transform: scaleX(1);
-  }
-}
-@keyframes dash-bell-ring {
-  20% {
-    transform: rotate(-9deg);
-  }
-  55% {
-    transform: rotate(7deg);
-  }
-  80% {
-    transform: rotate(-3deg);
-  }
-}
-@keyframes dash-status-pulse {
-  from {
-    opacity: 0.5;
-    transform: scale(0.8);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.4);
   }
 }
 @media (prefers-reduced-motion: reduce) {

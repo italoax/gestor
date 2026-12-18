@@ -1,6 +1,19 @@
+import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
+
+// O servidor de dev escuta em 0.0.0.0; libera os IPs desta máquina na rede
+// para que o celular carregue os arquivos de desenvolvimento do Next.
+const lanAddresses = () =>
+  Object.values(networkInterfaces())
+    .flat()
+    .filter((net) => net && net.family === 'IPv4')
+    .map((net) => net.address);
+
 // Configuração em JavaScript para dispensar o compilador SWC na inicialização.
 export default {
+  ...(process.env.NODE_ENV === 'production'
+    ? {}
+    : { allowedDevOrigins: lanAddresses() }),
   poweredByHeader: false,
   devIndicators: false,
   productionBrowserSourceMaps: false,

@@ -8,12 +8,12 @@ const toolFacts = {
   })),
   trials: {
     androidPlan: 'Teste de 3 dias, se nunca foi instalado no aparelho.',
-    multidispositivosPlan: 'Teste de 4 horas.',
+    iphoneSmartTvPlan: 'Teste de 4 horas.',
     request: 'Solicite o teste pelo WhatsApp.',
   },
   faqs: publicSiteFacts.faqs,
   company: {
-    name: 'IX Streaming',
+    name: 'IXTV Streaming',
     website: 'https://ixstreaming.com.br/',
     about: 'https://ixstreaming.com.br/sobre',
     instagram: 'https://www.instagram.com/ixstreaming/',
@@ -51,7 +51,7 @@ export function registerSiteInformationTool() {
   const registration = modelContext.registerTool({
     name: 'ixstreaming_get_public_information',
     description:
-      'Consulta informações públicas da IX Streaming sobre planos, compatibilidade, testes, contato e documentos legais.',
+      'Consulta informações públicas da IXTV Streaming sobre planos, compatibilidade, testes, contato e documentos legais.',
     inputSchema: {
       type: 'object',
       properties: {

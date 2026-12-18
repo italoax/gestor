@@ -43,8 +43,8 @@ export function createLandingWorkflow({
           contact
             ? `https://wa.me/${contact}?text=${encodeURIComponent(
                 price
-                  ? `Olá! Quero conhecer o plano de R$ ${price}/mês da ixstreaming.`
-                  : 'Olá! Quero conhecer os planos da ixstreaming.',
+                  ? `Olá! Quero conhecer o plano de R$ ${price}/mês da IXTV Streaming.`
+                  : 'Olá! Quero conhecer os planos da IXTV Streaming.',
               )}`
             : '#contato';
         reply.render('pages/ix-streaming', {

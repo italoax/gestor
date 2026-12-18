@@ -26,7 +26,7 @@ export function createAccountWorkflow({
             { id: input.session.user.id },
           );
           reply.render('pages/minha-conta', {
-            title: 'Minha Conta',
+            title: 'Configurações',
             account: user,
           });
         } catch (error) {
@@ -72,7 +72,7 @@ export function createAccountWorkflow({
           });
           input.flash(
             'success',
-            'Chave PIX salva. Use a tag {pix} nas mensagens.',
+            'Chave Pix salva.',
           );
           return reply.redirect('/minha-conta');
         } catch (error) {

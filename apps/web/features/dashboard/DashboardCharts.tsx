@@ -200,11 +200,14 @@ export function SeriesChart({
 function heat(ratio) {
   return `color-mix(in srgb, var(--chart-map-high) ${20 + Math.max(0, Math.min(1, ratio)) * 80}%, var(--chart-map-low))`;
 }
+// Guardados entre as visitas para o mapa não voltar a "Carregando".
+const loadedMaps: Record<string, any> = {};
 export function GeographyMap({ data, kind }: { data?: any; kind?: any }) {
   const container = useRef<HTMLDivElement>(null);
-  const [map, setMap] = useState(null),
+  const [map, setMap] = useState(loadedMaps[kind] ?? null),
     [failed, setFailed] = useState(false);
   useEffect(() => {
+    if (loadedMaps[kind]) return setMap(loadedMaps[kind]);
     let cancelled = false;
     let observer: IntersectionObserver | undefined;
     const loadMap = () => {
@@ -215,6 +218,7 @@ export function GeographyMap({ data, kind }: { data?: any; kind?: any }) {
           : import('@svg-maps/world');
       module
         .then((value) => {
+          loadedMaps[kind] = value.default;
           if (!cancelled) startTransition(() => setMap(value.default));
         })
         .catch(() => {

@@ -5,8 +5,11 @@ export const publicShareImage = {
   url: `${publicSiteUrl}/assets/images/og-ixstreaming.png`,
   width: 1200,
   height: 630,
-  alt: 'IX Streaming: assista TV online no aparelho que você já tem',
+  alt: 'IXTV Streaming: assista TV online no aparelho que você já tem',
 };
+
+// Cor da barra do navegador no celular: o topo roxo das páginas públicas.
+export const publicViewport = { themeColor: '#1d0a2e' };
 
 // Metadados comuns das páginas públicas indexáveis.
 export function publicPageMetadata({
@@ -28,7 +31,7 @@ export function publicPageMetadata({
       title,
       description,
       url,
-      siteName: 'IX Streaming',
+      siteName: 'IXTV Streaming',
       locale: 'pt_BR',
       type: 'website',
       images: [publicShareImage],

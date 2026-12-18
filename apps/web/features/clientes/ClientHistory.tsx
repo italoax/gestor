@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { NativeDialog } from '../../components/ui/NativeDialog.tsx';
 import { formatMoney } from '../../../../shared/format.ts';
 import { displayTimestamp } from '../../../../shared/displayDate.ts';
+import { pollingPause } from '../../lib/browser/polling.ts';
 
 export function ClientHistory({
   client,
@@ -16,12 +17,13 @@ export function ClientHistory({
   useEffect(() => {
     const controller = new AbortController();
     let inFlight = false;
+    let pausedUntil = 0;
     const load = async () => {
-      if (inFlight || document.hidden) return;
+      if (inFlight || document.hidden || Date.now() < pausedUntil) return;
       inFlight = true;
       setState((previous) =>
         previous.data
-          ? { ...previous, error: '' }
+          ? previous
           : { loading: true, error: '', data: null },
       );
       try {
@@ -36,6 +38,7 @@ export function ClientHistory({
             ]),
           },
         );
+        pausedUntil = Date.now() + pollingPause(response);
         if (!response.ok || response.redirected) throw Error();
         const data = await response.json();
         if (!data.ok || !Array.isArray(data.events)) throw Error();

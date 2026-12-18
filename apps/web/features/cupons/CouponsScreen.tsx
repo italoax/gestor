@@ -29,7 +29,17 @@ const badge = {
   Esgotado: 'badge-yellow',
 };
 
-function CouponForm({ coupon, token, onCancel }: { coupon: Coupon | null; token?: string; onCancel: () => void }) {
+function CouponForm({
+  coupon,
+  token,
+  focusCode,
+  onCancel,
+}: {
+  coupon: Coupon | null;
+  token?: string;
+  focusCode: boolean;
+  onCancel: () => void;
+}) {
   const [tipo, setTipo] = useState(coupon?.tipo || 'percentual');
   return (
     <form className="rel-card-form" method="post" action="/cupons">
@@ -48,7 +58,7 @@ function CouponForm({ coupon, token, onCancel }: { coupon: Coupon | null; token?
           placeholder="VOLTA10"
           defaultValue={coupon?.codigo || ''}
           autoComplete="off"
-          autoFocus
+          autoFocus={focusCode}
           onInput={(event) => {
             const input = event.currentTarget;
             input.value = input.value.toUpperCase().replace(/\s+/g, '');
@@ -145,6 +155,13 @@ export function CouponsScreen({ data }: { data?: any }) {
   const coupons: Coupon[] = data.cupons || [];
   const token = data.page?.csrfToken;
   const [editing, setEditing] = useState<Coupon | null | 'novo'>(coupons.length ? null : 'novo');
+  // Sem cupons, o formulário já vem aberto ao entrar na página; o campo só
+  // recebe o foco quando a pessoa clica em Novo cupom ou Editar.
+  const [openedByClick, setOpenedByClick] = useState(false);
+  const openForm = (target: Coupon | 'novo') => {
+    setOpenedByClick(true);
+    setEditing(target);
+  };
   const totais = coupons.reduce(
     (soma, cupom) => ({ usos: soma.usos + cupom.usos, desconto: soma.desconto + cupom.descontoTotal, receita: soma.receita + cupom.receita }),
     { usos: 0, desconto: 0, receita: 0 },
@@ -159,7 +176,7 @@ export function CouponsScreen({ data }: { data?: any }) {
             Divulgue o código numa mensagem ou use na sequência de recuperação em Relatórios.
           </p>
           {editing === null && (
-            <button type="button" className="btn btn-primary" onClick={() => setEditing('novo')}>
+            <button type="button" className="btn btn-primary" onClick={() => openForm('novo')}>
               <Icon name="plus" />
               <span>Novo cupom</span>
             </button>
@@ -170,6 +187,7 @@ export function CouponsScreen({ data }: { data?: any }) {
             key={editing === 'novo' ? 'novo' : editing.id}
             coupon={editing === 'novo' ? null : editing}
             token={token}
+            focusCode={openedByClick}
             onCancel={() => setEditing(null)}
           />
         )}
@@ -230,7 +248,7 @@ export function CouponsScreen({ data }: { data?: any }) {
                     <td className="num">{formatMoney(coupon.receita)}</td>
                     <td>
                       <div className="cup-actions">
-                        <button type="button" className="btn btn-muted" onClick={() => setEditing(coupon)} title="Editar cupom">
+                        <button type="button" className="btn btn-muted" onClick={() => openForm(coupon)} title="Editar cupom">
                           <Icon name="edit" />
                           <span className="sr-only">Editar {coupon.codigo}</span>
                         </button>

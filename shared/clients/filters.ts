@@ -159,30 +159,3 @@ function matchesDuePeriod(
 export function clientFilterToday(now: Date) {
   return appTodayIso(now);
 }
-
-export type SavedClientQuery = { name: string; query: string };
-export function readSavedClientQueries(
-  value: string | null,
-): SavedClientQuery[] {
-  try {
-    const items = JSON.parse(value || '[]');
-    if (!Array.isArray(items)) return [];
-    return items
-      .filter(
-        (item) =>
-          item &&
-          typeof item.name === 'string' &&
-          item.name.trim() &&
-          item.name.length <= 60 &&
-          typeof item.query === 'string' &&
-          item.query.length <= 2000,
-      )
-      .slice(0, 20)
-      .map((item) => ({
-        name: item.name.trim(),
-        query: writeClientFilters(readClientFilters(item.query)),
-      }));
-  } catch {
-    return [];
-  }
-}

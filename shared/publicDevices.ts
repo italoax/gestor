@@ -19,27 +19,27 @@ export type PublicDevice = {
 };
 
 // Data da última revisão do conteúdo destas páginas, usada no sitemap.
-export const devicePagesUpdated = '2026-12-06';
+export const devicePagesUpdated = '2026-12-17';
 
 export const devicePlans: Record<
   DevicePlan,
   { name: string; price: number; trial: string }
 > = {
-  android: { name: 'ixstreaming Android', price: 25, trial: '3 dias' },
-  multi: { name: 'ixstreaming Multidispositivos', price: 30, trial: '4 horas' },
+  android: { name: 'Plano Android', price: 25, trial: '3 dias' },
+  multi: { name: 'Plano iPhone e Smart TV', price: 30, trial: '4 horas' },
 };
 
 export const publicDevices: PublicDevice[] = [
   {
     slug: 'celular-android',
     name: 'Celular e tablet Android',
-    title: 'TV online no celular Android | IX Streaming',
+    title: 'TV online no celular Android | IXTV Streaming',
     description:
-      'Assista TV online no celular ou tablet Android com a IX Streaming. Plano a partir de R$ 25 por mês, teste de 3 dias e ajuda na instalação pelo WhatsApp.',
+      'Assista TV online no celular ou tablet Android com a IXTV Streaming. Plano a partir de R$ 25 por mês, teste de 3 dias e ajuda na instalação pelo WhatsApp.',
     heading: 'TV online no celular e tablet Android',
     intro:
-      'Celulares e tablets Android funcionam nos dois planos da IX Streaming. Para quem vai assistir só no Android, o plano de R$ 25 por mês costuma ser a escolha mais econômica.',
-    plans: ['android', 'multi'],
+      'Celulares e tablets Android usam o Plano Android da IXTV Streaming, de R$ 25 por mês, com teste de 3 dias se o aplicativo nunca foi instalado no aparelho.',
+    plans: ['android'],
     findModel: {
       path: 'Configurações > Sobre o telefone (ou Sobre o tablet)',
       detail:
@@ -54,13 +54,13 @@ export const publicDevices: PublicDevice[] = [
   {
     slug: 'tv-box',
     name: 'TV Box, Mi TV Stick e Mi Box',
-    title: 'TV online na TV Box, Mi TV Stick e Mi Box | IX Streaming',
+    title: 'TV online na TV Box, Mi TV Stick e Mi Box | IXTV Streaming',
     description:
-      'Transforme a TV em smart com TV Box, Mi TV Stick ou Mi Box e assista TV online com a IX Streaming. Plano Android de R$ 25 por mês com teste de 3 dias.',
+      'Transforme a TV em smart com TV Box, Mi TV Stick ou Mi Box e assista TV online com a IXTV Streaming. Plano Android de R$ 25 por mês com teste de 3 dias.',
     heading: 'TV online na TV Box, Mi TV Stick e Mi Box',
     intro:
-      'Aparelhos com Android ou Android TV ligados na entrada HDMI, como TV Box, Xiaomi Mi TV Stick e Mi Box, funcionam nos dois planos. O plano Android, de R$ 25 por mês, atende bem quem assiste nesses aparelhos.',
-    plans: ['android', 'multi'],
+      'Aparelhos com Android ou Android TV ligados na entrada HDMI, como TV Box, Xiaomi Mi TV Stick e Mi Box, usam o Plano Android, de R$ 25 por mês.',
+    plans: ['android'],
     findModel: {
       path: 'Configurações > Preferências do dispositivo > Sobre',
       detail:
@@ -75,13 +75,13 @@ export const publicDevices: PublicDevice[] = [
   {
     slug: 'smart-tv-android',
     name: 'Smart TV com Android TV ou Google TV',
-    title: 'TV online na Smart TV Android TV e Google TV | IX Streaming',
+    title: 'TV online na Smart TV Android TV e Google TV | IXTV Streaming',
     description:
-      'Assista TV online na Smart TV com Android TV ou Google TV (TCL, Philips, Sony, AOC, Philco, Toshiba) com a IX Streaming. Plano de R$ 25 por mês.',
+      'Assista TV online na Smart TV com Android TV ou Google TV (TCL, Philips, Sony, AOC, Philco, Toshiba) com a IXTV Streaming. Plano de R$ 25 por mês.',
     heading: 'TV online na Smart TV com Android TV ou Google TV',
     intro:
-      'Smart TVs com Android TV ou Google TV, comuns em marcas como TCL, Philips, Sony, AOC, Philco e Toshiba, funcionam nos dois planos. Não precisa de aparelho extra: o aplicativo é instalado na própria TV.',
-    plans: ['android', 'multi'],
+      'Smart TVs com Android TV ou Google TV, comuns em marcas como TCL, Philips, Sony, AOC, Philco e Toshiba, usam o Plano Android, de R$ 25 por mês. Não precisa de aparelho extra: o aplicativo é instalado na própria TV.',
+    plans: ['android'],
     findModel: {
       path: 'Configurações > Sistema > Sobre (Google TV) ou Configurações > Preferências do dispositivo > Sobre (Android TV)',
       detail:
@@ -96,15 +96,15 @@ export const publicDevices: PublicDevice[] = [
   {
     slug: 'fire-tv',
     name: 'Fire TV Stick',
-    title: 'TV online no Fire TV Stick (Fire OS e Vega OS) | IX Streaming',
+    title: 'TV online no Fire TV Stick (Fire OS e Vega OS) | IXTV Streaming',
     description:
-      'Veja qual plano da IX Streaming funciona no seu Fire TV Stick: Fire OS a partir de R$ 25 por mês e Vega OS no plano de R$ 30. Tire dúvidas pelo WhatsApp.',
+      'Veja qual plano da IXTV Streaming funciona no seu Fire TV Stick: Fire OS no plano de R$ 25 por mês e Vega OS no plano de R$ 30. Tire dúvidas pelo WhatsApp.',
     heading: 'TV online no Fire TV Stick',
     intro:
-      'O plano depende do sistema do seu Fire TV. Modelos com Fire OS funcionam no plano Android, de R$ 25 por mês. Modelos com Vega OS, como o Fire TV Stick 4K Select, usam o plano Multidispositivos, de R$ 30 por mês.',
+      'O plano depende do sistema do seu Fire TV. Modelos com Fire OS usam o Plano Android, de R$ 25 por mês. Modelos com Vega OS, como o Fire TV Stick 4K Select (2025) e o Fire TV Stick HD (2026), usam o Plano iPhone e Smart TV, de R$ 30 por mês.',
     plans: ['android', 'multi'],
     planNote:
-      'Fire OS: plano Android (R$ 25). Vega OS: plano Multidispositivos (R$ 30). No Fire OS, o plano Multidispositivos depende do modelo; consulte o atendimento.',
+      'Fire OS: Plano Android (R$ 25). Vega OS: Plano iPhone e Smart TV (R$ 30).',
     findModel: {
       path: 'Configurações > Minha Fire TV > Sobre',
       detail:
@@ -119,12 +119,12 @@ export const publicDevices: PublicDevice[] = [
   {
     slug: 'iphone',
     name: 'iPhone (iOS)',
-    title: 'TV online no iPhone (iOS) | IX Streaming',
+    title: 'TV online no iPhone (iOS) | IXTV Streaming',
     description:
-      'Assista TV online no iPhone com o plano Multidispositivos da IX Streaming: R$ 30 por mês e teste de 4 horas. Confirme a compatibilidade pelo WhatsApp.',
+      'Assista TV online no iPhone com o Plano iPhone e Smart TV da IXTV Streaming: R$ 30 por mês e teste de 4 horas. Confirme a compatibilidade pelo WhatsApp.',
     heading: 'TV online no iPhone',
     intro:
-      'No iPhone, a IX Streaming funciona com o plano Multidispositivos, de R$ 30 por mês. O mesmo plano também atende Smart TVs Samsung e LG, Roku, Xbox e aparelhos Android.',
+      'No iPhone, a IXTV Streaming funciona com o Plano iPhone e Smart TV, de R$ 30 por mês. O mesmo plano também atende Smart TVs Samsung e LG, Roku, Xbox e Fire TV com Vega OS.',
     plans: ['multi'],
     findModel: {
       path: 'Ajustes > Geral > Sobre',
@@ -140,12 +140,12 @@ export const publicDevices: PublicDevice[] = [
   {
     slug: 'smart-tv-samsung',
     name: 'Smart TV Samsung',
-    title: 'TV online na Smart TV Samsung | IX Streaming',
+    title: 'TV online na Smart TV Samsung | IXTV Streaming',
     description:
-      'Assista TV online na Smart TV Samsung com o plano Multidispositivos da IX Streaming: R$ 30 por mês, teste de 4 horas e ajuda na instalação.',
+      'Assista TV online na Smart TV Samsung com o Plano iPhone e Smart TV da IXTV Streaming: R$ 30 por mês, teste de 4 horas e ajuda na instalação.',
     heading: 'TV online na Smart TV Samsung',
     intro:
-      'Smart TVs Samsung funcionam com o plano Multidispositivos, de R$ 30 por mês. A compatibilidade varia com o ano e o modelo da TV, por isso o atendimento confirma antes da contratação.',
+      'Smart TVs Samsung funcionam com o Plano iPhone e Smart TV, de R$ 30 por mês. A compatibilidade varia com o ano e o modelo da TV, por isso o atendimento confirma antes da contratação.',
     plans: ['multi'],
     findModel: {
       path: 'Configurações > Suporte > Sobre esta TV',
@@ -161,12 +161,12 @@ export const publicDevices: PublicDevice[] = [
   {
     slug: 'smart-tv-lg',
     name: 'Smart TV LG',
-    title: 'TV online na Smart TV LG | IX Streaming',
+    title: 'TV online na Smart TV LG | IXTV Streaming',
     description:
-      'Assista TV online na Smart TV LG com o plano Multidispositivos da IX Streaming: R$ 30 por mês, teste de 4 horas e atendimento pelo WhatsApp.',
+      'Assista TV online na Smart TV LG com o Plano iPhone e Smart TV da IXTV Streaming: R$ 30 por mês, teste de 4 horas e atendimento pelo WhatsApp.',
     heading: 'TV online na Smart TV LG',
     intro:
-      'Smart TVs LG com webOS funcionam com o plano Multidispositivos, de R$ 30 por mês. A compatibilidade depende do modelo e da versão do sistema; o atendimento confirma antes da contratação.',
+      'Smart TVs LG com webOS funcionam com o Plano iPhone e Smart TV, de R$ 30 por mês. A compatibilidade depende do modelo e da versão do sistema; o atendimento confirma antes da contratação.',
     plans: ['multi'],
     findModel: {
       path: 'Configurações > Geral (ou Suporte) > Sobre esta TV',
@@ -182,12 +182,12 @@ export const publicDevices: PublicDevice[] = [
   {
     slug: 'roku',
     name: 'Roku e Roku TV',
-    title: 'TV online no Roku e na Roku TV | IX Streaming',
+    title: 'TV online no Roku e na Roku TV | IXTV Streaming',
     description:
-      'Assista TV online no Roku Express, Roku Stick ou Smart TV com Roku TV usando o plano Multidispositivos da IX Streaming: R$ 30 por mês.',
+      'Assista TV online no Roku Express, Roku Stick ou Smart TV com Roku TV usando o Plano iPhone e Smart TV da IXTV Streaming: R$ 30 por mês.',
     heading: 'TV online no Roku e na Roku TV',
     intro:
-      'Aparelhos Roku e Smart TVs com Roku TV funcionam com o plano Multidispositivos, de R$ 30 por mês. O atendimento orienta a instalação no seu modelo.',
+      'Aparelhos Roku e Smart TVs com Roku TV funcionam com o Plano iPhone e Smart TV, de R$ 30 por mês. O atendimento orienta a instalação no seu modelo.',
     plans: ['multi'],
     findModel: {
       path: 'Configurações > Sistema > Sobre',
@@ -203,12 +203,12 @@ export const publicDevices: PublicDevice[] = [
   {
     slug: 'xbox',
     name: 'Xbox',
-    title: 'TV online no Xbox | IX Streaming',
+    title: 'TV online no Xbox | IXTV Streaming',
     description:
-      'Assista TV online no Xbox com o plano Multidispositivos da IX Streaming: R$ 30 por mês, teste de 4 horas e ajuda na instalação pelo WhatsApp.',
+      'Assista TV online no Xbox com o Plano iPhone e Smart TV da IXTV Streaming: R$ 30 por mês, teste de 4 horas e ajuda na instalação pelo WhatsApp.',
     heading: 'TV online no Xbox',
     intro:
-      'O Xbox funciona com o plano Multidispositivos, de R$ 30 por mês. É uma boa opção para quem já tem o console ligado na TV da sala.',
+      'O Xbox funciona com o Plano iPhone e Smart TV, de R$ 30 por mês. É uma boa opção para quem já tem o console ligado na TV da sala.',
     plans: ['multi'],
     findModel: {
       path: 'Configurações > Sistema > Informações do console',

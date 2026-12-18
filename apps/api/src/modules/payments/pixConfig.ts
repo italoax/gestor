@@ -21,7 +21,7 @@ export async function getPixConfig(userId, connection?) {
   cache.set(userId, { valor, expira: agora + TTL_MS });
   return valor;
 }
-// Invalida o cache de um user (chamar quando ele salvar a chave em Minha Conta).
+// Invalida o cache de um user (chamar quando ele salvar a chave em Configurações).
 export function invalidarPixConfig(userId) {
   cache.delete(userId);
 }

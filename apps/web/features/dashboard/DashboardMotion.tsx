@@ -103,6 +103,10 @@ function countUp(element: HTMLElement, delay: number, running: Set<() => void>) 
   frame = requestAnimationFrame(step);
 }
 
+// A apresentação roda só na primeira abertura; ao voltar para o dashboard,
+// números e gráficos já aparecem prontos.
+let presented = false;
+
 /** Entradas por visibilidade; os números contam até o valor real. */
 export function useDashboardMotion(ref: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
@@ -160,7 +164,9 @@ export function useDashboardMotion(ref: RefObject<HTMLDivElement | null>) {
       observer?.disconnect();
       added.disconnect();
       const motion =
-        !preference.matches && 'IntersectionObserver' in window;
+        !presented &&
+        !preference.matches &&
+        'IntersectionObserver' in window;
       root.dataset.dashMotion = motion ? 'on' : 'off';
       if (preference.matches) bellAnimation?.cancel();
       if (!motion) {
@@ -169,6 +175,7 @@ export function useDashboardMotion(ref: RefObject<HTMLDivElement | null>) {
       }
       observer = new IntersectionObserver(
         (entries) => {
+          presented = true;
           let order = 0;
           for (const entry of entries) {
             if (!entry.isIntersecting) continue;

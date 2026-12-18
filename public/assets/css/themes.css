@@ -1,26 +1,27 @@
-/* Tokens do painel e da autenticação (tema escuro). Site público e portal têm paletas próprias. */
+/* Tokens do painel e da autenticação (tema escuro): os mesmos roxos do tema
+   claro, sobre um fundo quase preto com um toque de violeta. Site público e portal têm paletas próprias. */
 :is(.page-app, .login-page) {
   color-scheme: dark;
-  --bg: #111014;
-  --surface: #1a191e;
-  --surface-2: #232228;
-  --surface-3: #2e2c34;
-  --input-bg: #151418;
-  --navigation-bg: #151418;
-  --border: #35333c;
-  --control-border: #4d4a56;
-  --text: #f1f3f8;
-  --muted: #b8b4c2;
-  --primary: #cc98eb;
-  --primary-strong: #dcb6f3;
-  --accent-bright: #dcb6f3;
-  --button-primary: #783393;
-  --button-primary-hover: #8b3daa;
+  --bg: #0f0c17;
+  --surface: #191427;
+  --surface-2: #211b32;
+  --surface-3: #2c2441;
+  --input-bg: #130f1e;
+  --navigation-bg: #191427;
+  --border: #2f2842;
+  --control-border: #4b4166;
+  --text: #f1eef8;
+  --muted: #b1a8c4;
+  --primary: #c8a6f2;
+  --primary-strong: #dac1fa;
+  --accent-bright: #c8a6f2;
+  --button-primary: #6a2fa0;
+  --button-primary-hover: #7a3fb0;
   --on-primary: #ffffff;
-  --success: #6adea4;
-  --danger: #ff98a4;
-  --warning: #f3c66c;
-  --info: #90bdff;
+  --success: #62d29b;
+  --danger: #f78d9b;
+  --warning: #e6bd6c;
+  --info: #8db6f7;
   --button-success: #116b43;
   --button-danger: #a22538;
   --button-warning: #e5b347;
@@ -31,19 +32,19 @@
   --blue: var(--info);
   --purple: var(--primary);
   --tint: 255, 255, 255;
-  --surf-a: 26, 25, 30;
-  --accent-rgb: 204, 152, 235;
-  --focus: #cc98eb;
-  --chart-1: #cba0ec;
-  --chart-2: #ff98a4;
-  --chart-3: #6adea4;
-  --chart-4: #f3c66c;
-  --chart-grid: #3b3942;
-  --chart-map-low: #283a4b;
-  --chart-map-high: #90bdff;
-  --map-empty: #302e36;
-  --shadow: 0 10px 28px rgb(0 0 0 / 38%);
-  --shadow-sm: 0 2px 8px rgb(0 0 0 / 24%);
+  --surf-a: 25, 20, 39;
+  --accent-rgb: 200, 166, 242;
+  --focus: #c8a6f2;
+  --chart-1: #b892ee;
+  --chart-2: #f78d9b;
+  --chart-3: #62d29b;
+  --chart-4: #e6bd6c;
+  --chart-grid: #2f2842;
+  --chart-map-low: #33294e;
+  --chart-map-high: #b892ee;
+  --map-empty: #282139;
+  --shadow: 0 18px 44px -12px rgb(0 0 0 / 62%), 0 2px 8px rgb(0 0 0 / 28%);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 28%), 0 4px 14px -4px rgb(0 0 0 / 30%);
   --radius-card: 14px;
   --radius-control: 10px;
   --radius-dialog: 18px;
@@ -64,39 +65,74 @@
 }
 :root[data-theme='light'] :is(.page-app, .login-page) {
   color-scheme: light;
-  --bg: #f3f4f8;
+  /* Mesma paleta do site: branco no conteúdo, roxo escuro nos destaques. */
+  --bg: #f4f2f7;
   --surface: #ffffff;
-  --surface-2: #f5f6f9;
-  --surface-3: #eceef3;
+  --surface-2: #f8f6fa;
+  --surface-3: #efebf3;
   --input-bg: #ffffff;
   --navigation-bg: #ffffff;
-  --border: #e2e5ec;
-  --control-border: #c3c9d3;
-  --text: #171f2d;
-  --muted: #5b6577;
-  --primary: #783393;
-  --primary-strong: #64277c;
-  --accent-bright: #783393;
-  --button-primary: #783393;
-  --button-primary-hover: #64277c;
+  --border: #e6e1ec;
+  --control-border: #c9bed3;
+  --text: #2a2231;
+  --muted: #5d5566;
+  --primary: #3a1560;
+  --primary-strong: #2a0f47;
+  --accent-bright: #3a1560;
+  --button-primary: #3a1560;
+  --button-primary-hover: #2a0f47;
   --success: #166c43;
   --danger: #b0253a;
   --warning: #805600;
   --info: #2457a4;
-  --tint: 25, 34, 50;
+  --tint: 42, 34, 49;
   --surf-a: 255, 255, 255;
-  --accent-rgb: 120, 51, 147;
-  --focus: #783393;
-  --chart-1: #783393;
+  --accent-rgb: 58, 21, 96;
+  --focus: #5b2a86;
+  --chart-1: #3a1560;
   --chart-2: #b0253a;
   --chart-3: #166c43;
   --chart-4: #805600;
-  --chart-grid: #d5dae3;
-  --chart-map-low: #e2eaf4;
-  --chart-map-high: #2457a4;
-  --map-empty: #e9edf3;
-  --shadow: 0 12px 32px -8px rgb(25 34 50 / 16%), 0 2px 6px rgb(25 34 50 / 5%);
-  --shadow-sm: 0 1px 2px rgb(25 34 50 / 6%), 0 2px 10px -2px rgb(25 34 50 / 6%);
+  --chart-grid: #e6e1ec;
+  --chart-map-low: #efebf3;
+  --chart-map-high: #3a1560;
+  --map-empty: #f1eef4;
+  --shadow: 0 12px 32px -8px rgb(42 15 71 / 18%), 0 2px 6px rgb(42 15 71 / 5%);
+  --shadow-sm: 0 1px 2px rgb(42 15 71 / 6%), 0 2px 10px -2px rgb(42 15 71 / 7%);
+}
+/* Menu lateral e barra inferior em roxo escuro, como o cabeçalho do site.
+   Igual nos dois temas; os tokens são redefinidos só aqui dentro. */
+:root[data-theme] .page-app :is(.sidebar, .mobile-dock) {
+  color-scheme: dark;
+  --navigation-bg: #1d0a2e;
+  --surface: #24103a;
+  --surface-2: #2d1448;
+  --surface-3: #381a57;
+  --border: #ffffff1f;
+  --control-border: #ffffff33;
+  --text: #ffffff;
+  --muted: #d6c6e4;
+  --primary: #e7c8ff;
+  --primary-strong: #e7c8ff;
+  --accent-bright: #e7c8ff;
+  --accent-rgb: 231, 200, 255;
+  --focus: #e7c8ff;
+  --red: #ffa3b0;
+  --danger: #ffa3b0;
+}
+:root[data-theme] .page-app .sidebar.sidebar {
+  background:
+    radial-gradient(360px 260px at 0% 0%, #5b2a864d, transparent 70%),
+    radial-gradient(320px 280px at 100% 100%, #7a3fb026, transparent 70%),
+    linear-gradient(180deg, #1d0a2e, #2d1148);
+  border-color: #2d1148;
+}
+/* A logo é um PNG com fundo preto: "screen" apaga o preto sobre o roxo. */
+:root[data-theme] .page-app .sidebar .sidebar-brand-image {
+  mix-blend-mode: screen;
+}
+:root[data-theme] .page-app .sidebar .sidebar-brand-image img {
+  filter: none;
 }
 
 /* Uma hierarquia de superfícies compartilhada por todas as telas. */
@@ -158,9 +194,8 @@
 :root[data-theme]
   .page-app
   :is(.sidebar-link.active, .sidebar-link[aria-current='page']) {
-  background: color-mix(in srgb, var(--primary) 11%, var(--navigation-bg));
-  color: var(--primary);
-  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  background: #6a2fa0;
+  color: #fff;
 }
 :root[data-theme]
   .page-app
@@ -517,33 +552,29 @@
   height: 20px;
   pointer-events: none;
 }
-:root[data-theme] .login-page :is(.login-grid, .login-card) {
-  background: var(--surface);
-  border-color: var(--border);
-  box-shadow: var(--shadow-sm);
-}
-:root[data-theme] .login-page .login-grid {
+/* Login sempre escuro, nos dois temas. O layout fica em native-login.css. */
+:root[data-theme] .login-page {
+  color-scheme: dark;
+  --bg: #0f0618;
+  --surface: #1a0c29;
+  --surface-2: #231136;
+  --surface-3: #2d1645;
+  --input-bg: #12081d;
+  --border: #ffffff1a;
+  --control-border: #ffffff2e;
+  --text: #ffffff;
+  --muted: #cbbcd9;
+  --primary: #e7c8ff;
+  --primary-strong: #e7c8ff;
+  --accent-bright: #e7c8ff;
+  --button-primary: #6a2fa0;
+  --button-primary-hover: #7a3fb0;
+  --accent-rgb: 231, 200, 255;
+  --focus: #e7c8ff;
+  --danger: #ffa3b0;
+  --shadow: 0 24px 60px -20px rgb(0 0 0 / 70%);
+  --shadow-sm: 0 18px 44px -20px rgb(0 0 0 / 65%);
   background: var(--bg);
-}
-:root[data-theme]
-  .login-page
-  :is(.login-field > span, .login-card-header h2, .login-brand h1) {
-  color: var(--text);
-}
-:root[data-theme]
-  .login-page
-  :is(.login-footer-note, .login-card-header p, .login-subtitle) {
-  color: var(--muted);
-}
-:root[data-theme]
-  .login-page
-  :is(.login-kicker, .login-chip, .login-feature-icon) {
-  color: var(--primary);
-  border-color: var(--border);
-  background: transparent;
-}
-:root[data-theme='light'] .login-page .login-brand-logo img {
-  filter: brightness(0.45);
 }
 @media (max-width: 600px) {
   :root[data-theme]
@@ -742,8 +773,8 @@
   background: var(--button-success);
   border-color: var(--button-success);
 }
-/* Dashboard no claro: colunas e itens brancos, a cor fica só no destaque. */
-:root[data-theme='light'] .page-app .dash .dash-due-col {
+/* Dashboard: colunas e itens da cor do cartão, a cor fica só no destaque. */
+:root[data-theme] .page-app .dash .dash-due-col {
   background: linear-gradient(
     color-mix(in srgb, var(--due) 7%, var(--surface)),
     var(--surface) 72px
@@ -751,17 +782,17 @@
   border-color: var(--border);
   border-top-color: var(--due);
 }
-:root[data-theme='light'] .page-app .dash .dash-attention-item {
+:root[data-theme] .page-app .dash .dash-attention-item {
   background: var(--surface);
   border-color: var(--border);
   border-left: 3px solid var(--attention-color);
 }
-:root[data-theme='light'] .page-app .dash .dash-attention-icon {
-  background: color-mix(in srgb, var(--attention-color) 10%, var(--surface));
+:root[data-theme] .page-app .dash .dash-attention-icon {
+  background: color-mix(in srgb, var(--attention-color) 12%, var(--surface));
 }
 /* Tema escuro: o mesmo acabamento do claro, com tons ajustados ao fundo. */
 :root:not([data-theme='light']) .page-app .input:hover:not(:focus, :disabled) {
-  border-color: #6b6775;
+  border-color: #66587f;
 }
 :root:not([data-theme='light']) .page-app .input:focus {
   border-color: var(--primary);
@@ -770,17 +801,25 @@
 :root:not([data-theme='light']) .page-app .panel-search:focus-within {
   border-color: var(--primary);
 }
-:root:not([data-theme='light']) .page-app .dash .dash-due-col {
-  background: linear-gradient(
-    color-mix(in srgb, var(--due) 12%, var(--surface-2)),
-    var(--surface-2) 72px
-  );
+/* As opções de marcar do navegador ficam cinza no escuro; estas seguem os
+   campos. O :where não pesa: quem já tem estilo próprio continua com ele. */
+:where(:root:not([data-theme='light']) .page-app)
+  :where(input[type='checkbox'], input[type='radio']):where(:not(:checked, :indeterminate)) {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #6a5c88;
+  border-radius: 3px;
+  background: var(--input-bg);
 }
-:root:not([data-theme='light']) .page-app .dash .dash-attention-item {
-  border-left: 3px solid var(--attention-color);
+:where(:root:not([data-theme='light']) .page-app input[type='radio']:not(:checked)) {
+  border-radius: 50%;
 }
-:root:not([data-theme='light']) .page-app .dash .dash-attention-icon {
-  background: color-mix(in srgb, var(--attention-color) 16%, var(--surface-2));
+:root:not([data-theme='light']) .page-app .dash .c-green {
+  background: var(--success);
+}
+:root:not([data-theme='light']) .page-app .dash .c-red {
+  background: var(--danger);
 }
 :root[data-theme='light'] .page-app .panel-search:focus-within {
   border-color: var(--primary);

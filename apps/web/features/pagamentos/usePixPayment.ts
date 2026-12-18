@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { safeCheckoutUrl } from '../../../../shared/paymentCheckout.ts';
+import { pixCheckDelay, pollingPause } from '../../lib/browser/polling.ts';
 
 export function usePixPayment(initial = null) {
   const [payment, setPayment] = useState(initial);
@@ -29,51 +30,74 @@ export function usePixPayment(initial = null) {
     )
       return;
     const controller = new AbortController();
-    let timer;
+    const startedAt = Date.now();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let inFlight = false;
+    let pausedUntil = 0;
+    function schedule() {
+      timer = setTimeout(
+        check,
+        Math.max(pixCheckDelay(Date.now() - startedAt), pausedUntil - Date.now()),
+      );
+    }
     async function check() {
+      // Com a tela escondida a consulta para; ao voltar, ela é imediata.
+      if (inFlight || document.hidden) return;
+      clearTimeout(timer);
+      if (Date.now() < pausedUntil) return schedule();
+      inFlight = true;
       try {
-        if (!document.hidden) {
-          const response = await fetch(
-            `${payment.basePath}/status/${encodeURIComponent(payment.id)}`,
-            {
-              cache: 'no-store',
-              headers: { Accept: 'application/json' },
-              signal: AbortSignal.any([
-                controller.signal,
-                AbortSignal.timeout(15000),
-              ]),
-            },
-          );
-          const data = await response.json();
-          if (!response.ok || !data.ok) throw new Error();
-          if (controller.signal.aborted) return;
-          if (data.status === 'approved') {
-            setPhase('approved');
-            setMessage(
-              '✓ PIX pago! O responsável recebeu o aviso e fará a renovação do seu acesso.',
-            );
-            return;
-          }
-          if (['cancelled', 'rejected'].includes(data.status)) {
-            setPayment(null);
-            setPhase('idle');
-            setMessage('PIX cancelado ou recusado. Gere um novo código.');
-            return;
-          }
-          setMessage('Aguardando pagamento.');
+        const response = await fetch(
+          `${payment.basePath}/status/${encodeURIComponent(payment.id)}`,
+          {
+            cache: 'no-store',
+            headers: { Accept: 'application/json' },
+            signal: AbortSignal.any([
+              controller.signal,
+              AbortSignal.timeout(15000),
+            ]),
+          },
+        );
+        const pause = pollingPause(response);
+        if (pause) {
+          pausedUntil = Date.now() + pause;
+          return;
         }
+        const data = await response.json();
+        if (!response.ok || !data.ok) throw new Error();
+        if (controller.signal.aborted) return;
+        if (data.status === 'approved') {
+          setPhase('approved');
+          setMessage(
+            '✓ PIX pago! O responsável recebeu o aviso e fará a renovação do seu acesso.',
+          );
+          controller.abort();
+          return;
+        }
+        if (['cancelled', 'rejected'].includes(data.status)) {
+          setPayment(null);
+          setPhase('idle');
+          setMessage('PIX cancelado ou recusado. Gere um novo código.');
+          controller.abort();
+          return;
+        }
+        setMessage('Aguardando pagamento.');
       } catch {
         if (!controller.signal.aborted)
           setMessage(
             'Não foi possível consultar o pagamento. Tentaremos novamente.',
           );
+      } finally {
+        inFlight = false;
+        if (!controller.signal.aborted) schedule();
       }
-      if (!controller.signal.aborted) timer = setTimeout(check, 5000);
     }
-    timer = setTimeout(check, 5000);
+    schedule();
+    document.addEventListener('visibilitychange', check);
     return () => {
       controller.abort();
       clearTimeout(timer);
+      document.removeEventListener('visibilitychange', check);
     };
   }, [payment, phase]);
   async function generate(create) {

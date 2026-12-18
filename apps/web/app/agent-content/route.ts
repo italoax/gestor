@@ -1,6 +1,6 @@
-const content = `# IX Streaming
+const content = `# IXTV Streaming
 
-IX Streaming oferece planos de TV online. Consulte a página inicial para ver os planos e dispositivos compatíveis disponíveis no momento.
+IXTV Streaming oferece planos de TV online. Consulte a página inicial para ver os planos e dispositivos compatíveis disponíveis no momento.
 
 ## Atendimento
 

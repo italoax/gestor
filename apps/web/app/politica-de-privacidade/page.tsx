@@ -1,14 +1,16 @@
-import { publicPageMetadata } from '../../lib/publicMetadata.ts';
+import { publicPageMetadata, publicViewport } from '../../lib/publicMetadata.ts';
 import {
   LegalContact,
   LegalDocument,
 } from '../../features/legal/LegalDocument.tsx';
 import { legalDocuments } from '../../../../shared/legalDocuments.ts';
 
+export const viewport = publicViewport;
+
 export const metadata = publicPageMetadata({
-  title: 'Política de Privacidade | IX Streaming',
+  title: 'Política de Privacidade | IXTV Streaming',
   description:
-    'Saiba como a IX Streaming utiliza dados pessoais e como entrar em contato para exercer seus direitos.',
+    'Saiba como a IXTV Streaming utiliza dados pessoais e como entrar em contato para exercer seus direitos.',
   path: '/politica-de-privacidade',
 });
 
@@ -17,12 +19,12 @@ export default function PrivacyPage() {
     <LegalDocument
       title="Política de Privacidade"
       version={legalDocuments.privacyVersion}
-      introduction="Esta política explica o uso de dados pessoais no site ixstreaming.com.br, no atendimento e nos recursos de acesso e pagamento da IX Streaming."
+      introduction="Esta política explica o uso de dados pessoais no site ixstreaming.com.br, no atendimento e nos recursos de acesso e pagamento da IXTV Streaming."
     >
       <section>
         <h2>1. Responsável e contato</h2>
         <p>
-          A IX Streaming é a responsável pelo atendimento e pela gestão dos
+          A IXTV Streaming é a responsável pelo atendimento e pela gestão dos
           dados relacionados aos serviços que oferece neste site. Para dúvidas
           sobre privacidade ou solicitações sobre seus dados, procure o{' '}
           <LegalContact />. Informe que sua solicitação é sobre privacidade; não

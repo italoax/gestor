@@ -24,7 +24,6 @@ export function ClientsList({
   verArquivados,
   verTestes,
   filterQuery,
-  savedFiltersKey,
   paginacao,
   onQueryChange,
 }: {
@@ -38,7 +37,6 @@ export function ClientsList({
   verArquivados?: any;
   verTestes?: boolean;
   filterQuery?: string;
-  savedFiltersKey?: string;
   paginacao?: any;
   onQueryChange?: (href: string) => void;
 }) {
@@ -47,7 +45,6 @@ export function ClientsList({
   const today = useMemo(() => clientFilterToday(sortNow), [sortNow]);
   const filterControl = useClientFilters(
     filterQuery,
-    savedFiltersKey,
     onQueryChange ||
       (paginacao ? (href) => window.location.assign(href) : undefined),
   );

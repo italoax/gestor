@@ -1,14 +1,16 @@
-import { publicPageMetadata } from '../../lib/publicMetadata.ts';
+import { publicPageMetadata, publicViewport } from '../../lib/publicMetadata.ts';
 import {
   LegalContact,
   LegalDocument,
 } from '../../features/legal/LegalDocument.tsx';
 import { legalDocuments } from '../../../../shared/legalDocuments.ts';
 
+export const viewport = publicViewport;
+
 export const metadata = publicPageMetadata({
-  title: 'Termos de Uso | IX Streaming',
+  title: 'Termos de Uso | IXTV Streaming',
   description:
-    'Conheça as condições de uso do site e de contratação, pagamento, suporte e cancelamento na IX Streaming.',
+    'Conheça as condições de uso do site e de contratação, pagamento, suporte e cancelamento na IXTV Streaming.',
   path: '/termos-de-uso',
 });
 
@@ -17,7 +19,7 @@ export default function TermsPage() {
     <LegalDocument
       title="Termos de Uso"
       version={legalDocuments.termsVersion}
-      introduction="Estes termos apresentam as condições de uso do site ixstreaming.com.br e dos recursos de atendimento e contratação da IX Streaming. Leia as condições do plano antes de contratar."
+      introduction="Estes termos apresentam as condições de uso do site ixstreaming.com.br e dos recursos de atendimento e contratação da IXTV Streaming. Leia as condições do plano antes de contratar."
     >
       <section>
         <h2>1. Site e atendimento</h2>

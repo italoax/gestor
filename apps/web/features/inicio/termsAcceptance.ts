@@ -1,3 +1,5 @@
+import { randomUUID } from '../../lib/browser/random-uuid.ts';
+
 export function initTermsAcceptance() {
   const container = document.querySelector<HTMLElement>(
     '[data-terms-acceptance]',
@@ -202,7 +204,7 @@ export function initTermsAcceptance() {
   }
   acceptButton.addEventListener('click', async () => {
     if (selection?.pending) return;
-    const current = selection ??= { id: crypto.randomUUID() };
+    const current = selection ??= { id: randomUUID() };
     await save(current);
     if (selection === current && current.receipt) {
       rememberDecision('accepted');

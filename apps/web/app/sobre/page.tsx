@@ -1,4 +1,4 @@
-import { publicPageMetadata } from '../../lib/publicMetadata.ts';
+import { publicPageMetadata, publicViewport } from '../../lib/publicMetadata.ts';
 import {
   supportEmail,
   supplierIdentity,
@@ -9,10 +9,12 @@ import {
 } from '../../../../shared/publicBusiness.ts';
 import { PublicPage } from '../../features/inicio/PublicPage.tsx';
 
+export const viewport = publicViewport;
+
 export const metadata = publicPageMetadata({
-  title: 'Sobre a IX Streaming',
+  title: 'Sobre a IXTV Streaming',
   description:
-    'Conheça a IX Streaming, seus planos mensais de TV online, formas de atendimento e informações da empresa.',
+    'Conheça a IXTV Streaming, seus planos mensais de TV online, formas de atendimento e informações da empresa.',
   path: '/sobre',
 });
 
@@ -24,18 +26,19 @@ export default function AboutPage() {
     '@type': 'AboutPage',
     '@id': `${publicSiteUrl}/sobre#about`,
     url: `${publicSiteUrl}/sobre`,
-    name: 'Sobre a IX Streaming',
+    name: 'Sobre a IXTV Streaming',
     mainEntity: { '@id': `${publicSiteUrl}/#organization` },
   };
 
   return (
-    <PublicPage kicker="Sobre a empresa" title="IX Streaming">
+    <PublicPage kicker="Sobre a empresa" title="IXTV Streaming">
       <article className="lp-doc-card">
         <p>
-          A IX Streaming oferece planos mensais de TV online. Os planos têm
-          opções para aparelhos Android e Android TV compatíveis e para
-          diferentes dispositivos, conforme o modelo, o sistema e o aplicativo
-          disponível.
+          A IXTV Streaming oferece planos mensais de TV online: um para
+          aparelhos com Android, Android TV e Fire OS, e outro para aparelhos
+          que não usam Android, como iPhone, Smart TVs Samsung e LG, Roku e
+          Xbox. A compatibilidade depende do modelo, do sistema e do
+          aplicativo disponível.
         </p>
         <p>
           Antes de contratar, consulte a programação, confirme a compatibilidade
@@ -43,7 +46,7 @@ export default function AboutPage() {
           atendimento.
         </p>
         <p>
-          A IX Streaming atende online e não tem endereço comercial para
+          A IXTV Streaming atende online e não tem endereço comercial para
           atendimento presencial.
         </p>
         {supplier.name && (
@@ -65,7 +68,7 @@ export default function AboutPage() {
         {phone && (
           <p>
             <strong>WhatsApp:</strong>{' '}
-            <a href={`https://wa.me/${phone}`}>Atendimento da IX Streaming</a>
+            <a href={`https://wa.me/${phone}`}>Atendimento da IXTV Streaming</a>
           </p>
         )}
         <p>

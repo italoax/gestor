@@ -28,6 +28,10 @@ import {
   finalizarGrupoCobranca,
   reservarGrupoCobranca,
 } from './cobrancaEnvioRegistro.ts';
+import {
+  campaignMediaPath,
+  campaignMediaType,
+} from '../../../../../shared/campaignMedia.ts';
 const logger = createLogger('agendador-cobrancas');
 
 // O que o ciclo do agendador passa para cada regra.
@@ -197,8 +201,14 @@ export async function processarCobrancaAutomatica(
                 mensagem: regraPorVencimento(cobranca)
                   ? mensagemCobrancaPorAcesso(mensagemBase, cliente)
                   : mensagemBase,
-                mediaTipo: campanha ? null : cobranca.mediaTipo,
-                mediaPath: campanha ? null : cobranca.mediaPath,
+                mediaTipo: campanha
+                  ? campaignMediaType(campanha.midia?.arquivo)
+                  : cobranca.mediaTipo,
+                mediaPath: campanha
+                  ? campanha.midia
+                    ? campaignMediaPath(cobranca.userId, campanha.midia.arquivo)
+                    : null
+                  : cobranca.mediaPath,
               },
               undefined,
               undefined,

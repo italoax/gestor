@@ -32,31 +32,66 @@ export class AuthService {
     | (PanelUser & { credentialRevision: string; twoFactorRequired?: boolean })
     | null
   > {
+    // Entra com o usuário ou com o e-mail da conta.
+    const byEmail = username.includes('@');
     if (
       !username ||
-      username.length > 60 ||
+      username.length > (byEmail ? 254 : 60) ||
       !password ||
       Buffer.byteLength(password, 'utf8') > 72
     )
       return null;
-    const user = await this.dependencies.queryOne(
-      'SELECT id, name, username, email, password_hash AS passwordHash, is_admin AS isAdmin, session_version AS sessionVersion FROM users WHERE username = :username LIMIT 1',
-      { username },
-    );
-    const allowed =
-      !user || (await this.dependencies.loginAttempts.consume(Number(user.id)));
-    const valid = await this.dependencies.comparePassword(
-      password,
-      user && allowed ? (user.passwordHash as string) : DUMMY_HASH,
-    );
-    if (!user || !allowed || !valid) return null;
+    const candidates = byEmail
+      ? await this.dependencies.queryRows(
+          'SELECT id, name, username, email, password_hash AS passwordHash, is_admin AS isAdmin, session_version AS sessionVersion FROM users WHERE LOWER(email) = :email LIMIT 5',
+          { email: username.toLowerCase() },
+        )
+      : [
+          await this.dependencies.queryOne(
+            'SELECT id, name, username, email, password_hash AS passwordHash, is_admin AS isAdmin, session_version AS sessionVersion FROM users WHERE username = :username LIMIT 1',
+            { username },
+          ),
+        ].filter(Boolean);
+    // Sem conta, compara mesmo assim: a resposta leva o mesmo tempo.
+    if (!candidates.length) {
+      await this.dependencies.comparePassword(password, DUMMY_HASH);
+      return null;
+    }
+    // O mesmo e-mail pode estar em mais de uma conta: a senha decide qual.
+    let user: Record<string, unknown> | null = null;
+    for (const candidate of candidates) {
+      const allowed = await this.dependencies.loginAttempts.consume(
+        Number(candidate.id),
+      );
+      const valid = await this.dependencies.comparePassword(
+        password,
+        allowed ? (candidate.passwordHash as string) : DUMMY_HASH,
+      );
+      if (allowed && valid) {
+        user = candidate;
+        break;
+      }
+    }
+    if (!user) return null;
+    return this.firstFactorPassed(user);
+  }
+  // Conta-se uma tentativa do código por e-mail no mesmo contador da senha.
+  allowAttempt(userId: number) {
+    return this.dependencies.loginAttempts.consume(userId);
+  }
+  // Senha ou código por e-mail conferidos: falta o Authenticator, se ativo.
+  async firstFactorPassed(
+    user: Record<string, unknown>,
+  ): Promise<
+    PanelUser & { credentialRevision: string; twoFactorRequired?: boolean }
+  > {
     const twoFactorRequired = this.dependencies.twoFactor
       ? (await this.dependencies.twoFactor.status(Number(user.id))).enabled
       : false;
     if (!twoFactorRequired)
       await this.dependencies.loginAttempts.reset(Number(user.id));
     return {
-      id: user.id as number,
+      id: Number(user.id),
       name: user.name as string,
       username: user.username as string,
       email: user.email as string | undefined,

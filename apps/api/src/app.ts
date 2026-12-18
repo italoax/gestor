@@ -16,6 +16,7 @@ import { queryOne } from './core/db/mysql.ts';
 import { recordSecurityEvent } from './core/security/runtimeSecurity.ts';
 import { runtimeStorage } from './core/runtime/runtimeStorage.ts';
 import { isApkDownloadPath } from '../../../shared/apkDownloads.ts';
+import { isCampaignMediaPath } from '../../../shared/campaignMedia.ts';
 
 // Monta o aplicativo sem abrir a porta HTTP nem iniciar automações.
 // O Nest controla a inicialização e o encerramento do processo.
@@ -55,11 +56,13 @@ export function createApplication({
   nativeRouteMiddleware(routes);
   routes.use(createErrorHandler(runtimeEnv.nodeEnv));
   app.use((req, res, next) => {
-    // Saúde e APKs públicos não dependem de sessão. Um cookie do painel não
+    // Saúde, APKs públicos e anexos de envios não dependem de sessão. Um cookie do painel não
     // deve fazer o download aguardar o armazenamento ou a validação do login.
     if (
       ['GET', 'HEAD'].includes(req.method) &&
-      (/^\/healthz\/?$/i.test(req.path) || isApkDownloadPath(req.path))
+      (/^\/healthz\/?$/i.test(req.path) ||
+        isApkDownloadPath(req.path) ||
+        isCampaignMediaPath(req.path))
     )
       return next();
     return routes(req, res, next);

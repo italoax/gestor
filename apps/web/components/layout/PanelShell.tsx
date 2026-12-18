@@ -101,6 +101,17 @@ function PanelFrame({
   const currentPath = data.currentPath || '/clientes';
   const isActive = (href) =>
     currentPath === href || currentPath.startsWith(href + '/');
+  // Em tela baixa o menu rola: mantém o item da tela atual à vista.
+  useEffect(() => {
+    const nav = document.querySelector<HTMLElement>('.sidebar-nav');
+    const link = nav?.querySelector<HTMLElement>('.sidebar-link.active');
+    if (!nav || !link) return;
+    const area = nav.getBoundingClientRect();
+    const item = link.getBoundingClientRect();
+    if (item.top < area.top + 8) nav.scrollTop -= area.top + 32 - item.top;
+    else if (item.bottom > area.bottom - 20)
+      nav.scrollTop += item.bottom - area.bottom + 32;
+  }, [currentPath]);
   const pageTitle = menu.find(([, href]) => isActive(href))?.[0] || data.title;
   return (
     <div
@@ -127,7 +138,7 @@ function PanelFrame({
             style={{
               display: 'block',
               position: 'relative',
-              width: 180,
+              width: 144,
               maxWidth: '100%',
               aspectRatio: '300 / 145',
               overflow: 'hidden',

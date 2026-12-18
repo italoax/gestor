@@ -1,5 +1,6 @@
 import { normalizeDateInput } from '../../../../../shared/format.ts';
 import { automationHistoryCutoff } from './automationHistory.ts';
+import { campaignMediaType } from '../../../../../shared/campaignMedia.ts';
 
 export function lerCampanha(value) {
   if (value == null) return null;
@@ -15,7 +16,8 @@ export function lerCampanha(value) {
     !config.clientesIds.length ||
     config.clientesIds.length > 1000 ||
     !config.clientesIds.every((id) => Number.isSafeInteger(id) && id > 0) ||
-    (config.modo === 'unico' && !normalizeDateInput(config.data))
+    (config.modo === 'unico' && !normalizeDateInput(config.data)) ||
+    (config.midia != null && !campaignMediaType(config.midia.arquivo))
   )
     throw new Error('Configuração do envio automático inválida.');
   return {
@@ -25,6 +27,15 @@ export function lerCampanha(value) {
     data: config.modo === 'unico' ? normalizeDateInput(config.data) : null,
     clientesIds: [...new Set<number>(config.clientesIds)],
     ...(config.chave ? { chave: config.chave } : {}),
+    ...(config.midia
+      ? {
+          midia: {
+            arquivo: String(config.midia.arquivo),
+            nome: String(config.midia.nome || 'anexo'),
+            tamanho: Number(config.midia.tamanho) || 0,
+          },
+        }
+      : {}),
   };
 }
 

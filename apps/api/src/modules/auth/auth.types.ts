@@ -11,6 +11,10 @@ export interface AuthDependencies {
     sql: string,
     params: Record<string, unknown>,
   ): Promise<Record<string, unknown> | null>;
+  queryRows(
+    sql: string,
+    params: Record<string, unknown>,
+  ): Promise<Record<string, unknown>[]>;
   comparePassword(password: string, hash: string): Promise<boolean>;
   loginAttempts: {
     consume(userId: number): Promise<boolean>;

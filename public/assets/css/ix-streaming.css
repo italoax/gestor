@@ -183,23 +183,16 @@ details p {
   }
 }
 
-/* Exibe a arte original sem as margens pretas do arquivo quadrado. */
+/* Logo em SVG com fundo transparente e recorte justo na arte. */
 .brand-image {
   display: block;
-  position: relative;
   width: 180px;
-  aspect-ratio: 300/145;
-  overflow: hidden;
-  mix-blend-mode: screen;
+  line-height: 0;
 }
 .brand-image img {
-  position: absolute;
-  width: 145%;
+  display: block;
+  width: 100%;
   height: auto;
-  max-width: none;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
 }
 @media (max-width: 640px) {
   .site-footer .brand-image {
@@ -354,8 +347,8 @@ details p {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: #f3e9fb;
-  color: #7a2fbf;
+  background: #efebf3;
+  color: #3a1560;
 }
 .terms-acceptance-body {
   min-width: 0;
@@ -380,21 +373,21 @@ body.terms-acceptance-visible {
   color: #3d3445;
 }
 .terms-acceptance a {
-  color: #7a2fbf;
+  color: #3a1560;
   font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 .terms-acceptance a:hover {
-  color: #5c1f94;
+  color: #2a0f47;
 }
 .terms-acceptance .terms-acceptance-withdrawal {
   display: inline-block;
   margin: 10px 0 0;
   padding: 6px 12px;
   border-radius: 999px;
-  background: #f7f0fc;
+  background: #f4f1f6;
   font-size: 12.5px;
   color: #2a2231;
 }
@@ -434,7 +427,7 @@ body.terms-acceptance-visible {
   cursor: not-allowed;
 }
 .terms-acceptance-actions button:focus-visible {
-  outline: 3px solid #9d4fe0;
+  outline: 3px solid #5b2a86;
   outline-offset: 3px;
 }
 @media (max-width: 900px) {

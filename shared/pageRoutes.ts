@@ -2,7 +2,7 @@
 import { isApkDownloadPath } from './apkDownloads.ts';
 import { devicePaths } from './publicDevices.ts';
 const legalPages = ['/politica-de-privacidade', '/termos-de-uso'];
-const publicInfoPages = [
+export const publicInfoPages = [
   '/sobre',
   '/contato',
   '/aparelhos',

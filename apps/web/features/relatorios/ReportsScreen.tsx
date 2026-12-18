@@ -243,7 +243,7 @@ function Servers({ servidores }: { servidores: any }) {
 const pagamentoTexto = {
   pix: 'As mensagens levam o botão "Copiar código Pix" com o valor do plano.',
   link: 'As mensagens levam o link de renovação do cliente.',
-  texto: 'Sem chave Pix em Minha conta e sem banco integrado: as mensagens pedem para o cliente responder.',
+  texto: 'Sem chave Pix em Configurações e sem banco integrado: as mensagens pedem para o cliente responder.',
 };
 
 function Recovery({ recuperacao, token }: { recuperacao: any; token?: string }) {

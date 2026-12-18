@@ -351,7 +351,7 @@
 .sidebar-brand-image {
   display: block;
   position: relative;
-  width: 180px;
+  width: 144px;
   max-width: 100%;
   aspect-ratio: 300/145;
   overflow: hidden;
@@ -1413,7 +1413,7 @@
 }
 
 .cli-wpp {
-  color: #22d3ee;
+  color: #86c5d8;
 }
 [data-theme='light'] .cli-wpp {
   color: #0e7490;
@@ -4379,14 +4379,14 @@ a:focus-visible {
     color: #16a34a;
   }
   :root:not([data-theme='light']) .cli-m-pill.status-nao-vencido {
-    color: #4ade80;
+    color: var(--success);
   }
   .cli-m-pill.status-vencido {
     background: color-mix(in srgb, #ef4444 20%, transparent);
     color: #dc2626;
   }
   :root:not([data-theme='light']) .cli-m-pill.status-vencido {
-    color: #f87171;
+    color: var(--danger);
   }
   .cli-m-pill.status-today,
   .cli-m-pill.status-pra-vencer {
@@ -4395,7 +4395,7 @@ a:focus-visible {
   }
   :root:not([data-theme='light']) .cli-m-pill.status-today,
   :root:not([data-theme='light']) .cli-m-pill.status-pra-vencer {
-    color: #fbbf24;
+    color: var(--warning);
   }
   .cli-m-pill.status-inativo {
     background: color-mix(in srgb, #9ca3af 20%, transparent);
@@ -4575,7 +4575,7 @@ a:focus-visible {
     tbody
     tr.tx-row
     > td.tx-profit.tx-pos {
-    color: #4ade80;
+    color: var(--success);
   }
   .page-transacoes .cli-table tbody tr.tx-row > td.tx-profit::before {
     content: none !important;
@@ -4962,20 +4962,6 @@ tr.tx-row:focus-visible {
    rótulo + o pino de 44px não cabem na metade da coluna. */
 /* Card estreito (ou zoom alto): empilha em vez de espremer. */
 
-/* Prévia da chave PIX em Minha Conta */
-.account-pix-box {
-  margin: 6px 0 0;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--primary) 7%, var(--surface));
-  border: 1px solid var(--border);
-  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 13.5px;
-  white-space: pre-wrap;
-  word-break: break-all;
-  color: var(--text);
-}
-
 /* ==========================================================================
    Trava de rolagem horizontal (principalmente mobile)
    --------------------------------------------------------------------------
@@ -5135,24 +5121,4 @@ body {
   .page-clientes .table-clientes :is(th, td):last-child {
     width: 90px;
   }
-}
-
-/* Preto amigável nas superfícies, roxo nos controles e seleções. */
-:root:not([data-theme='light']) .sidebar {
-  background: #151418;
-}
-:root:not([data-theme='light']) .topbar2 {
-  background: #1b1a1f;
-}
-:root:not([data-theme='light']) .sidebar-link.active {
-  background: #a85fcb1f;
-  color: #e0b0f5;
-  border-color: #a85fcb55;
-}
-:root:not([data-theme='light']) .cli-menu-pop {
-  background: #211f26;
-  border-color: #52485c;
-}
-:root:not([data-theme='light']) .input {
-  background: #24222a;
 }

@@ -1,3 +1,5 @@
+import { publicInfoPages } from './pageRoutes.ts';
+
 export type Theme = 'light' | 'dark';
 export interface ThemeController {
   get(): Theme;
@@ -10,9 +12,9 @@ declare global {
   }
 }
 
-// Só claro e escuro; qualquer outro valor salvo (temas antigos) vira escuro.
+// Só claro e escuro; o claro (branco com roxo escuro, como o site) é o padrão.
 export function normalizeTheme(value: unknown): Theme {
-  return value === 'light' ? 'light' : 'dark';
+  return value === 'dark' ? 'dark' : 'light';
 }
 
 // Esta função é autocontida: a mesma implementação roda antes da primeira
@@ -20,6 +22,7 @@ export function normalizeTheme(value: unknown): Theme {
 function bootTheme(
   parse: typeof normalizeTheme,
   browserColors: Record<Theme, string>,
+  ownColorPages: string[],
 ) {
   if (window.gestorTheme) return window.gestorTheme;
   const root = document.documentElement;
@@ -32,8 +35,12 @@ function bootTheme(
   }
   function apply() {
     root.setAttribute('data-theme', theme);
-    const path = window.location.pathname;
-    if (path !== '/' && !/^\/(area-cliente|pagar|p)(\/|$)/.test(path))
+    // Site público, área do cliente e pagamento definem a própria cor.
+    const path = window.location.pathname.replace(/(.)\/$/, '$1');
+    if (
+      !ownColorPages.includes(path) &&
+      !/^\/(area-cliente|pagar|p)(\/|$)/.test(path)
+    )
       document
         .querySelectorAll('meta[name="theme-color"]')
         .forEach((meta) => meta.setAttribute('content', browserColors[theme]));
@@ -68,8 +75,10 @@ function bootTheme(
   apply();
   return window.gestorTheme;
 }
-const browserColors = { light: '#f7f8fa', dark: '#111014' };
+const browserColors = { light: '#ffffff', dark: '#191427' };
+// Site público e login (sempre escuro) mantêm a cor definida pela página.
+const ownColorPages = ['/', ...publicInfoPages, '/login', '/login/redefinir'];
 export function installTheme(): ThemeController {
-  return bootTheme(normalizeTheme, browserColors);
+  return bootTheme(normalizeTheme, browserColors, ownColorPages);
 }
-export const themeBootstrapSource = `(${bootTheme.toString()})(${normalizeTheme.toString()},${JSON.stringify(browserColors)});`;
+export const themeBootstrapSource = `(${bootTheme.toString()})(${normalizeTheme.toString()},${JSON.stringify(browserColors)},${JSON.stringify(ownColorPages)});`;

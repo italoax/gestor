@@ -87,7 +87,7 @@ function PortalLogin({ data }: { data?: any }) {
   }
   return (
     <section className="portal-card portal-login">
-      <p className="portal-eyebrow">ixstreaming</p>
+      <p className="portal-eyebrow">IXTV Streaming</p>
       <h1>Área do cliente</h1>
       <p className="portal-lead">Sua assinatura, em um só lugar.</p>
       <div className="portal-login-error" id="login-error" hidden={!error}>
@@ -444,7 +444,7 @@ export function PortalScreen({ data }: { data?: any }) {
             <PortalLogin data={data} />
           )}
         </main>
-        <footer className="portal-footer">ixstreaming · Área do cliente</footer>
+        <footer className="portal-footer">IXTV Streaming · Área do cliente</footer>
       </div>
     </>
   );

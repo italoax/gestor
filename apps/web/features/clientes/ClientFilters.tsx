@@ -1,8 +1,6 @@
-import { useState } from 'react';
 import {
   clientSituations,
   clientDuePeriods,
-  readClientFilters,
 } from '../../../../shared/clients/filters.ts';
 import type { useClientFilters } from './useClientFilters.ts';
 
@@ -17,8 +15,6 @@ export function ClientFiltersBar({
   planos: any[];
   servidores: any[];
 }) {
-  const [saving, setSaving] = useState(false);
-  const [name, setName] = useState('');
   const { filters, change } = control;
   const options = (field: 'plano' | 'servidor', catalog: any[]) =>
     Array.from(
@@ -33,6 +29,7 @@ export function ClientFiltersBar({
         ].filter(Boolean),
       ),
     ).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  // A busca tem o próprio botão de limpar.
   const fieldActive = Boolean(
     filters.servidor || filters.plano || filters.situacao || filters.vencimento,
   );
@@ -48,17 +45,17 @@ export function ClientFiltersBar({
           [
             'servidor',
             'Servidor',
-            'Todos os servidores',
+            'Todos',
             options('servidor', servidores).map((value) => [value, value]),
           ],
           [
             'plano',
             'Plano',
-            'Todos os planos',
+            'Todos',
             options('plano', planos).map((value) => [value, value]),
           ],
-          ['situacao', 'Situação', 'Todas as situações', clientSituations],
-          ['vencimento', 'Vencimento', 'Qualquer vencimento', clientDuePeriods],
+          ['situacao', 'Situação', 'Todas', clientSituations],
+          ['vencimento', 'Vencimento', 'Todos', clientDuePeriods],
         ].map(
           ([key, label, placeholder, items]: [
             string,
@@ -93,7 +90,7 @@ export function ClientFiltersBar({
           (['de', 'ate'] as const).map((key) => (
             <label className="client-filter-field" key={key}>
               <span>
-                {key === 'de' ? 'Vencimento a partir de' : 'Vencimento até'}
+                {key === 'de' ? 'Vence a partir de' : 'Vence até'}
               </span>
               <input
                 type="date"
@@ -116,98 +113,15 @@ export function ClientFiltersBar({
       )}
       {fieldActive && (
         <div className="client-filter-actions">
-          <small className="muted">
-            Plano e servidor incluem o segundo acesso. Situação e vencimento
-            consideram o principal.
-          </small>
-          {control.active && (
-            <button
-              type="button"
-              className="btn btn-ghost"
-              onClick={control.clear}
-            >
-              Limpar filtros
-            </button>
-          )}
-          {control.canSave && control.active && (
-            <button
-              type="button"
-              className="btn btn-ghost"
-              aria-expanded={saving}
-              aria-controls="client-save-query"
-              onClick={() => setSaving(!saving)}
-            >
-              Salvar consulta
-            </button>
-          )}
-        </div>
-      )}
-      {saving && (
-        <form
-          id="client-save-query"
-          className="client-save-query"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (control.save(name)) {
-              setSaving(false);
-              setName('');
-            }
-          }}
-        >
-          <label className="client-filter-field">
-            <span>Nome da consulta</span>
-            <input
-              className="input"
-              name="nome-consulta"
-              value={name}
-              maxLength={60}
-              required
-              placeholder="Ex.: Vencidos do servidor principal"
-              onChange={(event) => setName(event.target.value)}
-            />
-          </label>
-          <button className="btn btn-primary" disabled={!name.trim()}>
-            Salvar
-          </button>
           <button
             type="button"
             className="btn btn-ghost"
-            onClick={() => setSaving(false)}
+            onClick={control.clear}
           >
-            Cancelar
+            Limpar filtros
           </button>
-          <small className="muted">
-            Disponível para sua conta neste navegador.
-          </small>
-        </form>
-      )}
-      {control.saved.length > 0 && (
-        <div className="client-saved-queries" aria-label="Consultas salvas">
-          <span className="muted">Consultas salvas</span>
-          {control.saved.map((item) => (
-            <div className="client-saved-query" key={item.name}>
-              <button
-                className="btn btn-ghost"
-                type="button"
-                onClick={() => control.apply(readClientFilters(item.query))}
-              >
-                {item.name}
-              </button>
-              <button
-                className="btn btn-ghost"
-                type="button"
-                aria-label={`Remover consulta ${item.name}`}
-                onClick={() => control.remove(item.name)}
-              >
-                ×
-              </button>
-            </div>
-          ))}
         </div>
       )}
-      <p className="client-filter-notice" role="status" aria-live="polite">
-        {control.notice}
-      </p>
     </section>
   );
 }

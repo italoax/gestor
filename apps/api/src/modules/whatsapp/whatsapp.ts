@@ -65,6 +65,9 @@ function traduzirErroWhatsapp(error) {
 // um fetch sem timeout pendurava a request do painel até o WhatsApp responder
 // (podia ser 60s+), travando o agendador e o submit do formulário.
 const WHATSAPP_FETCH_TIMEOUT_MS = 30000;
+// Vídeo hospedado: no primeiro cliente, o serviço baixa o arquivo e o sobe ao
+// WhatsApp antes de responder.
+const WHATSAPP_VIDEO_TIMEOUT_MS = 280000;
 const UNCONFIRMED_MESSAGE =
   'O WhatsApp não confirmou o envio. Confira a conversa antes de reenviar; a mensagem ainda pode chegar.';
 
@@ -403,7 +406,9 @@ export async function enviarMidia(
     },
     'POST',
     sessionHeaders(token),
-    WHATSAPP_FETCH_TIMEOUT_MS,
+    tipo === 'video' && /^https?:/i.test(urlPublica)
+      ? WHATSAPP_VIDEO_TIMEOUT_MS
+      : WHATSAPP_FETCH_TIMEOUT_MS,
     true,
   );
 }
@@ -548,7 +553,7 @@ export async function enviarMensagemModelo(
         ok: false,
         retrySafe: true,
         error:
-          'Cadastre chave, nome do titular e tipo do Pix em Minha Conta para enviar a cobrança.',
+          'Cadastre chave, nome do titular e tipo do Pix em Configurações para enviar a cobrança.',
       };
     if (
       !/^\d{1,10}(\.\d{1,2})?$/.test(String(cliente.valor ?? '')) ||

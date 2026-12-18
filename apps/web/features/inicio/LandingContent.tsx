@@ -2,7 +2,9 @@ import { PlanFinder } from './PlanFinder.tsx';
 import { SiteFooter } from './SiteFooter.tsx';
 import { TermsAcceptance } from './TermsAcceptance.tsx';
 import { ConsumerSupport } from './ConsumerSupport.tsx';
-import { SiteBrand } from './SiteBrand.tsx';
+import { LandingTopbar } from './LandingTopbar.tsx';
+import { publicAssetUrl } from '../../lib/publicAssets.ts';
+import { publicSiteFacts } from '../../../../shared/publicSiteFacts.ts';
 
 const whatsappPath =
   'M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.9 7.9 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.9 7.9 0 0 0 13.6 2.326zM7.994 14.521a6.6 6.6 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592m3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.73.73 0 0 0-.529.247c-.182.198-.691.677-.691 1.654s.71 1.916.81 2.049c.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232';
@@ -14,6 +16,9 @@ const icons = {
   key: 'M14.5 9.5a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM13.3 12.3 20 19M17 16l2-2',
   check: 'm5 12.5 4.5 4.5L19 7.5',
   down: 'm6 9 6 6 6-6',
+  right: 'm9 6 6 6-6 6',
+  tv: 'M3.5 5.5h17v11h-17zM8 20h8M12 16.5V20',
+  shield: 'M12 3 5 6v5.5c0 4.2 2.9 7.8 7 9 4.1-1.2 7-4.8 7-9V6l-7-3ZM9 12l2 2 4-4',
 };
 
 function Icon({ d, className = 'lp-icon' }: { d: string; className?: string }) {
@@ -47,156 +52,159 @@ function WhatsAppIcon() {
   );
 }
 
-// Título no estilo da página: primeira parte escura, final na cor da marca.
-function Title({
+// Cabeçalho de seção: rótulo curto acima e título com o final em destaque.
+function SectionHeading({
   id,
+  kicker,
   lead,
   accent,
   light = false,
   start = false,
 }: {
   id?: string;
+  kicker: string;
   lead: string;
   accent: string;
   light?: boolean;
   start?: boolean;
 }) {
   return (
-    <h2
-      id={id}
-      className={`lp-title${light ? ' lp-title-light' : ''}${start ? ' lp-title-start' : ''}`}
+    <div
+      className={`lp-heading${light ? ' lp-heading-light' : ''}${start ? ' lp-heading-start' : ''}`}
     >
-      {lead} <em>{accent}</em>
-    </h2>
+      <p className="lp-kicker">{kicker}</p>
+      <h2 id={id} className="lp-title">
+        {lead} <em>{accent}</em>
+      </h2>
+    </div>
   );
 }
+
+const heroPoints = [
+  'Teste antes de assinar',
+  '1 crédito = 1 tela',
+  'Atendimento pelo WhatsApp',
+];
+
+const benefits = [
+  {
+    icon: icons.play,
+    title: 'Teste antes de assinar',
+    text: '3 dias no plano de R$ 25 e 4 horas no plano de R$ 30. Você confere o serviço no seu aparelho antes de contratar.',
+  },
+  {
+    icon: icons.tv,
+    title: 'Aparelho confirmado',
+    text: 'Informe o modelo e confirmamos qual plano funciona nele. Você só contrata depois de saber que é compatível.',
+  },
+  {
+    icon: icons.chat,
+    title: 'Atendimento direto',
+    text: 'Planos, programação, pagamento e instalação: tire suas dúvidas com a nossa equipe pelo WhatsApp.',
+  },
+  {
+    icon: icons.shield,
+    title: '7 dias para desistir',
+    text: 'Contratações à distância podem ser canceladas em até 7 dias, com reembolso, como prevê o Código de Defesa do Consumidor.',
+  },
+];
 
 const steps = [
   {
     icon: icons.play,
-    title: 'Escolha',
-    text: 'Veja as opções de R$ 25 e R$ 30 por mês e escolha qual você quer conhecer melhor.',
+    title: 'Escolha o plano',
+    text: 'Compare os planos de R$ 25 e R$ 30 e veja qual atende o aparelho em que você vai assistir.',
   },
   {
     icon: icons.chat,
-    title: 'Tire dúvidas',
-    text: 'Consulte a programação, os aparelhos compatíveis e as condições do plano antes de contratar.',
+    title: 'Confirme o aparelho',
+    text: 'Envie o modelo pelo WhatsApp. Confirmamos a compatibilidade e respondemos suas dúvidas sobre a programação.',
   },
   {
     icon: icons.key,
-    title: 'Ative',
-    text: 'Fale com o atendimento sobre o pagamento e receba as orientações para começar a assistir.',
+    title: 'Ative e assista',
+    text: 'Combine o pagamento com o atendimento e receba as orientações para instalar e começar a assistir.',
   },
-];
-
-const deviceList = [
-  'Celulares e tablets Android',
-  'TV Box, Mi TV Stick e Mi Box',
-  'Smart TVs com Android TV',
-  'Smart TVs Samsung e LG',
-  'Fire TV',
-  'Roku TV',
-  'iPhone (iOS)',
-  'Xbox',
 ];
 
 const plans = [
   {
     key: '25',
-    label: 'Plano Android',
-    name: 'Android',
-    description: 'Para quem assiste em aparelhos com Android.',
+    name: 'Plano Android',
+    description: 'Para aparelhos com Android, Android TV e Fire OS.',
     price: '25',
+    badge: '',
     features: [
       'Teste de 3 dias, se nunca foi instalado no aparelho',
       '1 crédito = 1 tela',
-      'Celulares, tablets, TV Box, Mi TV Stick e Mi Box',
-      'Smart TVs com sistema Android TV',
-      'Fire TV com Fire OS compatível com o aplicativo',
+      'Celulares, tablets e TV Box Android',
+      'Mi TV Stick, Mi Box e Smart TVs com Android TV',
+      'Fire TV com Fire OS',
     ],
   },
   {
     key: '30',
-    label: 'Plano Multidispositivos',
-    name: 'Multidispositivos',
-    description: 'Para quem quer assistir em aparelhos diferentes.',
+    name: 'Plano iPhone e Smart TV',
+    description: 'Para aparelhos que não usam Android.',
     price: '30',
+    badge: '',
     features: [
       'Teste de 4 horas',
       '1 crédito = 1 tela',
-      'Android, Android TV e iPhone (iOS)',
+      'iPhone (iOS)',
       'Smart TVs Samsung e LG, Roku TV e Xbox',
       'Fire TV com Vega OS (Stick 4K Select 2025 e Stick HD 2026)',
     ],
   },
 ];
 
-// Compatibilidade por plano: true = compatível, false = não, null = consulte.
+// Cada aparelho usa um único plano (25 = Android, 30 = iPhone e Smart TV).
 // Cada linha leva à página do aparelho em /aparelhos/<slug>.
-const devices: [string, boolean | null, boolean | null, string][] = [
-  ['Celular e tablet Android', true, true, 'celular-android'],
-  ['TV Box Android, Mi TV Stick e Mi Box', true, true, 'tv-box'],
+const devices: [string, '25' | '30', string][] = [
+  ['Celular e tablet Android', '25', 'celular-android'],
+  ['TV Box Android, Mi TV Stick e Mi Box', '25', 'tv-box'],
   [
     'Smart TV com Android TV (TCL, Philips, Sony, AOC, Philco, Toshiba)',
-    true,
-    true,
+    '25',
     'smart-tv-android',
   ],
-  ['Fire TV com Fire OS', true, null, 'fire-tv'],
-  ['Fire TV com Vega OS', false, true, 'fire-tv'],
-  ['iPhone (iOS)', false, true, 'iphone'],
-  ['Smart TV Samsung', false, true, 'smart-tv-samsung'],
-  ['Smart TV LG', false, true, 'smart-tv-lg'],
-  ['Roku TV', false, true, 'roku'],
-  ['Xbox', false, true, 'xbox'],
+  ['Fire TV com Fire OS', '25', 'fire-tv'],
+  ['Fire TV com Vega OS', '30', 'fire-tv'],
+  ['iPhone (iOS)', '30', 'iphone'],
+  ['Smart TV Samsung', '30', 'smart-tv-samsung'],
+  ['Smart TV LG', '30', 'smart-tv-lg'],
+  ['Roku TV', '30', 'roku'],
+  ['Xbox', '30', 'xbox'],
 ];
+const planLabels = { '25': 'Android', '30': 'iPhone e Smart TV' };
 
+// As perguntas também publicadas para o Google (JSON-LD da página) vêm de
+// publicSiteFacts, para o texto visível e o estruturado nunca divergirem.
+const [testFaq, screensFaq, pricesFaq, hireFaq] = publicSiteFacts.faqs.map(
+  ({ question, answer }) => [question, answer] as const,
+);
 const faqs = [
-  [
-    'Posso testar antes de contratar?',
-    'No plano de R$ 25, o teste é de 3 dias, desde que nunca tenha sido instalado no aparelho. No plano de R$ 30, o teste é de 4 horas. Solicite seu teste pelo WhatsApp.',
-  ],
-  [
-    'Quantas telas posso usar por crédito?',
-    'Cada crédito equivale a 1 tela. Para mais telas, consulte o atendimento sobre os créditos necessários.',
-  ],
-  [
-    'Quanto custam os planos?',
-    'O plano ixstreaming Android custa R$ 25,00 por mês. O plano ixstreaming Multidispositivos custa R$ 30,00 por mês.',
-  ],
+  testFaq,
+  pricesFaq,
   [
     'Qual é a diferença entre os planos?',
-    'O plano de R$ 25 oferece compatibilidade com aparelhos Android e Android TV: Mi TV Stick, Xiaomi TV Stick, Mi Box, TV Box Android, celulares e tablets. Também atende modelos Fire TV e Fire TV Stick compatíveis com o aplicativo. Em TVs TCL, Philips, Sony, AOC, Philco e Toshiba, é necessário que o modelo tenha sistema Android TV. O diferencial do plano de R$ 30 é a compatibilidade com diferentes aparelhos, conforme o modelo, incluindo iPhone (iOS), Xbox, TVs Samsung, LG e Roku. Confirme seu modelo com o atendimento.',
+    'A diferença está nos aparelhos compatíveis. O plano de R$ 25 atende aparelhos Android e Android TV (celulares, tablets, TV Box, Mi TV Stick e Mi Box) e Fire TV com Fire OS. Em TVs TCL, Philips, Sony, AOC, Philco e Toshiba, o modelo precisa ter Android TV. O plano de R$ 30 é para aparelhos que não usam Android: iPhone (iOS), Fire TV com Vega OS, Xbox, Smart TVs Samsung e LG e Roku TV.',
   ],
   [
-    'Em quais aparelhos posso assistir?',
-    'Para aparelhos Android, você pode escolher qualquer um dos planos. O plano de R$ 30 também atende Fire TV Stick 4K Select (2025) e Fire TV Stick HD (2026), com Vega OS, que não funcionam no plano de R$ 25. Além deles, atende iPhone, Xbox e Smart TVs de marcas como Samsung, LG, TCL, Philips, Sony, AOC, Philco e Toshiba, além de Roku TV, Android TV e Google TV. A compatibilidade depende do modelo, do sistema e do aplicativo disponível. Informe o modelo do seu aparelho ao atendimento para confirmar e receber as orientações de configuração.',
+    'Como sei se o meu aparelho é compatível?',
+    'Confira a tabela de compatibilidade nesta página ou toque no aparelho para ver como identificar o modelo. A compatibilidade depende do modelo, do sistema e do aplicativo disponível; na dúvida, informe o modelo ao atendimento antes de contratar.',
+  ],
+  screensFaq,
+  hireFaq,
+  [
+    'Posso consultar a programação antes?',
+    'Sim. Peça ao atendimento a programação disponível no plano que você está considerando.',
   ],
   [
-    'Como faço para contratar?',
-    'Escolha um plano nesta página e entre em contato. Você poderá tirar suas dúvidas e combinar o pagamento e a ativação.',
-  ],
-  [
-    'Posso consultar os canais antes?',
-    'Sim, peça ao atendimento informações sobre a programação disponível no plano que você está considerando.',
+    'Como faço para cancelar?',
+    'Pelo mesmo WhatsApp da contratação ou pelo e-mail de atendimento informado no fim da página. Em contratações à distância, você pode desistir em até 7 dias e pedir o reembolso (art. 49 do Código de Defesa do Consumidor).',
   ],
 ];
-
-function Support({ value }: { value: boolean | null }) {
-  if (value === null)
-    return <span className="lp-support lp-support-ask">Consulte</span>;
-  return value ? (
-    <span className="lp-support lp-support-yes">
-      <Icon d={icons.check} />
-      <span className="lp-sr-only">Compatível</span>
-    </span>
-  ) : (
-    <span className="lp-support lp-support-no">
-      <span aria-hidden="true">—</span>
-      <span className="lp-sr-only">Não compatível</span>
-    </span>
-  );
-}
 
 export function LandingContent({ data }: { data?: any }) {
   const contact = data.contacts['none'];
@@ -206,125 +214,142 @@ export function LandingContent({ data }: { data?: any }) {
         Pular para o conteúdo
       </a>
 
+      <LandingTopbar />
+
       <main id="conteudo">
         <section className="lp-hero">
-          <header className="wrap lp-header">
-            <SiteBrand />
-            <nav className="lp-nav" aria-label="Menu principal">
-              <a href="#como-funciona">Como funciona</a>
-              <a href="#planos">Planos</a>
-              <a href="#aparelhos">Aparelhos</a>
-              <a href="#duvidas">Dúvidas</a>
-            </nav>
-          </header>
           <div className="wrap lp-hero-grid">
             <div className="lp-hero-copy">
               <h1>
                 Assista TV online <em>no aparelho que você já tem</em>
               </h1>
               <p className="lp-hero-lead">
-                Conheça a IX Streaming: planos de IPTV e TV online a partir de
-                R$&nbsp;25 por mês, com atendimento pelo WhatsApp para confirmar
-                seu aparelho.
+                Planos mensais a partir de R$&nbsp;25, com teste antes de
+                assinar e atendimento pelo WhatsApp para confirmar a
+                compatibilidade do seu aparelho.
               </p>
               <div className="lp-actions">
                 <a className="lp-btn lp-btn-accent" href="#planos">
-                  Quero conhecer os planos
+                  Ver planos e preços
                 </a>
                 <a className="lp-btn lp-btn-outline-light" href={contact}>
                   <WhatsAppIcon />
                   Falar no WhatsApp
                 </a>
               </div>
+              <ul className="lp-hero-points">
+                {heroPoints.map((point) => (
+                  <li key={point}>
+                    <Icon d={icons.check} />
+                    {point}
+                  </li>
+                ))}
+              </ul>
             </div>
             <div className="lp-hero-art" aria-hidden="true">
               <div className="lp-screen">
-                <span className="lp-screen-play">
-                  <Icon d={icons.play} />
+                <img
+                  className="lp-screen-logo"
+                  src={publicAssetUrl('/assets/images/ixlogo.svg')}
+                  alt=""
+                  width="828"
+                  height="350"
+                />
+                <span className="lp-screen-bar">
+                  <span />
                 </span>
               </div>
               <span className="lp-screen-stand" />
-              <span className="lp-chip lp-chip-a">A partir de R$ 25/mês</span>
+              <span className="lp-chip lp-chip-a">A partir de R$ 25/mês</span>
               <span className="lp-chip lp-chip-b">Teste antes de assinar</span>
             </div>
           </div>
           <a
             className="lp-scroll"
-            href="#como-funciona"
-            aria-label="Ver como funciona"
+            href="#vantagens"
+            aria-label="Ver as vantagens"
           >
             <Icon d={icons.down} />
           </a>
         </section>
 
-        <section className="lp-section">
-          <div className="wrap lp-narrow">
-            <Title
-              lead="Planos mensais de TV online"
-              accent="para o seu momento de entretenimento"
+        <section className="lp-section" id="vantagens">
+          <div className="wrap">
+            <SectionHeading
+              kicker="Por que a IXTV Streaming"
+              lead="Tudo esclarecido"
+              accent="antes de você contratar"
             />
-            <p className="lp-text">
-              A IX Streaming oferece planos mensais de canais de TV. Conheça as
-              opções, confira se o seu aparelho é compatível e combine tudo com
-              o nosso atendimento antes de contratar.
-            </p>
-            <p className="lp-text">
-              Quer saber mais? Fale com a gente e tire todas as suas dúvidas.
-            </p>
-            <a className="lp-btn lp-btn-primary" href={contact}>
-              <WhatsAppIcon />
-              Quero tirar minhas dúvidas
-            </a>
+            <div className="lp-benefits">
+              {benefits.map((benefit) => (
+                <article key={benefit.title} className="lp-benefit">
+                  <span className="lp-benefit-icon">
+                    <Icon d={benefit.icon} />
+                  </span>
+                  <h3>{benefit.title}</h3>
+                  <p>{benefit.text}</p>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 
         <section className="lp-band" id="como-funciona">
           <div className="wrap">
-            <Title
-              lead="Como funciona,"
-              accent="do contato ao primeiro play"
+            <SectionHeading
+              kicker="Como funciona"
+              lead="Do primeiro contato"
+              accent="ao primeiro play"
               light
             />
-            <div className="lp-steps">
+            <ol className="lp-steps">
               {steps.map((step, index) => (
-                <article key={step.title} className="lp-step">
+                <li key={step.title} className="lp-step">
                   <span className="lp-step-icon">
                     <Icon d={step.icon} />
                   </span>
                   <span className="lp-step-number">Passo {index + 1}</span>
                   <h3>{step.title}</h3>
                   <p>{step.text}</p>
-                </article>
+                </li>
               ))}
-            </div>
+            </ol>
             <a className="lp-btn lp-btn-accent" href="#planos">
-              Quero ver os planos
+              Ver planos e preços
             </a>
           </div>
         </section>
 
         <section className="lp-section" id="planos">
           <div className="wrap">
-            <Title lead="Escolha" accent="o seu plano" />
+            <SectionHeading
+              kicker="Planos e preços"
+              lead="Planos mensais"
+              accent="a partir de R$ 25"
+            />
             <p className="lp-text lp-text-center">
-              Escolha pelo aparelho onde você vai assistir. Mensalidades simples
-              de entender.
+              A diferença entre os planos está nos aparelhos compatíveis.
+              Escolha pelo aparelho em que você vai assistir.
             </p>
-            <div className="lp-finder">
-              <PlanFinder
-                contacts={data.contacts}
-                contactReady={data.contactReady}
-              />
-            </div>
             <div className="lp-plans">
               {plans.map((plan) => (
-                <article key={plan.key} className="lp-plan">
+                <article
+                  key={plan.key}
+                  className="lp-plan"
+                  aria-labelledby={`plano-${plan.key}`}
+                >
                   <div className="lp-plan-top">
-                    <span>{plan.label}</span>
+                    <div className="lp-plan-name">
+                      <h3 id={`plano-${plan.key}`}>{plan.name}</h3>
+                      {plan.badge && (
+                        <span className="lp-plan-badge">{plan.badge}</span>
+                      )}
+                    </div>
                     <p className="lp-plan-price">
-                      <small>R$</small>
+                      <span className="lp-plan-currency">R$</span>
                       <strong>{plan.price}</strong>
-                      <small>,00/mês</small>
+                      <span className="lp-plan-cents">,00</span>
+                      <span className="lp-plan-period">/mês</span>
                     </p>
                     <p>{plan.description}</p>
                   </div>
@@ -341,98 +366,69 @@ export function LandingContent({ data }: { data?: any }) {
                     href={data.contacts[plan.key]}
                   >
                     <WhatsAppIcon />
-                    Quero este plano
+                    Contratar pelo WhatsApp
                   </a>
                 </article>
               ))}
             </div>
-            <aside
-              className="lp-warning"
-              aria-label="Atenção à compatibilidade do Fire TV"
-            >
-              <strong>
-                Atenção ao plano de R$ 25: Fire TV com Vega OS não é compatível
+            <aside className="lp-warning" aria-labelledby="aviso-vega">
+              <strong id="aviso-vega">
+                Fire TV com Vega OS: escolha o plano de R$ 30
               </strong>
               <p>
-                O plano de R$ 25 não funciona no{' '}
-                <b>Fire TV Stick 4K Select (2025)</b> nem no{' '}
-                <b>Fire TV Stick HD (2026)</b>, que usam Vega OS.{' '}
-                <b>Esses dois modelos são compatíveis com o plano de R$ 30.</b>{' '}
-                Para outros modelos com Vega OS, escolha o plano de R$ 30 e
-                confirme o aparelho com o atendimento.
+                Fire TV com <b>Fire OS</b> funciona no plano de R$ 25. Já o{' '}
+                <b>Fire TV Stick 4K Select (2025)</b> e o{' '}
+                <b>Fire TV Stick HD (2026)</b> usam <b>Vega OS</b> e não
+                funcionam no plano de R$ 25: para eles, escolha o plano de
+                R$ 30. Na dúvida sobre o sistema, confirme o modelo com o
+                atendimento.
               </p>
             </aside>
-          </div>
-        </section>
-
-        <section className="lp-dark">
-          <div className="wrap lp-dark-grid">
-            <div>
-              <Title
-                lead="Seja qual for o seu aparelho,"
-                accent="tem um plano para você"
-                light
-                start
+            <div className="lp-finder">
+              <PlanFinder
+                contacts={data.contacts}
+                contactReady={data.contactReady}
               />
-              <p>
-                Confira onde cada plano funciona. A compatibilidade depende do
-                modelo, do sistema e do aplicativo.
-              </p>
-              <a className="lp-btn lp-btn-accent" href="#aparelhos">
-                Ver compatibilidade
-              </a>
             </div>
-            <ul className="lp-checklist">
-              {deviceList.map((item) => (
-                <li key={item}>
-                  <Icon d={icons.check} />
-                  {item}
-                </li>
-              ))}
-            </ul>
           </div>
         </section>
 
-        <section className="lp-statement">
-          <p className="wrap">
-            Teste antes de assinar, 1 crédito por tela e atendimento pelo
-            WhatsApp para confirmar o seu aparelho.
-          </p>
-        </section>
-
-        <section className="lp-section" id="aparelhos">
+        <section className="lp-section lp-section-gray" id="aparelhos">
           <div className="wrap">
-            <Title lead="Onde cada" accent="plano funciona" />
+            <SectionHeading
+              kicker="Compatibilidade"
+              lead="Onde cada"
+              accent="plano funciona"
+            />
             <p className="lp-text lp-text-center">
-              Toque no aparelho para ver o plano indicado e como conferir o
+              Toque no aparelho para ver o plano indicado e como identificar o
               modelo. Na dúvida, informe o modelo ao atendimento.
             </p>
             <div className="lp-table-card">
               <table className="lp-table">
+                <caption className="lp-sr-only">
+                  Plano indicado para cada aparelho
+                </caption>
                 <thead>
                   <tr>
                     <th scope="col">Aparelho</th>
-                    <th scope="col">
-                      R$ 25/mês
-                      <small>Android</small>
-                    </th>
-                    <th scope="col">
-                      R$ 30/mês
-                      <small>Multi&shy;dispositivos</small>
-                    </th>
+                    <th scope="col">Plano indicado</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {devices.map(([name, android, multi, slug]) => (
+                  {devices.map(([name, plan, slug]) => (
                     <tr key={name}>
                       <th scope="row">
                         <a href={`/aparelhos/${slug}`}>{name}</a>
                       </th>
                       <td>
-                        <Support value={android} />
-                      </td>
-                      <td>
-                        <Support value={multi} />
+                        <span className="lp-table-plan">
+                          <span className={`lp-plan-pill lp-plan-pill-${plan}`}>
+                            <strong>R$ {plan}</strong>
+                            <span>{planLabels[plan]}</span>
+                          </span>
+                          <Icon d={icons.right} className="lp-icon lp-table-go" />
+                        </span>
                       </td>
                     </tr>
                   ))}
@@ -442,13 +438,19 @@ export function LandingContent({ data }: { data?: any }) {
           </div>
         </section>
 
-        <section className="lp-section lp-section-gray" id="duvidas">
+        <section className="lp-section" id="duvidas">
           <div className="wrap lp-faq">
-            <div>
-              <Title id="faq-title" lead="Dúvidas" accent="frequentes" start />
+            <div className="lp-faq-intro">
+              <SectionHeading
+                id="faq-title"
+                kicker="Dúvidas"
+                lead="Perguntas"
+                accent="frequentes"
+                start
+              />
               <p className="lp-text">
-                Não encontrou sua resposta? Conte qual é o seu aparelho e a
-                gente ajuda você a escolher o plano.
+                Não encontrou a resposta? Fale com o atendimento e informe o
+                modelo do seu aparelho.
               </p>
               <a className="lp-btn lp-btn-primary" href={contact}>
                 <WhatsAppIcon />
@@ -466,21 +468,26 @@ export function LandingContent({ data }: { data?: any }) {
           </div>
         </section>
 
-        <section className="lp-section" id="contato">
-          <div className="wrap lp-narrow">
-            <Title lead="Pronto para" accent="começar?" />
-            <p className="lp-text">
-              Escolha seu plano, tire suas dúvidas e combine a ativação com o
-              nosso atendimento.
+        <section className="lp-cta" id="contato">
+          <div className="wrap lp-cta-inner">
+            <SectionHeading
+              kicker="Fale com a gente"
+              lead="Pronto para"
+              accent="começar?"
+              light
+            />
+            <p>
+              Conte em qual aparelho você vai assistir. Indicamos o plano,
+              confirmamos a compatibilidade e orientamos a ativação.
             </p>
             {data.contactReady ? (
-              <a className="lp-btn lp-btn-primary lp-btn-wide" href={contact}>
+              <a className="lp-btn lp-btn-accent lp-btn-wide" href={contact}>
                 <WhatsAppIcon />
                 Conversar no WhatsApp
               </a>
             ) : (
               <p className="lp-cta-pending">
-                Nosso contato para novas assinaturas estará disponível em breve.
+                O contato para novas assinaturas estará disponível em breve.
               </p>
             )}
             <a
