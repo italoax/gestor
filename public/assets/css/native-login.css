@@ -291,11 +291,24 @@
   background: #170b25;
   box-shadow: 0 0 0 3px #b98ae02e;
 }
-/* Preenchimento automático do navegador sem o fundo amarelo/claro. */
-.login-page .login-field input:-webkit-autofill {
+/* Preenchimento automático do navegador sem o fundo amarelo/claro. O navegador
+   não deixa trocar a cor de fundo, então uma sombra interna cobre o campo. O
+   seletor longo vence o box-shadow: none de themes.css, e o content-box não
+   deixa o amarelo vazar pela borda translúcida. */
+:root[data-theme] .login-page .login-form .login-field input:-webkit-autofill {
   -webkit-text-fill-color: var(--text);
-  box-shadow: 0 0 0 40px var(--input-bg) inset;
+  background-clip: content-box;
+  box-shadow: inset 0 0 0 100px var(--input-bg);
   caret-color: var(--text);
+}
+:root[data-theme]
+  .login-page
+  .login-form
+  .login-field
+  input:-webkit-autofill:focus {
+  box-shadow:
+    inset 0 0 0 100px #170b25,
+    0 0 0 3px #b98ae02e;
 }
 .login-page .login-password-control input {
   padding-right: 52px;
@@ -570,13 +583,15 @@
    Nome do painel no topo, formulário no meio da tela e aviso no rodapé. Com o
    teclado aberto a tela encolhe (interactiveWidget) e o formulário acompanha. */
 @media (max-width: 960px) {
+  /* O brilho de baixo termina antes do fim da página: no iPhone (app instalado
+     ou teclado aberto) a página acaba antes da tela e o corte apareceria. */
   .login-page .login-grid {
     display: flex;
     flex-direction: column;
     background:
       linear-gradient(#12071d, transparent 96px),
       radial-gradient(460px 340px at 100% 60px, #6a2fa05c, transparent 72%),
-      radial-gradient(420px 320px at 0% 100%, #5b2a8633, transparent 70%),
+      radial-gradient(420px 28% at 0% 78%, #5b2a8633, transparent 70%),
       var(--bg);
   }
   /* style.css antigo invertia a ordem e escondia a marca no celular. */

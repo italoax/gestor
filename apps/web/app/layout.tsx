@@ -57,6 +57,8 @@ export default async function RootLayout({
   return (
     <html lang="pt-br" suppressHydrationWarning>
       <head>
+        {/* O painel tem tema próprio: pede ao Dark Reader para não recolorir. */}
+        <meta name="darkreader-lock" />
         <script
           id="restore-theme"
           nonce={request.get('x-nonce') || undefined}

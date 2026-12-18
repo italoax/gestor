@@ -123,6 +123,13 @@ h2 {
   color: var(--text);
   font-size: 16px;
 }
+/* Senha salva: cobre o fundo amarelo/claro que o navegador impõe ao campo. */
+.portal-input:-webkit-autofill {
+  -webkit-text-fill-color: var(--text);
+  background-clip: content-box;
+  box-shadow: inset 0 0 0 100px #140f19;
+  caret-color: var(--text);
+}
 .portal-button {
   display: inline-flex;
   align-items: center;

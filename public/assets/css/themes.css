@@ -64,7 +64,8 @@
   -webkit-font-smoothing: antialiased;
 }
 :root[data-theme='light'] :is(.page-app, .login-page) {
-  color-scheme: light;
+  /* "only" impede o navegador de escurecer o tema claro por conta própria. */
+  color-scheme: only light;
   /* Mesma paleta do site: branco no conteúdo, roxo escuro nos destaques. */
   --bg: #f4f2f7;
   --surface: #ffffff;
@@ -671,6 +672,7 @@
   height: var(--topbar-btn);
   min-width: var(--topbar-btn);
   min-height: var(--topbar-btn);
+  flex: none;
   padding: 0;
   gap: 0;
   border: 1px solid var(--border);
@@ -741,6 +743,17 @@
    tons de status escurecidos (as cores fixas do escuro somem no branco). */
 :root[data-theme='light'] .page-app :is(.sidebar, .topbar2) {
   box-shadow: 0 1px 0 var(--border), 0 4px 18px -12px rgb(25 34 50 / 18%);
+}
+/* App instalado no iPhone: o relógio e a bateria são sempre brancos e ficam
+   sobre o cabeçalho. A faixa roxa atrás deles evita que sumam no branco. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    :root[data-theme='light'] .page-app .app-main > .topbar2 {
+      background-image: linear-gradient(#1d0a2e, #1d0a2e);
+      background-repeat: no-repeat;
+      background-size: 100% env(safe-area-inset-top, 0px);
+    }
+  }
 }
 :root[data-theme='light'] .page-app .input:hover:not(:focus, :disabled) {
   border-color: #9aa2b1;

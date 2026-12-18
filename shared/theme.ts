@@ -33,8 +33,7 @@ function bootTheme(
   } catch {
     /* Tema em memória. */
   }
-  function apply() {
-    root.setAttribute('data-theme', theme);
+  function paintBrowser() {
     // Site público, área do cliente e pagamento definem a própria cor.
     const path = window.location.pathname.replace(/(.)\/$/, '$1');
     if (
@@ -43,7 +42,15 @@ function bootTheme(
     )
       document
         .querySelectorAll('meta[name="theme-color"]')
-        .forEach((meta) => meta.setAttribute('content', browserColors[theme]));
+        .forEach((meta) => {
+          // Só grava quando muda: o observador abaixo reage a cada gravação.
+          if (meta.getAttribute('content') !== browserColors[theme])
+            meta.setAttribute('content', browserColors[theme]);
+        });
+  }
+  function apply() {
+    root.setAttribute('data-theme', theme);
+    paintBrowser();
   }
   window.gestorTheme = {
     get() {
@@ -72,6 +79,14 @@ function bootTheme(
   window.addEventListener('pageshow', apply);
   document.addEventListener('DOMContentLoaded', apply, { once: true });
   document.addEventListener('gestor:navigated', apply);
+  // Ao trocar de tela, o Next recria a meta com a cor do tema claro depois da
+  // navegação; no iPhone a barra do navegador ficava branca no tema escuro.
+  new MutationObserver(paintBrowser).observe(document.head, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['content'],
+  });
   apply();
   return window.gestorTheme;
 }
