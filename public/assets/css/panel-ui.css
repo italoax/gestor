@@ -3675,7 +3675,6 @@ html[data-theme='light'] .page-app .page-transacoes {
   border-radius: 10px;
 }
 .page-app .renewal-editor input[type='time'].input {
-  display: block;
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
