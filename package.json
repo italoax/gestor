@@ -58,7 +58,7 @@
     "multer": "^2.5.0",
     "mysql2": "^3.26.5",
     "next": "16.5.2",
-    "nodemailer": "^10.6.7",
+    "nodemailer": "^10.6.8",
     "otpauth": "^9.5.2",
     "proxy-addr": "2.0.8",
     "qrcode": "^1.5.4",
